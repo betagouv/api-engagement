@@ -157,6 +157,7 @@ export const MISSION_TYPES = {
   BENEVOLAT: { slug: "benevolat", label: "Bénévolat" },
   VOLONTARIAT_SAPERS_POMPIERS: { slug: "volontariat_sapeurs_pompiers", label: "Volontariat (Sapeurs-Pompiers)" },
   VOLONTARIAT_RESERVE_OPERATIONNELLE: { slug: "volontariat_reserve_operationnelle", label: "Volontariat (Réserve opérationnelle)" },
+  APPELE_SERVICE_NATIONAL: { slug: "appele_service_national", label: "Appelé du Service national" },
 };
 
 export const MISSION_TYPE_OPTIONS = Object.values(MISSION_TYPES).map(({ slug, label }) => ({
