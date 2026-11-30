@@ -17,7 +17,7 @@ const MISSION_TYPE_LABELS = {
   volontariat: "Service Civique",
   volontariat_sapeurs_pompiers: "Sapeurs-pompiers",
   volontariat_reserve_operationnelle: "Réserve opérationnelle",
-  service_national: "Service national",
+  appele_service_national: "Service national",
 };
 
 const toWidgetType = (missionType) => {

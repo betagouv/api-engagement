@@ -113,7 +113,7 @@ models:
       - name: mission_type
         description: >
           Type de mission d'origine (`benevolat`, `volontariat_service_civique`,
-          `volontariat_sapeurs_pompiers`, `volontariat_reserve_operationnelle`, `service_national`, `all`,
+          `volontariat_sapeurs_pompiers`, `volontariat_reserve_operationnelle`, `appele_service_national`, `all`,
           `unknown` si non rattaché).
       - name: type
         description: Type d'événement (`click`, `apply`, `print`, `account`).

@@ -5,7 +5,7 @@ import { parseDateFilter } from "@/v0/mission/utils";
 const activitySchema = zod.string();
 const booleanSchema = zod.boolean();
 const missionRemoteSchema = zod.enum(["no", "possible", "full", "local"]);
-const missionTypeSchema = zod.enum(["benevolat", "volontariat_service_civique", "volontariat_sapeurs_pompiers", "volontariat_reserve_operationnelle", "service_national"]);
+const missionTypeSchema = zod.enum(["benevolat", "volontariat_service_civique", "volontariat_sapeurs_pompiers", "volontariat_reserve_operationnelle", "appele_service_national"]);
 const stringSchema = zod.string();
 
 const addressSchema = zod.object({

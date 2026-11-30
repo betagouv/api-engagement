@@ -76,7 +76,7 @@ async function run() {
       url: "https://www.defense.gouv.fr/nous-rejoindre/service-national",
       logo,
       apikey: randomUUID(),
-      missionType: PublisherMissionType.SERVICE_NATIONAL,
+      missionType: PublisherMissionType.APPELE_SERVICE_NATIONAL,
       isAnnonceur: true,
       // Obligatoire pour un annonceur ; les candidatures se font sur le site du ministère
       expectedApplications: false,

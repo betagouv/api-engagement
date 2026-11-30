@@ -342,7 +342,7 @@ components:
         type:
           type: string
           nullable: true
-          enum: [benevolat, volontariat_service_civique, volontariat_sapeurs_pompiers, volontariat_reserve_operationnelle, service_national, null]
+          enum: [benevolat, volontariat_service_civique, volontariat_sapeurs_pompiers, volontariat_reserve_operationnelle, appele_service_national, null]
           description: Type de mission d'engagement
         organizationClientId:
           type: string
@@ -993,7 +993,7 @@ paths:
           in: query
           schema:
             type: string
-            enum: [benevolat, volontariat_service_civique, volontariat_sapeurs_pompiers, volontariat_reserve_operationnelle, service_national]
+            enum: [benevolat, volontariat_service_civique, volontariat_sapeurs_pompiers, volontariat_reserve_operationnelle, appele_service_national]
           description: Type de mission d'engagement
         - name: openToMinors
           in: query
@@ -1222,7 +1222,7 @@ paths:
                       country: "France"
                 type:
                   type: string
-                  enum: [benevolat, volontariat_service_civique, volontariat_sapeurs_pompiers, volontariat_reserve_operationnelle, service_national]
+                  enum: [benevolat, volontariat_service_civique, volontariat_sapeurs_pompiers, volontariat_reserve_operationnelle, appele_service_national]
                   description: Type de mission d'engagement
                 organizationClientId:
                   type: string
@@ -1491,7 +1491,7 @@ paths:
                       country: "France"
                 type:
                   type: string
-                  enum: [benevolat, volontariat_service_civique, volontariat_sapeurs_pompiers, volontariat_reserve_operationnelle, service_national]
+                  enum: [benevolat, volontariat_service_civique, volontariat_sapeurs_pompiers, volontariat_reserve_operationnelle, appele_service_national]
                   description: Type de mission d'engagement
                 organizationClientId:
                   type: string
@@ -1873,11 +1873,11 @@ paths:
           schema:
             oneOf:
               - type: string
-                enum: [benevolat, volontariat_service_civique, volontariat_sapeurs_pompiers, volontariat_reserve_operationnelle, service_national]
+                enum: [benevolat, volontariat_service_civique, volontariat_sapeurs_pompiers, volontariat_reserve_operationnelle, appele_service_national]
               - type: array
                 items:
                   type: string
-                  enum: [benevolat, volontariat_service_civique, volontariat_sapeurs_pompiers, volontariat_reserve_operationnelle, service_national]
+                  enum: [benevolat, volontariat_service_civique, volontariat_sapeurs_pompiers, volontariat_reserve_operationnelle, appele_service_national]
           description: "Type d'engagement"
         - name: remote
           in: query

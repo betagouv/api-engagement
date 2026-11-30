@@ -39,7 +39,7 @@ function buildMissionPayload() {
     clientId: CLIENT_ID,
     title: "Je rejoins les appelés du Service national",
     description: DESCRIPTION_SN,
-    type: "service_national",
+    type: "appele_service_national",
     domain: "service-public-defense-securite",
     activities: ["Protection", "Soutien", "Expertise"],
     audience: ["Étudiants en césure", "Jeunes actifs", "Demandeurs d'emploi"],

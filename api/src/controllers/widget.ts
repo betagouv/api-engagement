@@ -168,7 +168,7 @@ router.post("/", passport.authenticate("admin", { session: false }), async (req:
 
         style: zod.enum(["carousel", "page"]).optional(),
         color: zod.string().optional(),
-        type: zod.enum(["benevolat", "volontariat", "volontariat_sapeurs_pompiers", "volontariat_reserve_operationnelle", "service_national"]).optional(),
+        type: zod.enum(["benevolat", "volontariat", "volontariat_sapeurs_pompiers", "volontariat_reserve_operationnelle", "appele_service_national"]).optional(),
         active: zod.coerce.boolean().optional(),
         publishers: zod.array(zod.string()).optional(),
         jvaModeration: zod.coerce.boolean().optional(),
@@ -246,7 +246,7 @@ router.put("/:id", passport.authenticate("admin", { session: false }), async (re
 
         style: zod.enum(["carousel", "page"]).optional(),
         color: zod.string().optional(),
-        type: zod.enum(["benevolat", "volontariat", "volontariat_sapeurs_pompiers", "volontariat_reserve_operationnelle", "service_national"]).optional(),
+        type: zod.enum(["benevolat", "volontariat", "volontariat_sapeurs_pompiers", "volontariat_reserve_operationnelle", "appele_service_national"]).optional(),
         active: zod.coerce.boolean().optional(),
         publishers: zod.array(zod.string()).optional(),
         jvaModeration: zod.coerce.boolean().optional(),
