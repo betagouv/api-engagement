@@ -16,7 +16,8 @@
         "Sapeurs-pompiers:sapeurs_pompiers",
         "Réserve gendarmerie:reserve_gendarmerie",
         "Réserve police nationale:reserve_police_nationale",
-        "Réserve des armées:reserve_armees"
+        "Réserve des armées:reserve_armees",
+        "Service national:service_national"
       ]
     },
     "domainesEngagement": {
