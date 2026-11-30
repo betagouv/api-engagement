@@ -13,7 +13,7 @@ import type { TaxonomyGuidanceMap } from "./types";
  * v5 ne dépend d'aucune autre version : les primitives génériques (schéma, balise, filtrage,
  * rendu des guides) proviennent du module neutre `./shared`, jamais de v2/v3/v4.
  *
- * Modèle : Albert (google/gemma-4-31B-it), identique à v4.
+ * Modèle : Albert (google/gemma-4-31B-it).
  */
 
 export { ENRICHMENT_SCHEMA, buildUserMessage };
