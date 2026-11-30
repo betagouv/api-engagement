@@ -60,6 +60,7 @@ enum MissionType {
   volontariat_service_civique
   volontariat_sapeurs_pompiers
   volontariat_reserve_operationnelle
+  service_national
 }
 
 enum MissionEventType {

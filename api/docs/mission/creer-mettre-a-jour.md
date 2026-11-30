@@ -42,6 +42,6 @@ Aucune correspondance automatique n'est appliquée : les valeurs doivent être e
 - **`addresses[].country`** : code ISO 3166-1 alpha-2 en majuscules (`FR`, `BE`, `CH`…). `FRANCE` est refusé.
 - **`domain`** : `animaux`, `autre`, `batiment-industrie-logistique`, `benevolat-competences`, `communication`, `culture-loisirs`, `education`, `emploi`, `environnement`, `gestion-finance-droit`, `humanitaire`, `memoire-et-citoyennete`, `numerique`, `prevention-protection`, `recherche`, `sante`, `service-public-defense-securite`, `sport`, `solidarite-insertion`, `vivre-ensemble`.
 - **`remote`** : `no`, `possible`, `full`, `local`.
-- **`type`** : `benevolat`, `volontariat_service_civique`, `volontariat_sapeurs_pompiers`, `volontariat_reserve_operationnelle`.
+- **`type`** : `benevolat`, `volontariat_service_civique`, `volontariat_sapeurs_pompiers`, `volontariat_reserve_operationnelle`, `service_national`.
 - **`compensationUnit`** : `hour`, `day`, `month`, `year`. **`compensationType`** : `gross`, `net`.
 - **`places`** : entier ≥ 1.

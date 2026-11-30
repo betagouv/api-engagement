@@ -22,7 +22,7 @@ export type MissionMatchMission = {
   id: string;
   title: string;
   // Optionnel : les déploiements antérieurs de l'API ne renvoient pas encore ce champ.
-  type?: "benevolat" | "volontariat_service_civique" | "volontariat_sapeurs_pompiers" | "volontariat_reserve_operationnelle" | null;
+  type?: "benevolat" | "volontariat_service_civique" | "volontariat_sapeurs_pompiers" | "volontariat_reserve_operationnelle" | "service_national" | null;
   remote: "no" | "possible" | "full" | "local" | null;
   schedule: string | null;
   // Optionnel : les déploiements antérieurs de l'API ne renvoient pas encore ce champ.

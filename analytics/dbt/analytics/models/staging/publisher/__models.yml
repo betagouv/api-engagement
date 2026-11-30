@@ -51,7 +51,7 @@ models:
       - name: diffuseur_campaign
         description: Droit d'accès aux campagnes emailing.
       - name: mission_type
-        description: "Type de mission associé au partenaire (nullable) : Bénévolat, Volontariat (Service Civique), Volontariat (Sapeurs-Pompiers), Volontariat (Réserve opérationnelle)."
+        description: "Type de mission associé au partenaire (nullable) : Bénévolat, Volontariat (Service Civique), Volontariat (Sapeurs-Pompiers), Volontariat (Réserve opérationnelle), Appelé du Service national."
       - name: expected_applications
         description: Tracking des candidatures déployé chez l'annonceur (nullable) ; true/false = qualifié, null = non renseigné. Pilote l'alerte de vérification du tracking de candidature.
       - name: deployment_user_id

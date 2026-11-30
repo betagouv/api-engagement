@@ -1,0 +1,299 @@
+Armée / Composante,Type,Unité / Site,Code postal,Ville,Latitude,Longitude,Précision,Source
+État-major des armées,État-major interarmées,"Site Balard (EMA, CEMA, CPOIA)",75015,Paris,48.83615,2.277972,site,IGN
+Armée de terre,État-major,État-major de l'Armée de terre (EMAT),75007,Paris,48.859,2.347,commune,centre de la commune
+Armée de terre,État-major,Commandement des forces terrestres (CFT),59000,Lille (Citadelle),50.630951,3.045391,commune,centre de la commune
+Armée de terre,État-major,Commandement de la formation de l'Armée de terre (CFAT),78000,Versailles (Satory),48.787694,2.111129,site,IGN
+Armée de terre,État-major,Commandement de la maintenance des forces (CMF),59000,Lille,50.630951,3.045391,commune,centre de la commune
+Armée de terre,État-major,Commandement de la logistique des forces (CLF),59000,Lille,50.630951,3.045391,commune,centre de la commune
+Armée de terre,État-major,Commandement des actions dans la profondeur et du renseignement,67000,Strasbourg (quartier Stirn),48.593874,7.748534,site,IGN
+Armée de terre,État-major,Commandement de l'aviation légère de l'Armée de terre (COMALAT),57000,Metz (caserne Ney),49.113643,6.171449,site,IGN
+Armée de terre,État-major,3e division,13000,Marseille,43.282,5.405,commune,centre de la commune
+Armée de terre,État-major,6e brigade légère blindée,30000,Nîmes,43.814652,4.356289,commune,centre de la commune
+Armée de terre,État-major,7e brigade blindée,25000,Besançon (caserne Ruty),47.23764,6.03041,site,IGN
+Armée de terre,État-major,2e brigade blindée,67000,Strasbourg,48.579831,7.761454,commune,centre de la commune
+Armée de terre,État-major,27e brigade d'infanterie de montagne,38760,Varces-Allières-et-Risset,45.100433,5.680354,site,OpenStreetMap
+Armée de terre,État-major,4e brigade d'aérocombat,63000,Clermont-Ferrand,45.775024,3.090745,site,OpenStreetMap
+Armée de terre,État-major,9e brigade d'infanterie de marine,86000,Poitiers,46.586578,0.35668,commune,centre de la commune
+Armée de terre,État-major,11e brigade parachutiste,31320,Balma,43.605604,1.489007,site,OpenStreetMap
+Armée de terre,État-major,Brigade de renseignement et cyber-électronique,67000,Strasbourg,48.579831,7.761454,commune,centre de la commune
+Armée de terre,État-major,Brigade des forces spéciales terre,64121,Pau,43.316034,-0.343106,commune,centre de la commune
+Armée de terre,École,École spéciale militaire de Saint-Cyr (ESM Saint-Cyr),56380,Guer (Coëtquidan),47.944018,-2.156906,site,IGN
+Armée de terre,École,École militaire interarmes (EMIA),56380,Guer (Coëtquidan),47.944018,-2.156906,site,IGN
+Armée de terre,École,École militaire du corps technique et administratif (EMCTA),56380,Guer (Coëtquidan),47.944018,-2.156906,site,IGN
+Armée de terre,École,École d'état-major,49400,Saumur,47.261814,-0.082764,commune,centre de la commune
+Armée de terre,École,École nationale des sous-officiers d'active (ENSOA),79400,Saint-Maixent-l'École,46.417004,-0.213644,site,OpenStreetMap
+Armée de terre,École,École de l'infanterie,83300,Draguignan,43.532342,6.46034,commune,centre de la commune
+Armée de terre,École,École de l'artillerie,83300,Draguignan,43.525246,6.498407,site,IGN
+Armée de terre,École,École de cavalerie,49400,Saumur,47.260805,-0.085843,site,IGN
+Armée de terre,École,École du génie,49000,Angers,47.457774,-0.565713,site,IGN
+Armée de terre,École,École du train,18000,Bourges,47.082882,2.402294,commune,centre de la commune
+Armée de terre,École,École du matériel,18000,Bourges,47.082882,2.402294,commune,centre de la commune
+Armée de terre,École,École de l'aviation légère de l'Armée de terre (EALAT),40100,Dax,43.684944,-1.076959,site,IGN
+Armée de terre,École,EALAT (2e partie de formation),83340,Le Luc,43.388363,6.299819,commune,centre de la commune
+Armée de terre,École,École des troupes aéroportées (ETAP),64000,Pau,43.316034,-0.343106,commune,centre de la commune
+Armée de terre,École,École des transmissions,35000,Rennes,48.121485,-1.624388,site,OpenStreetMap
+Armée de terre,École,École militaire de haute montagne,74400,Chamonix,45.917569,6.854429,site,OpenStreetMap
+Armée de terre,École,Centre d'enseignement et d'études du renseignement terrestre (CEERAT),49400,Saumur,47.261814,-0.082764,commune,centre de la commune
+Armée de terre,Centre d'entraînement,Centre national d'entraînement commando (CNEC),66210,Mont-Louis,42.511464,2.11894,site,OpenStreetMap
+Armée de terre,Centre d'entraînement,CNEC - détachement,66190,Collioure,42.518575,3.075905,commune,centre de la commune
+Armée de terre,Centre d'entraînement,Centre d'entraînement au combat (CENTAC),10500,Mailly-le-Camp,48.671057,4.19778,commune,centre de la commune
+Armée de terre,Centre d'entraînement,Centre d'entraînement aux actions en zone urbaine (CEAZU),02150,Sissonne,49.54543,3.966495,site,IGN
+Armée de terre,Centre d'entraînement,Centre parachutiste d'instruction spécialisée (CPIS),66000,Perpignan,42.701507,2.902811,commune,centre de la commune
+Armée de terre,Centre d'entraînement,Camp de Canjuers,83840,Comps-sur-Artuby (Canjuers),43.677369,6.496683,site,IGN
+Armée de terre,Centre d'entraînement,Camp de Caylus,82160,Caylus,44.291557,1.719602,site,OpenStreetMap
+Armée de terre,Centre d'entraînement,Camp du Larzac,12230,La Cavalerie,44.037301,3.172768,site,IGN
+Armée de terre,Centre d'entraînement,Camp de Sissonne,02150,Sissonne,49.55715,3.950713,site,OpenStreetMap
+Armée de terre,Centre d'entraînement,Camp de Suippes,51600,Suippes,49.125966,4.535135,commune,centre de la commune
+Armée de terre,Centre d'entraînement,Camp de Mourmelon,51400,Mourmelon-le-Grand,49.117373,4.427104,site,OpenStreetMap
+Armée de terre,Centre d'entraînement,Camp de Mailly,10500,Mailly-le-Camp,48.659528,4.220616,site,OpenStreetMap
+Armée de terre,Centre d'entraînement,Camp de la Braconne,16110,Brie,45.725414,0.254257,commune,centre de la commune
+Armée de terre,Centre d'entraînement,Camp du Valdahon,25800,Le Valdahon,47.184795,6.325507,site,OpenStreetMap
+Armée de terre,Centre d'entraînement,Camp de la Lande d'Ouée,35140,Saint-Aubin-du-Cormier,48.246562,-1.401004,commune,centre de la commune
+Armée de terre,Centre d'entraînement,Camp des Garrigues,30000,Nîmes,43.9075,4.344677,site,OpenStreetMap
+Armée de terre,Centre d'entraînement,Camp d'Auvours,72240,Champagné,48.000206,0.356414,site,OpenStreetMap
+Armée de terre,Centre d'entraînement,Camp de Ger,65000,Tarbes,43.209535,-0.061353,site,OpenStreetMap
+Armée de terre,Infanterie / Blindés,1er régiment d'infanterie (1er RI),57400,Sarrebourg,48.74103,7.067728,site,IGN
+Armée de terre,Infanterie / Blindés,35e régiment d'infanterie (35e RI),90000,Belfort,47.63392,6.875662,site,IGN
+Armée de terre,Infanterie / Blindés,152e régiment d'infanterie (152e RI),68000,Colmar,48.081779,7.352569,commune,centre de la commune
+Armée de terre,Infanterie / Blindés,92e régiment d'infanterie (92e RI),63000,Clermont-Ferrand,45.783491,3.106771,site,IGN
+Armée de terre,Infanterie / Blindés,126e régiment d'infanterie (126e RI),19100,Brive-la-Gaillarde,45.148038,1.517353,commune,centre de la commune
+Armée de terre,Infanterie / Blindés,16e bataillon de chasseurs (16e BC),57230,Bitche,49.047606,7.444178,commune,centre de la commune
+Armée de terre,Infanterie / Blindés,27e bataillon de chasseurs alpins (27e BCA),74960,Cran-Gevrier (Annecy),45.894322,6.094046,site,OpenStreetMap
+Armée de terre,Infanterie / Blindés,7e bataillon de chasseurs alpins (7e BCA),38760,Varces,45.101134,5.679002,site,IGN
+Armée de terre,Infanterie / Blindés,13e bataillon de chasseurs alpins (13e BCA),73190,Barby,45.562653,5.977818,site,IGN
+Armée de terre,Infanterie / Blindés,132e bataillon cynophile (132e BCAT),51600,Suippes,49.125966,4.535135,commune,centre de la commune
+Armée de terre,Infanterie / Blindés,1er régiment de tirailleurs (1er RTir),88000,Épinal,48.170226,6.484892,commune,centre de la commune
+Armée de terre,Infanterie / Blindés,1er régiment de chasseurs (1er RCh),55100,Thierville-sur-Meuse (Verdun),49.168836,5.361023,commune,centre de la commune
+Armée de terre,Infanterie / Blindés,4e régiment de chasseurs (4e RCh),05000,Gap,44.531247,6.053046,site,OpenStreetMap
+Armée de terre,Infanterie / Blindés,5e régiment de dragons (5e RD),10500,Mailly-le-Camp,48.671057,4.19778,commune,centre de la commune
+Armée de terre,Infanterie / Blindés,2e régiment de dragons - NBC (2e RD),49400,Fontevraud,47.246937,-0.063371,commune,centre de la commune
+Armée de terre,Infanterie / Blindés,12e régiment de cuirassiers (12e RC),45160,Olivet,47.820353,1.873849,site,IGN
+Armée de terre,Infanterie / Blindés,501e régiment de chars de combat (501e RCC),51400,Mourmelon-le-Grand,49.138444,4.364571,commune,centre de la commune
+Armée de terre,Infanterie / Blindés,1er régiment de spahis (1er RS),26000,Valence,44.922579,4.921827,commune,centre de la commune
+Armée de terre,Infanterie / Blindés,3e régiment de hussards (3e RH),57000,Metz,49.108385,6.194891,commune,centre de la commune
+Armée de terre,Infanterie / Blindés,2e régiment de hussards (2e RH),67500,Haguenau,48.814549,7.772611,commune,centre de la commune
+Armée de terre,Infanterie / Blindés,1er régiment de chasseurs d'Afrique (1er RChA),83840,Canjuers,43.646446,6.46873,commune,centre de la commune
+Armée de terre,Troupes de marine,1er régiment d'infanterie de marine (1er RIMa),16000,Angoulême,45.644105,0.148008,commune,centre de la commune
+Armée de terre,Troupes de marine,2e régiment d'infanterie de marine (2e RIMa),72240,Champagné (Le Mans),48.014163,0.331368,commune,centre de la commune
+Armée de terre,Troupes de marine,3e régiment d'infanterie de marine (3e RIMa),56000,Vannes,47.66086,-2.745775,site,OpenStreetMap
+Armée de terre,Troupes de marine,9e régiment d'infanterie de marine (RIMa),86000,Poitiers,46.586578,0.35668,commune,centre de la commune
+Armée de terre,Troupes de marine,Régiment d'infanterie-chars de marine (RICM),86000,Poitiers,46.586575,0.321567,site,OpenStreetMap
+Armée de terre,Troupes de marine,21e régiment d'infanterie de marine (21e RIMa),83600,Fréjus,43.445657,6.770515,commune,centre de la commune
+Armée de terre,Troupes de marine,33e régiment d'infanterie de marine (33e RIMa),97200,Fort-de-France (Martinique),14.618662,-61.063873,site,OpenStreetMap
+Armée de terre,Troupes de marine,33e RIMa (2e compagnie),97122,Baie-Mahault (Guadeloupe),16.245166,-61.594891,commune,centre de la commune
+Armée de terre,Troupes de marine,3e régiment d'artillerie de marine (3e RAMa),83840,Canjuers,43.646446,6.46873,commune,centre de la commune
+Armée de terre,Troupes de marine,11e régiment d'artillerie de marine (11e RAMa),35140,Saint-Aubin-du-Cormier,48.246562,-1.401004,commune,centre de la commune
+Armée de terre,Parachutistes,1er régiment de chasseurs parachutistes (1er RCP),09100,Pamiers,43.134539,1.653242,site,OpenStreetMap
+Armée de terre,Parachutistes,1er régiment de hussards parachutistes (1er RHP),65000,Tarbes,43.239349,0.06402,commune,centre de la commune
+Armée de terre,Parachutistes,35e régiment d'artillerie parachutiste (35e RAP),65000,Tarbes,43.239349,0.06402,commune,centre de la commune
+Armée de terre,Parachutistes,17e régiment du génie parachutiste (17e RGP),82000,Montauban,44.024661,1.344303,site,OpenStreetMap
+Armée de terre,Parachutistes,1er régiment du train parachutiste (1er RTP),31000,Toulouse,43.546592,1.380503,site,IGN
+Armée de terre,Parachutistes,14e régiment d'infanterie et de soutien logistique parachutiste (14e RISLP),31000,Toulouse,43.638943,1.490362,site,OpenStreetMap
+Armée de terre,Parachutistes,13e régiment de dragons parachutistes (13e RDP),33185,Martignas-sur-Jalle,44.844464,-0.778922,commune,centre de la commune
+Armée de terre,Parachutistes,1er régiment de parachutistes d'infanterie de marine (1er RPIMa),64100,Bayonne,43.488544,-1.466564,commune,centre de la commune
+Armée de terre,Parachutistes,3e régiment de parachutistes d'infanterie de marine (3e RPIMa),11000,Carcassonne,43.206781,2.349415,commune,centre de la commune
+Armée de terre,Parachutistes,8e régiment de parachutistes d'infanterie de marine (8e RPIMa),81100,Castres,43.603612,2.256525,site,OpenStreetMap
+Armée de terre,Parachutistes,2e régiment de parachutistes d'infanterie de marine (2e RPIMa),97448,Saint-Pierre (La Réunion),-21.307722,55.491803,commune,centre de la commune
+Armée de terre,Légion étrangère,1er régiment étranger (1er RE),13400,Aubagne,43.291995,5.552624,site,OpenStreetMap
+Armée de terre,Légion étrangère,Commandement de la Légion étrangère (COMLE),13400,Aubagne,43.301892,5.563888,commune,centre de la commune
+Armée de terre,Légion étrangère,4e régiment étranger (4e RE),11400,Castelnaudary,43.298242,1.982748,site,OpenStreetMap
+Armée de terre,Légion étrangère,2e régiment étranger d'infanterie (2e REI),30000,Nîmes,43.845388,4.373492,site,OpenStreetMap
+Armée de terre,Légion étrangère,1er régiment étranger de génie (1er REG),30290,Laudun-l'Ardoise,44.095017,4.688811,site,OpenStreetMap
+Armée de terre,Légion étrangère,2e régiment étranger de génie (2e REG),84470,Saint-Christol,44.028432,5.498842,commune,centre de la commune
+Armée de terre,Légion étrangère,1er régiment étranger de cavalerie (1er REC),13400,Aubagne (camp de Carpiagne),43.250238,5.507185,site,OpenStreetMap
+Armée de terre,Légion étrangère,13e demi-brigade de Légion étrangère (13e DBLE),12230,La Cavalerie (Larzac),44.010103,3.149129,commune,centre de la commune
+Armée de terre,Légion étrangère,Groupement de recrutement de la Légion étrangère (GRLE),94160,Nogent-sur-Marne,48.837475,2.480913,commune,centre de la commune
+Armée de terre,Légion étrangère,3e régiment étranger d'infanterie (3e REI),97310,Kourou (Guyane),5.153624,-52.668537,commune,centre de la commune
+Armée de terre,Légion étrangère,5e régiment étranger (5e RE),97615,Dzaoudzi (Mayotte),-12.783136,45.25678,site,OpenStreetMap
+Armée de terre,Légion étrangère,Détachement de Légion étrangère de Mayotte (DLEM),97615,Dzaoudzi,-12.783219,45.257032,site,IGN
+Armée de terre,Artillerie,1er régiment d'artillerie (1er RA),90140,Bourogne (Belfort),47.560879,6.918562,commune,centre de la commune
+Armée de terre,Artillerie,40e régiment d'artillerie (40e RA),51600,Suippes,49.125966,4.535135,commune,centre de la commune
+Armée de terre,Artillerie,54e régiment d'artillerie (54e RA),83400,Hyères,43.116731,6.20255,commune,centre de la commune
+Armée de terre,Artillerie,61e régiment d'artillerie (61e RA),52000,Chaumont,48.083175,5.06039,site,OpenStreetMap
+Armée de terre,Artillerie,68e régiment d'artillerie d'Afrique (68e RAA),01390,Saint-Bernard (La Valbonne),45.949323,4.741948,commune,centre de la commune
+Armée de terre,Artillerie,93e régiment d'artillerie de montagne (93e RAM),38760,Varces,45.088556,5.682516,commune,centre de la commune
+Armée de terre,Artillerie,17e groupe d'artillerie (17e GA),40510,Biscarrosse,44.430297,-1.187456,commune,centre de la commune
+Armée de terre,Artillerie,28e régiment d'artillerie géographique (28e RT? géographique),67500,Haguenau,48.814549,7.772611,commune,centre de la commune
+Armée de terre,Génie,3e régiment du génie (3e RG),08000,Charleville-Mézières,49.748936,4.70932,site,OpenStreetMap
+Armée de terre,Génie,6e régiment du génie (6e RG),49000,Angers,47.467471,-0.561615,commune,centre de la commune
+Armée de terre,Génie,13e régiment du génie (13e RG),25800,Le Valdahon,47.149857,6.342337,commune,centre de la commune
+Armée de terre,Génie,19e régiment du génie (19e RG),25000,Besançon,47.251938,6.001699,commune,centre de la commune
+Armée de terre,Génie,25e régiment du génie de l'air (25e RGA),13800,Istres,43.534146,4.951108,site,OpenStreetMap
+Armée de terre,Génie,31e régiment du génie (31e RG),82100,Castelsarrasin,44.048086,1.13193,commune,centre de la commune
+Armée de terre,Transmissions,28e régiment de transmissions (28e RT),63500,Issoire,45.529986,3.247887,site,OpenStreetMap
+Armée de terre,Transmissions,40e régiment de transmissions (40e RT),57100,Thionville,49.361304,6.160023,site,IGN
+Armée de terre,Transmissions,41e régiment de transmissions (41e RT),59500,Douai,50.379896,3.094897,commune,centre de la commune
+Armée de terre,Transmissions,44e régiment de transmissions (44e RT),67190,Mutzig,48.536102,7.459405,commune,centre de la commune
+Armée de terre,Transmissions,48e régiment de transmissions (48e RT),47000,Agen,44.202304,0.631041,commune,centre de la commune
+Armée de terre,Transmissions,53e régiment de transmissions (53e RT),54300,Lunéville,48.590663,6.515369,site,OpenStreetMap
+Armée de terre,Transmissions,54e régiment de transmissions (54e RT),67500,Haguenau,48.814549,7.772611,commune,centre de la commune
+Armée de terre,Transmissions,8e régiment de transmissions (8e RT),92074,Suresnes (Mont-Valérien),48.873699,2.212979,site,IGN
+Armée de terre,Transmissions,43e bataillon de transmissions (43e BT),45000,Orléans,47.873569,1.911358,commune,centre de la commune
+Armée de terre,ALAT / Hélicoptères,1er régiment d'hélicoptères de combat et de manœuvre (1er RHCM),57370,Phalsbourg (quartier La Horie),48.757511,7.206527,site,IGN
+Armée de terre,ALAT / Hélicoptères,3e régiment d'hélicoptères de combat (3e RHC),55400,Étain,49.230004,5.672535,site,IGN
+Armée de terre,ALAT / Hélicoptères,4e régiment d'hélicoptères des forces spéciales (4e RHFS),64121,Pau,43.316034,-0.343106,commune,centre de la commune
+Armée de terre,ALAT / Hélicoptères,5e régiment d'hélicoptères de combat (5e RHC),64120,Serres-Castet (Pau),43.37602,-0.363015,commune,centre de la commune
+Armée de terre,Train / Matériel,511e régiment du train (511e RT),21130,Auxonne,47.195444,5.392048,site,OpenStreetMap
+Armée de terre,Train / Matériel,516e régiment du train (516e RT),54200,Écrouves (Toul),48.670522,5.864472,site,IGN
+Armée de terre,Train / Matériel,503e régiment du train (503e RT),30128,Garons (Nîmes),43.757882,4.413858,site,IGN
+Armée de terre,Train / Matériel,515e régiment du train (515e RT),16110,Brie (camp de la Braconne),45.725414,0.254257,commune,centre de la commune
+Armée de terre,Train / Matériel,121e régiment du train (121e RT),91310,Montlhéry,48.639557,2.265535,commune,centre de la commune
+Armée de terre,Train / Matériel,6e régiment du matériel (6e RMAT),25000,Besançon,47.234854,6.003451,site,OpenStreetMap
+Armée de terre,Train / Matériel,2e régiment du matériel (2e RMAT),35170,Bruz (Rennes),48.033008,-1.747121,site,OpenStreetMap
+Armée de terre,Train / Matériel,3e régiment du matériel (3e RMAT),31600,Muret,43.488937,1.338183,site,OpenStreetMap
+Armée de terre,Train / Matériel,4e régiment du matériel (4e RMAT),30000,Nîmes,43.809418,4.319722,site,IGN
+Armée de terre,Train / Matériel,8e régiment du matériel (8e RMAT),51400,Mourmelon-le-Grand,49.138444,4.364571,commune,centre de la commune
+Armée de terre,Train / Matériel,7e régiment du matériel (7e RMAT),69000,Lyon,45.691334,4.928205,site,OpenStreetMap
+Armée de terre,Soutien matériel,9e base de soutien du matériel (9e BSMAT),82000,Montauban,44.01984,1.362706,commune,centre de la commune
+Armée de terre,Soutien matériel,12e base de soutien du matériel (12e BSMAT),41300,Salbris,47.417467,2.047325,commune,centre de la commune
+Armée de terre,Soutien matériel,13e base de soutien du matériel (13e BSMAT),63000,Clermont-Ferrand,45.793514,3.131101,site,OpenStreetMap
+Armée de terre,Soutien matériel,14e base de soutien du matériel (14e BSMAT),37800,Nouâtre,47.035546,0.551445,commune,centre de la commune
+Armée de terre,Formation complémentaire,1er régiment du service militaire volontaire (1er RSMV),57950,Montigny-lès-Metz,49.095328,6.153746,commune,centre de la commune
+Armée de terre,Formation complémentaire,3e régiment du service militaire volontaire (3e RSMV),17000,La Rochelle,46.157457,-1.170642,commune,centre de la commune
+Armée de terre,Sécurité civile,Unité d'instruction et d'intervention de la sécurité civile n°1 (UIISC 1),28100,Nogent-le-Rotrou,48.317471,0.808165,commune,centre de la commune
+Armée de terre,Sécurité civile,UIISC n°5,20250,Corte,42.303093,9.16938,commune,centre de la commune
+Armée de terre,Sécurité civile,UIISC n°7,83170,Brignoles,43.405995,6.073657,commune,centre de la commune
+Marine nationale,État-major,État-major de la Marine nationale (EMM),75015,Paris (Balard),48.83615,2.277972,site,IGN
+Marine nationale,État-major,Préfecture maritime de la Manche et de la mer du Nord,76600,Le Havre,49.507345,0.129995,commune,centre de la commune
+Marine nationale,État-major,Préfecture maritime de l'Atlantique,29200,Brest,48.381367,-4.494614,site,OpenStreetMap
+Marine nationale,État-major,Préfecture maritime de la Méditerranée,83000,Toulon,43.136696,5.933796,commune,centre de la commune
+Marine nationale,Base navale,Base navale de Toulon,83000,Toulon,43.118969,5.900447,site,OpenStreetMap
+Marine nationale,Base navale,Base navale de Brest,29200,Brest,48.380354,-4.50235,site,OpenStreetMap
+Marine nationale,Base navale,Base navale de Cherbourg,50100,Cherbourg-en-Cotentin,49.6526,-1.643294,site,OpenStreetMap
+Marine nationale,Base navale,Base navale de l'Île Longue (SNLE),29480,Le Relecq-Kerhuon (Brest),48.40234,-4.40117,commune,centre de la commune
+Marine nationale,Base aéronautique navale,BAN de Landivisiau,29400,Landivisiau,48.513532,-4.062033,commune,centre de la commune
+Marine nationale,Base aéronautique navale,BAN de Lann-Bihoué,56270,Ploemeur (Lorient),47.760997,-3.448387,site,IGN
+Marine nationale,Base aéronautique navale,BAN d'Hyères,83400,Hyères,43.0942,6.141461,site,IGN
+Marine nationale,Base aéronautique navale,BAN de Lanvéoc-Poulmic,29560,Lanvéoc,48.282816,-4.442835,site,IGN
+Marine nationale,École,École navale,29560,Lanvéoc-Poulmic (Brest),48.279038,-4.419305,site,IGN
+Marine nationale,École,École de maistrance (École militaire de la flotte),29200,Brest,48.406145,-4.497735,commune,centre de la commune
+Marine nationale,École,École des mousses,29560,Lanvéoc-Poulmic (Brest),48.369314,-4.525921,site,IGN
+Marine nationale,Commandos,Fusiliers marins et commandos marine (FORFUSCO),29200,Brest,48.406145,-4.497735,commune,centre de la commune
+Marine nationale,Service militaire adapté,Groupement du service militaire adapté de Nouvelle-Calédonie,98800,Nouméa,-22.262744,166.445742,commune,centre de la commune
+Marine nationale,Service militaire adapté,1er régiment du service militaire adapté (1er RSMA),97200,Fort-de-France (Martinique),14.647821,-61.062126,commune,centre de la commune
+Marine nationale,Service militaire adapté,2e régiment du service militaire adapté (2e RSMA),97110,Pointe-à-Pitre (Guadeloupe),16.23619,-61.537759,commune,centre de la commune
+Marine nationale,Service militaire adapté,3e régiment du service militaire adapté (3e RSMA),97300,Cayenne (Guyane),4.925248,-52.311583,commune,centre de la commune
+Marine nationale,Service militaire adapté,4e régiment du service militaire adapté (4e RSMA),97430,Le Tampon (La Réunion),-21.243523,55.542606,commune,centre de la commune
+Armée de l'air et de l'espace,État-major,État-major de l'Armée de l'air et de l'espace (EMAAE),75015,Paris (Balard),48.83615,2.277972,site,IGN
+Armée de l'air et de l'espace,État-major,Commandement de l'Armée de l'air et de l'espace (CSPACE),75015,Paris (Balard),48.83615,2.277972,site,IGN
+Armée de l'air et de l'espace,État-major,Commandement de l'aviation de chasse (2e brigade aérienne),54000,Nancy,48.688135,6.171263,commune,centre de la commune
+Armée de l'air et de l'espace,Base aérienne,BA 102 Dijon-Longvic,21600,Longvic (Dijon),47.286212,5.052871,commune,centre de la commune
+Armée de l'air et de l'espace,Base aérienne,BA 105 Evreux-Fauville,27000,Évreux,49.027418,1.220895,site,IGN
+Armée de l'air et de l'espace,Base aérienne,BA 107 Villacoublay,78140,Vélizy-Villacoublay,48.77116,2.201737,site,IGN
+Armée de l'air et de l'espace,Base aérienne,BA 110 Creil,60100,Creil,49.251636,2.505254,site,IGN
+Armée de l'air et de l'espace,Base aérienne,BA 112 Reims-Champagne,51470,Reims,49.250948,4.055595,commune,centre de la commune
+Armée de l'air et de l'espace,Base aérienne,BA 113 Saint-Dizier-Robinson,52100,Saint-Dizier,48.628481,4.897148,site,IGN
+Armée de l'air et de l'espace,Base aérienne,BA 115 Orange-Caritat,84100,Orange,44.142135,4.866541,site,IGN
+Armée de l'air et de l'espace,Base aérienne,BA 116 Luxeuil-Saint-Sauveur,70300,Luxeuil-les-Bains,47.786413,6.358091,site,IGN
+Armée de l'air et de l'espace,Base aérienne,BA 118 Mont-de-Marsan,40090,Mont-de-Marsan,43.913661,-0.509383,site,OpenStreetMap
+Armée de l'air et de l'espace,Base aérienne,BA 120 Cazaux,33260,Cazaux (La Teste-de-Buch),44.539214,-1.128981,site,IGN
+Armée de l'air et de l'espace,Base aérienne,BA 123 Orléans-Bricy,45130,Orléans (Bricy),47.986277,1.762447,site,IGN
+Armée de l'air et de l'espace,Base aérienne,BA 125 Istres-Le Tubé,13800,Istres,43.523715,4.939693,site,IGN
+Armée de l'air et de l'espace,Base aérienne,BA 126 Ventiseri-Solenzara,20240,Ventiseri (Corse),41.925028,9.401114,site,IGN
+Armée de l'air et de l'espace,Base aérienne,BA 133 Nancy-Ochey,54200,Ochey (Nancy),48.582253,5.956171,site,IGN
+Armée de l'air et de l'espace,Base aérienne,BA 188 Nîmes-Garons,30128,Garons (Nîmes),43.776743,4.428538,commune,centre de la commune
+Armée de l'air et de l'espace,Base aérienne,BA 701 Salon-de-Provence,13300,Salon-de-Provence,43.616203,5.111757,site,IGN
+Armée de l'air et de l'espace,Base aérienne,BA 702 Avord,18520,Avord,47.050667,2.623657,site,IGN
+Armée de l'air et de l'espace,Base aérienne,BA 721 Saint-Jacques-de-la-Lande (Rennes),35136,Saint-Jacques-de-la-Lande,48.080978,-1.723504,commune,centre de la commune
+Armée de l'air et de l'espace,Base aérienne,BA 942 Lyon-Mont Verdun,69340,Lyon (Mont-Verdun),45.758,4.835,commune,centre de la commune
+Armée de l'air et de l'espace,École,École de l'air et de l'espace (École militaire de l'air),13300,Salon-de-Provence,43.6377,5.062036,commune,centre de la commune
+Armée de l'air et de l'espace,École,École de formation des sous-officiers de l'Armée de l'air et de l'espace (EFSOAAE),40280,Saint-Pierre-du-Mont (Mont-de-Marsan),43.874987,-0.51446,commune,centre de la commune
+Armée de l'air et de l'espace,École,École des pupilles de l'air et de l'espace,40090,Mont-de-Marsan,43.891359,-0.500182,commune,centre de la commune
+Armée de l'air et de l'espace,Espace,Centre de commandement et de contrôle de l'espace (CMOS / CCSPACE),83370,Fréjus (Oise),43.445657,6.770515,commune,centre de la commune
+Armée de l'air et de l'espace,Espace,Détachement air espace 04.921,78000,Versailles,48.802928,2.121128,commune,centre de la commune
+SIAé,Soutien aéronautique,Direction de la maintenance aéronautique (DMAé),69340,Lyon (Mont-Verdun),45.758,4.835,commune,centre de la commune
+SIAé,Soutien aéronautique,Atelier industriel aéronautique de Clermont-Ferrand (AIA CF),63000,Clermont-Ferrand,45.781227,3.164133,site,OpenStreetMap
+SIAé,Soutien aéronautique,Atelier industriel aéronautique de Cuers-Pierrefeu (AIA CP),83390,Cuers,43.245859,6.126837,site,IGN
+SIAé,Soutien aéronautique,Atelier industriel aéronautique d'Écury-sur-Coole (AIA EC),51240,Écury-sur-Coole,48.89588,4.336999,commune,centre de la commune
+SIAé,Soutien aéronautique,AIA site de Cazaux (AIA CP),33260,Cazaux,44.542085,-1.151041,commune,centre de la commune
+SIAé,Soutien aéronautique,SIAé antenne de Toul (camp de Domgermain),54200,Toul,48.678031,5.900596,commune,centre de la commune
+Service des essences des armées,Soutien,Direction centrale du SEA,78000,Versailles,48.802928,2.121128,commune,centre de la commune
+Service des essences des armées,Soutien,"SEA - dépôts et centres de ravitaillement (Brest, Toulon, Lunéville, Phalsbourg, Étain)",29200,Brest (et autres sites),48.406145,-4.497735,commune,centre de la commune
+DGA,Soutien,DGA Essais de missiles (CELM),40510,Biscarrosse,44.430297,-1.187456,commune,centre de la commune
+DGA,Soutien,DGA Techniques aéronautiques,31130,Balma (Toulouse),43.618869,1.490039,site,OpenStreetMap
+DGA,Soutien,DGA Techniques navales,29200,Brest,48.406145,-4.497735,commune,centre de la commune
+DGA,Soutien,DGA Techniques terrestres,18000,Bourges,47.082882,2.402294,commune,centre de la commune
+DGA,Soutien,DGA Maîtrise NRBC,91710,Vert-le-Petit,48.548327,2.36649,commune,centre de la commune
+DGA,Soutien,DGA Études techniques,94114,Arcueil,48.805178,2.333471,commune,centre de la commune
+Service de santé des armées,Hôpital / École,Hôpital d'instruction des armées Percy,92140,Clamart,48.814665,2.25596,site,IGN
+Service de santé des armées,Hôpital / École,Hôpital d'instruction des armées Bégin,94160,Saint-Mandé,48.843908,2.426153,site,IGN
+Service de santé des armées,Hôpital / École,Hôpital d'instruction des armées Sainte-Anne,83000,Toulon,43.146932,5.892969,site,IGN
+Service de santé des armées,Hôpital / École,Hôpital d'instruction des armées Laveran,13013,Marseille,43.326802,5.415095,site,IGN
+Service de santé des armées,Hôpital / École,Hôpital d'instruction des armées Clermont-Tonnerre,29200,Brest,48.392772,-4.494962,site,IGN
+Service de santé des armées,Hôpital / École,Hôpital d'instruction des armées Legouest,57070,Metz,49.113134,6.18992,site,IGN
+Service de santé des armées,École,École du val-de-Grâce,75005,Paris,48.839369,2.340979,site,IGN
+Service de santé des armées,Recherche,Institut de recherche biomédicale des armées (IRBA),91220,Brétigny-sur-Orge,48.603562,2.296311,commune,centre de la commune
+Commissariat des armées,Soutien,Direction centrale du commissariat des armées,75015,Paris (Balard),48.83615,2.277972,site,IGN
+Infrastructure / Numérique,Soutien,Direction générale de l'infrastructure et des réseaux d'information (DGIRIS),75015,Paris (Balard),48.83615,2.277972,site,IGN
+Corps européen,État-major multinational,Corps européen,67000,Strasbourg,48.579831,7.761454,commune,centre de la commune
+Forces françaises en Allemagne,État-major,État-major de la Brigade franco-allemande,79379,Müllheim (Allemagne),,,,
+Outre-mer / Étranger,Interarmées,9e régiment d'infanterie de marine (9e RIMa),97300,Cayenne (Guyane),4.925248,-52.311583,commune,centre de la commune
+Outre-mer / Étranger,Interarmées,Régiment du service militaire adapté / RIMa-P,98714,Papeete (Polynésie),-17.546787,-149.562303,commune,centre de la commune
+Outre-mer / Étranger,Interarmées,5e régiment interarmes d'outre-mer (5e RIAOM),97438,Saint-Denis? (La Réunion),-20.909778,55.444588,commune,centre de la commune
+Outre-mer / Étranger,Interarmées,6e bataillon d'infanterie de marine (6e BIMa),97170,Libreville (Gabon),,,,
+Forces de souveraineté outre-mer,État-major,Commandement supérieur des forces armées de la Zone sud de l'océan Indien (COMSUP FAZSOI),97410,Saint-Pierre (La Réunion),-21.307722,55.491803,commune,centre de la commune
+Forces de souveraineté outre-mer,État-major,Commandement supérieur des forces armées en Guyane (COMSUP FOGA),97300,Cayenne,4.925248,-52.311583,commune,centre de la commune
+Forces de souveraineté outre-mer,État-major,Commandement supérieur des forces armées aux Antilles (COMSUP FAA),97200,Fort-de-France,14.647821,-61.062126,commune,centre de la commune
+Forces de souveraineté outre-mer,État-major,Commandement des forces armées de la Nouvelle-Calédonie (COMSUP FANC),98800,Nouméa,-22.262744,166.445742,commune,centre de la commune
+Forces de souveraineté outre-mer,État-major,Commandement supérieur des forces armées de Polynésie française (COMSUP FAPF),98714,Papeete,-17.546787,-149.562303,commune,centre de la commune
+Forces de souveraineté outre-mer,État-major,Commandement des forces françaises à Djibouti (FFDj),75000,Djibouti,,,,
+Forces de souveraineté outre-mer,État-major,Forces françaises aux Émirats arabes unis (FAFAI),97102,Abou Dabi (EAU),,,,
+Forces de souveraineté outre-mer,État-major,Éléments français au Gabon (EFG),97170,Libreville (Gabon),,,,
+Forces de souveraineté outre-mer,Détachement,Détachement Terre de Djibouti (ex-5e RIAOM),75000,Djibouti,,,,
+Forces de souveraineté outre-mer,Détachement,Détachement ALAT / 3e RHC à Djibouti,75000,Djibouti,,,,
+Forces de souveraineté outre-mer,Détachement,Détachement ALAT / 5e RHC en Guyane (appui du 9e RIMa),97300,Cayenne (Guyane),4.925248,-52.311583,commune,centre de la commune
+Forces de souveraineté outre-mer,Détachement,Détachement ALAT de la FANC,98800,Nouméa,-22.262744,166.445742,commune,centre de la commune
+Forces de souveraineté outre-mer,Détachement,Détachement ALAT de la FAPF,98714,Papeete,-17.546787,-149.562303,commune,centre de la commune
+Forces de souveraineté outre-mer,Centre d'entraînement,Centre d'entraînement commando en forêt équatoriale (CEFE),97360,Saint-Jean-du-Maroni (Guyane),5.422624,-54.074644,commune,centre de la commune
+Forces de souveraineté outre-mer,Centre d'entraînement,Camp de Nandaï (FANC),98800,La Foa (Nouvelle-Calédonie),-21.747,165.872,commune,centre de la commune
+Forces de souveraineté outre-mer,Soutien,Base de soutien de l'Armée de terre (BSAT) - FAZSOI,97410,Saint-Pierre (La Réunion),-21.307722,55.491803,commune,centre de la commune
+Forces de souveraineté outre-mer,Soutien,BSAT - Guyane,97300,Cayenne,4.925248,-52.311583,commune,centre de la commune
+Forces de souveraineté outre-mer,Soutien,BSAT - Antilles,97200,Fort-de-France,14.647821,-61.062126,commune,centre de la commune
+Forces de souveraineté outre-mer,Soutien,BSAT - Nouvelle-Calédonie,98800,Nouméa,-22.262744,166.445742,commune,centre de la commune
+Forces de souveraineté outre-mer,Soutien,BSAT - Polynésie,98714,Papeete,-17.546787,-149.562303,commune,centre de la commune
+Forces de souveraineté outre-mer,Soutien,Unité de soutien de l'infrastructure de la Défense (USID) - FAZSOI,97410,Saint-Pierre,-21.307722,55.491803,commune,centre de la commune
+Forces de souveraineté outre-mer,Soutien,USID - Guyane,97300,Cayenne,4.925248,-52.311583,commune,centre de la commune
+Forces de souveraineté outre-mer,Soutien,USID - Nouvelle-Calédonie,98800,Nouméa,-22.262744,166.445742,commune,centre de la commune
+Forces de souveraineté outre-mer,Soutien,USID - Polynésie,98714,Papeete,-17.546787,-149.562303,commune,centre de la commune
+Armée de l'air et de l'espace,Base aérienne (outre-mer),BA 188 Djibouti,75000,Djibouti,,,,
+Armée de l'air et de l'espace,Base aérienne (outre-mer),BA 190 Tahiti-Faa'a,98717,Faa'a (Polynésie),-17.554191,-149.61059,commune,centre de la commune
+Armée de l'air et de l'espace,Base aérienne (outre-mer),Détachement air 181 Port-des-Galets (FAZSOI),97420,Le Port (La Réunion),-20.947392,55.305885,commune,centre de la commune
+Marine nationale,Base navale (outre-mer),Base navale de Port des Galets,97417,Le Port (La Réunion),-20.947392,55.305885,commune,centre de la commune
+Marine nationale,Base navale (outre-mer),Base navale de Dzaoudzi,97615,Dzaoudzi (Mayotte),-12.781663,45.255246,site,OpenStreetMap
+Marine nationale,Base navale (outre-mer),Base navale de Nouméa,98800,Nouméa (Nouvelle-Calédonie),-22.262744,166.445742,commune,centre de la commune
+Marine nationale,Base navale (outre-mer),Base navale de Papeete,98714,Papeete (Polynésie),-17.533804,-149.569577,site,OpenStreetMap
+Marine nationale,Base navale (outre-mer),Base navale de Fort-de-France,97200,Fort-de-France (Martinique),14.59984,-61.065975,site,OpenStreetMap
+Marine nationale,Base navale (outre-mer),Base navale de Cayenne,97300,Cayenne (Guyane),4.925248,-52.311583,commune,centre de la commune
+Marine nationale,Base navale (outre-mer),Base navale de Libreville,97170,Libreville (Gabon),,,,
+Marine nationale,Base navale (outre-mer),Base navale de Djibouti,75000,Djibouti,,,,
+Marine nationale,Base navale (outre-mer),Base navale d'Abou Dabi (FAFAI),97102,Abou Dabi (EAU),,,,
+Armée de terre,Outre-mer,RIMaP-NC (quartier Elysée),98845,Pointe des Galets (Nouvelle-Calédonie),-22.274526,166.442419,commune,centre de la commune
+Armée de terre,Outre-mer,RIMaP-P,98714,Papeete (Polynésie),-17.546787,-149.562303,commune,centre de la commune
+CIRFA,Recrutement,CIRFA de Paris,75012,Paris,48.851254,2.305961,site,annuaire service-public.fr
+CIRFA,Recrutement,CIRFA de Lyon,69003,Lyon,45.743671,4.831048,site,annuaire service-public.fr
+CIRFA,Recrutement,CIRFA de Marseille,13001,Marseille,43.29348,5.355447,site,annuaire service-public.fr
+CIRFA,Recrutement,CIRFA de Lille,59000,Lille,50.629442,3.071537,site,annuaire service-public.fr
+CIRFA,Recrutement,CIRFA de Bordeaux,33000,Bordeaux,44.838551,-0.577305,site,annuaire service-public.fr
+CIRFA,Recrutement,CIRFA de Toulouse,31000,Toulouse,43.599949,1.464042,site,annuaire service-public.fr
+CIRFA,Recrutement,CIRFA de Strasbourg,67000,Strasbourg,48.576286,7.73623,site,annuaire service-public.fr
+CIRFA,Recrutement,CIRFA de Rennes,35000,Rennes,48.106795,-1.694336,site,annuaire service-public.fr
+CIRFA,Recrutement,CIRFA de Montpellier,34000,Montpellier,43.60615,3.879778,site,annuaire service-public.fr
+CIRFA,Recrutement,CIRFA de Nantes,44000,Nantes,47.239367,-1.555335,commune,centre de la commune
+CIRFA,Recrutement,CIRFA de Nice,06000,Nice,43.699625,7.280012,site,annuaire service-public.fr
+CIRFA,Recrutement,CIRFA d'Amiens,80000,Amiens,49.89174,2.299953,site,annuaire service-public.fr
+CIRFA,Recrutement,CIRFA de Metz,57000,Metz,49.11416,6.17231,site,annuaire service-public.fr
+CIRFA,Recrutement,CIRFA de Reims,51100,Reims,49.260225,4.03,site,annuaire service-public.fr
+CIRFA,Recrutement,CIRFA de Caen,14000,Caen,49.181895,-0.381865,site,annuaire service-public.fr
+CIRFA,Recrutement,CIRFA de Rouen,76000,Rouen,49.445356,1.073602,site,annuaire service-public.fr
+CIRFA,Recrutement,CIRFA de Clermont-Ferrand,63000,Clermont-Ferrand,45.785781,3.104575,site,annuaire service-public.fr
+CIRFA,Recrutement,CIRFA de Dijon,21000,Dijon,47.328758,5.044672,site,annuaire service-public.fr
+CIRFA,Recrutement,CIRFA de Grenoble,38000,Grenoble,45.190707,5.734822,site,annuaire service-public.fr
+CIRFA,Recrutement,CIRFA d'Ajaccio,20000,Ajaccio,41.928831,8.73483,site,annuaire service-public.fr
+CIRFA,Recrutement,CIRFA de Fort-de-France,97200,Fort-de-France,14.611545,-61.064507,site,annuaire service-public.fr
+CIRFA,Recrutement,CIRFA de Pau,64000,Pau,43.298594,-0.379311,site,annuaire service-public.fr
+CIRFA,Recrutement,CIRFA d'Orléans,45000,Orléans,47.903126,1.909989,site,annuaire service-public.fr
+CIRFA,Recrutement,CIRFA de Saint-Étienne,42000,Saint-Étienne,45.430195,4.370045,commune,centre de la commune
+CIRFA,Recrutement,CIRFA de Besançon,25000,Besançon,47.238809,6.029527,site,annuaire service-public.fr
+CIRFA,Recrutement,CIRFA d'Épinal,88000,Épinal,48.167857,6.450386,site,annuaire service-public.fr
+CIRFA,Recrutement,CIRFA de Nancy,54000,Nancy,48.695077,6.187999,site,annuaire service-public.fr
+CIRFA,Recrutement,CIRFA de Belfort,90000,Belfort,47.627673,6.858816,site,annuaire service-public.fr
