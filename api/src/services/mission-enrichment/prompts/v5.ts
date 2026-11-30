@@ -13,7 +13,7 @@ import type { TaxonomyGuidanceMap } from "./types";
  * v5 ne dépend d'aucune autre version : les primitives génériques (schéma, balise, filtrage,
  * rendu des guides) proviennent du module neutre `./shared`, jamais de v2/v3/v4.
  *
- * Modèle : Albert (mistralai/Mistral-Small-3.2-24B-Instruct-2506), identique à v4.
+ * Modèle : Albert (google/gemma-4-31B-it), identique à v4.
  */
 
 export { ENRICHMENT_SCHEMA, buildUserMessage };
@@ -145,7 +145,7 @@ export const TAXONOMY_KEYS = [
   "motivation_recherche",
 ] as const satisfies readonly EnrichableTaxonomyKey[];
 export const TEMPERATURE = 0;
-export const MODEL = ai.model("albert", "mistralai/Mistral-Small-3.2-24B-Instruct-2506");
+export const MODEL = ai.model("albert", "google/gemma-4-31B-it");
 
 export const buildSystemPrompt = (taxonomyBlock: string): string => `\
 Tu es un classificateur de missions d'engagement bénévole et civique.
