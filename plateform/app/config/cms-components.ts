@@ -179,7 +179,7 @@ export const CMS_COMPONENT_EXAMPLES: { label: string; block: CmsBlock }[] = [
     },
   },
   {
-    label: "Tutoiement (par défaut)",
+    label: "Textes du formulaire par défaut",
     block: {
       __component: "blocks.benefits",
       title: "Ce que l'engagement\nt'apporte",
@@ -194,7 +194,7 @@ export const CMS_COMPONENT_EXAMPLES: { label: string; block: CmsBlock }[] = [
     },
   },
   {
-    label: "Vouvoiement",
+    label: "Textes du formulaire personnalisés",
     block: {
       __component: "blocks.benefits",
       title: "Ce que l'engagement\nvous apporte",
@@ -206,7 +206,9 @@ export const CMS_COMPONENT_EXAMPLES: { label: string; block: CmsBlock }[] = [
       ],
       newsletterTitle: "Restez informé",
       newsletterText: "Recevez les nouvelles missions par e-mail.",
-      vouvoiement: true,
+      newsletterEmailPlaceholder: "Votre adresse e-mail",
+      newsletterHint: "1 e-mail par mois. Vous pouvez vous désinscrire en un clic depuis chaque e-mail.",
+      newsletterSuccess: "Votre inscription est bien prise en compte. À très vite dans votre boîte mail !",
     },
   },
   {

@@ -32,7 +32,6 @@
     },
     {
       "__component": "blocks.benefits",
-      "vouvoiement": true,
       "title": "Bon pour vous,\nutile pour tous",
       "intro": "Une mission peut vous apporter\u00a0:",
       "benefits": [
@@ -43,7 +42,10 @@
         { "emoji": "❤️", "label": "Le sentiment d'être utile" }
       ],
       "newsletterTitle": "Pas le bon moment ?\nOn vous prévient",
-      "newsletterText": "Chaque mois, des missions liées à l'actualité et un éclairage sur les différentes façons de s'engager."
+      "newsletterText": "Chaque mois, des missions liées à l'actualité et un éclairage sur les différentes façons de s'engager.",
+      "newsletterEmailPlaceholder": "Votre adresse e-mail",
+      "newsletterHint": "1 e-mail par mois. Vous pouvez vous désinscrire en un clic depuis chaque e-mail.",
+      "newsletterSuccess": "Votre inscription est bien prise en compte. À très vite dans votre boîte mail !"
     },
     {
       "__component": "blocks.cards",

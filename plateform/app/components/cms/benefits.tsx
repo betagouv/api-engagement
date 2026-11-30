@@ -4,22 +4,6 @@ import { type ReactNode, type SubmitEvent, useState } from "react";
 import { subscribeNewsletter } from "~/services/newsletter";
 import { useQuizStore } from "~/stores/quiz";
 
-// Textes du formulaire, non saisis dans le CMS : tutoiement par défaut, vouvoiement au choix du bloc.
-const FORM_WORDING = {
-  tu: {
-    success: "Ton inscription est bien prise en compte. À très vite dans ta boîte mail !",
-    label: "Ton adresse e-mail (ex. : nom@domaine.fr)",
-    placeholder: "Ton adresse e-mail",
-    hint: "1 e-mail par mois. Tu peux te désinscrire en un clic depuis chaque e-mail.",
-  },
-  vous: {
-    success: "Votre inscription est bien prise en compte. À très vite dans votre boîte mail !",
-    label: "Votre adresse e-mail (ex. : nom@domaine.fr)",
-    placeholder: "Votre adresse e-mail",
-    hint: "1 e-mail par mois. Vous pouvez vous désinscrire en un clic depuis chaque e-mail.",
-  },
-};
-
 // Bénéfices + inscription à la newsletter, entièrement pilotés par le contenu du CMS.
 export default function Benefits({
   title,
@@ -29,7 +13,9 @@ export default function Benefits({
   newsletterText,
   signupSource,
   newsletterLists,
-  vouvoiement = false,
+  newsletterEmailPlaceholder,
+  newsletterHint,
+  newsletterSuccess,
 }: {
   title: ReactNode;
   intro?: string;
@@ -38,9 +24,14 @@ export default function Benefits({
   newsletterText: string;
   signupSource: NewsletterSignupSource;
   newsletterLists?: NewsletterListChoice;
-  vouvoiement?: boolean;
+  newsletterEmailPlaceholder?: string | null;
+  newsletterHint?: string | null;
+  newsletterSuccess?: string | null;
 }) {
-  const wording = FORM_WORDING[vouvoiement ? "vous" : "tu"];
+  // Textes du formulaire modifiables dans le CMS ; un champ vide reprend le texte par défaut.
+  const placeholder = newsletterEmailPlaceholder || "Ton adresse e-mail";
+  const hint = newsletterHint || "1 e-mail par mois. Tu peux te désinscrire en un clic depuis chaque e-mail.";
+  const successMessage = newsletterSuccess || "Ton inscription est bien prise en compte. À très vite dans ta boîte mail !";
   const distinctId = useQuizStore((s) => s.distinctId);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -94,13 +85,13 @@ export default function Benefits({
 
           {success ? (
             <div role="status" className="fr-alert fr-alert--success fr-alert--sm">
-              <p>{wording.success}</p>
+              <p>{successMessage}</p>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="flex flex-col gap-6">
               <div className={`fr-input-group mb-0! ${error ? "fr-input-group--error" : ""}`}>
                 <label className="fr-label fr-sr-only" htmlFor="landing-newsletter-email">
-                  {wording.label}
+                  {placeholder} (ex. : nom@domaine.fr)
                 </label>
                 <input
                   id="landing-newsletter-email"
@@ -112,7 +103,7 @@ export default function Benefits({
                   aria-invalid={error ? true : undefined}
                   aria-describedby={`landing-newsletter-email-hint ${error ? "landing-newsletter-email-messages" : ""}`}
                   className="fr-input mt-0!"
-                  placeholder={wording.placeholder}
+                  placeholder={placeholder}
                 />
                 {error && (
                   <div className="fr-messages-group" id="landing-newsletter-email-messages" role="alert">
@@ -125,7 +116,7 @@ export default function Benefits({
                   {loading ? "Inscription en cours…" : "Je m'inscris"}
                 </button>
                 <p id="landing-newsletter-email-hint" className="fr-hint-text mb-0!">
-                  {wording.hint}
+                  {hint}
                 </p>
               </div>
             </form>

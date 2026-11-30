@@ -72,7 +72,9 @@ export type CmsBlock =
       benefits: { emoji: string; label: string }[];
       newsletterTitle: string;
       newsletterText: string;
-      vouvoiement?: boolean | null;
+      newsletterEmailPlaceholder?: string | null;
+      newsletterHint?: string | null;
+      newsletterSuccess?: string | null;
     }
   | { __component: "blocks.cards"; title: string; cards: { icon: string; title: string; points: string }[] }
   | { __component: "blocks.stories"; title: string; intro: string | null; stories: { image: CmsMedia; domain: string; story: string; publisher: string; logo: CmsMedia }[] }

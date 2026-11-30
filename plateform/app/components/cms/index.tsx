@@ -191,7 +191,9 @@ function Block({ block, index, context }: { block: CmsBlock; index: number; cont
     case "blocks.benefits":
       return (
         <Benefits
-          vouvoiement={!!block.vouvoiement}
+          newsletterEmailPlaceholder={block.newsletterEmailPlaceholder}
+          newsletterHint={block.newsletterHint}
+          newsletterSuccess={block.newsletterSuccess}
           signupSource={signupSource}
           newsletterLists={context.newsletterLists}
           title={<InlineText text={block.title} />}
