@@ -124,7 +124,7 @@ async function run() {
     const body = (await response.json()) as { ok: boolean; data?: { statusCode?: string; statusComment?: string } };
 
     if (!response.ok || !body.ok) {
-      console.error(`   ❌ HTTP ${response.status} :`, JSON.stringify(body));
+      console.error("   ❌ HTTP %d :", response.status, JSON.stringify(body));
       process.exit(1);
     }
 
