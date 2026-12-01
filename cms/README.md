@@ -16,7 +16,7 @@ Le **seed** (`cms/scripts/seed.ts`) crée le jeton de lecture de plateform, de v
 
 Pour ajouter une page, passer par le **seed des pages** (`cms/scripts/seed-pages.ts`, dev uniquement lui aussi). Il recrée chaque page décrite dans `cms/seed/pages/` (un fichier JSON par page, au format de l'API : `title`, `slug`, `collection` (nom d'une collection de `cms/seed/collections.json`, créée par `npm run seed`), champs SEO, `blocks` avec leur `__component`). Un média s'écrit `{ "upload": "logo/jva-logo.png", "alternativeText": "…" }`, chemin relatif à `cms/seed/images/`. Relancer le seed **écrase** les pages concernées ; `npm run seed:pages -- <slug>` n'en recrée qu'une.
 
-Pour ajouter une page de dev : créer `cms/seed/pages/<slug>.json` (s'inspirer de `trouve-ta-caserne.json`), déposer ses images dans `cms/seed/images/`, puis lancer `npm run seed:pages`.
+Pour ajouter une page de dev : créer `cms/seed/pages/<slug>.json` (s'inspirer de `reserviste-police.json`), déposer ses images dans `cms/seed/images/`, puis lancer `npm run seed:pages`.
 
 ### Envoyer une page du seed en staging ou en production
 

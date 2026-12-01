@@ -1,6 +1,6 @@
 {
   "title": "Deviens réserviste de la Police nationale",
-  "slug": "trouve-ta-caserne",
+  "slug": "reserviste-police",
   "collection": "Landing dispositif d’engagement",
   "seoTitle": "Deviens réserviste de la Police nationale | Trouve ta mission",
   "seoDescription": "En parallèle de tes études ou de ton job, renforce les policiers de ton secteur : sécurisation d'événements, prévention, accueil du public. Dès 18 ans, avec indemnisation.",
@@ -45,10 +45,10 @@
       "secondaryUrl": "https://www.devenirpolicier.fr",
       "hint": "À un clic de ton engagement.",
       "image": {
-        "upload": "landings/trouve-ta-caserne/hero-police.webp"
+        "upload": "landings/reserviste-police/hero-police.webp"
       },
       "imageMobile": {
-        "upload": "landings/trouve-ta-caserne/hero-police-mobile.webp"
+        "upload": "landings/reserviste-police/hero-police-mobile.webp"
       }
     },
     {
@@ -104,7 +104,7 @@
       "testimonials": [
         {
           "image": {
-            "upload": "landings/trouve-ta-caserne/temoignage-sarah.webp"
+            "upload": "landings/reserviste-police/temoignage-sarah.webp"
           },
           "quote": "S'engager, ça responsabilise énormément. Ce que j'ai appris, surtout, c'est la cohésion. On a toujours un binôme sur qui compter.",
           "name": "Sarah",
