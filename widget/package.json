@@ -22,9 +22,9 @@
     "@headlessui/react": "2.2.10",
     "@sentry/cli": "3.8.2",
     "@sentry/nextjs": "10.75.2",
-    "@tailwindcss/postcss": "4.3.3",
+    "@tailwindcss/postcss": "4.3.5",
     "i18n-iso-countries": "7.14.0",
-    "next": "16.4.5",
+    "next": "16.4.6",
     "next-plausible": "3.12.5",
     "react": "19.3.1",
     "react-datepicker": "9.1.0",
@@ -33,7 +33,7 @@
     "react-slick": "0.31.0",
     "sharp": "0.35.5",
     "slick-carousel": "1.8.1",
-    "zustand": "5.0.16"
+    "zustand": "5.1.0"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -52,7 +52,7 @@
     "eslint-plugin-import-x": "4.18.1",
     "globals": "17.14.0",
     "postcss": "8.5.33",
-    "tailwindcss": "4.3.3",
+    "tailwindcss": "4.3.5",
     "typescript": "6.0.3"
   }
 }
