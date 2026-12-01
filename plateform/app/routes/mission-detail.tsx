@@ -13,7 +13,6 @@ export async function clientLoader() {
 }
 
 import Missions from "~/components/landings/missions";
-import BetaBanner from "~/components/layout/beta-banner";
 import MissionCtaPanel from "~/components/mission-detail/cta-panel";
 import MissionDescriptionCard from "~/components/mission-detail/description-card";
 import MissionHeroCard from "~/components/mission-detail/hero-card";
@@ -124,8 +123,6 @@ export default function MissionDetailPage() {
 
   return (
     <>
-      {/* Fiche ouverte depuis les résultats : même bandeau que la page de résultats (source=results). */}
-      {userScoringId && <BetaBanner source="results" session={userScoringId} />}
       <main id="contenu" tabIndex={-1}>
         <GradientBg className="bg-size-[100%_680px] min-h-screen">
           {mission.photo && (

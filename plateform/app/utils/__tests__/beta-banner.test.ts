@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BETA_BANNER_DISMISS_TTL_MS, betaBannerStorageKey, dismissBetaBanner, isBetaBannerDismissed } from "../beta-banner";
+import { BETA_BANNER_DISMISS_TTL_MS, BETA_BANNER_STORAGE_KEY, dismissBetaBanner, isBetaBannerDismissed } from "../beta-banner";
 
 const createStorage = (entries: Record<string, string> = {}) => {
   const store = new Map(Object.entries(entries));
@@ -13,38 +13,37 @@ const createStorage = (entries: Record<string, string> = {}) => {
 
 describe("isBetaBannerDismissed", () => {
   it("affiche le bandeau quand aucune fermeture n'est mémorisée", () => {
-    expect(isBetaBannerDismissed("quiz", createStorage())).toBe(false);
+    expect(isBetaBannerDismissed(createStorage())).toBe(false);
   });
 
   it("masque le bandeau pendant la fenêtre de 30 jours", () => {
     const now = 1_700_000_000_000;
-    const storage = createStorage({ [betaBannerStorageKey("quiz")]: String(now - BETA_BANNER_DISMISS_TTL_MS + 1000) });
+    const storage = createStorage({ [BETA_BANNER_STORAGE_KEY]: String(now - BETA_BANNER_DISMISS_TTL_MS + 1000) });
 
-    expect(isBetaBannerDismissed("quiz", storage, now)).toBe(true);
+    expect(isBetaBannerDismissed(storage, now)).toBe(true);
   });
 
   it("réaffiche le bandeau et purge la clé une fois les 30 jours écoulés", () => {
     const now = 1_700_000_000_000;
-    const storage = createStorage({ [betaBannerStorageKey("quiz")]: String(now - BETA_BANNER_DISMISS_TTL_MS - 1) });
+    const storage = createStorage({ [BETA_BANNER_STORAGE_KEY]: String(now - BETA_BANNER_DISMISS_TTL_MS - 1) });
 
-    expect(isBetaBannerDismissed("quiz", storage, now)).toBe(false);
-    expect(storage.store.has(betaBannerStorageKey("quiz"))).toBe(false);
+    expect(isBetaBannerDismissed(storage, now)).toBe(false);
+    expect(storage.store.has(BETA_BANNER_STORAGE_KEY)).toBe(false);
   });
 
   it("réaffiche le bandeau et purge la clé quand la valeur stockée est illisible", () => {
-    const storage = createStorage({ [betaBannerStorageKey("results")]: "hier" });
+    const storage = createStorage({ [BETA_BANNER_STORAGE_KEY]: "hier" });
 
-    expect(isBetaBannerDismissed("results", storage)).toBe(false);
-    expect(storage.store.has(betaBannerStorageKey("results"))).toBe(false);
+    expect(isBetaBannerDismissed(storage)).toBe(false);
+    expect(storage.store.has(BETA_BANNER_STORAGE_KEY)).toBe(false);
   });
 
-  it("mémorise la fermeture séparément pour le quiz et les résultats", () => {
+  it("mémorise la fermeture", () => {
     const now = 1_700_000_000_000;
     const storage = createStorage();
 
-    dismissBetaBanner("quiz", storage, now);
+    dismissBetaBanner(storage, now);
 
-    expect(isBetaBannerDismissed("quiz", storage, now)).toBe(true);
-    expect(isBetaBannerDismissed("results", storage, now)).toBe(false);
+    expect(isBetaBannerDismissed(storage, now)).toBe(true);
   });
 });

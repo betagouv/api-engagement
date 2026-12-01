@@ -1,7 +1,6 @@
 import type { MissionMatchItem } from "@engagement/dto";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
-import BetaBanner from "~/components/layout/beta-banner";
 import { FooterContent } from "~/components/layout/footer";
 import MatchMissionCard from "~/components/missions/match-mission-card";
 import EmailMissionsModal from "~/components/results/email-missions-modal";
@@ -193,8 +192,6 @@ export default function ResultsPage() {
   if (isMobile) {
     return (
       <>
-        {userScoringId && <BetaBanner source="results" session={userScoringId} />}
-
         <main id="contenu" tabIndex={-1} className="flex-1 relative overflow-hidden">
           {showMap && (
             <div className="absolute inset-0 z-0" onClickCapture={handleCollapseSheet}>
@@ -314,7 +311,6 @@ export default function ResultsPage() {
 
   return (
     <>
-      {userScoringId && <BetaBanner source="results" session={userScoringId} />}
       <main id="contenu" tabIndex={-1}>
         {!error && isOwnScoring && <ResultsFilters />}
         <GradientBg fixed className="px-12">
