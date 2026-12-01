@@ -40,14 +40,16 @@ export const FILTER_TYPES: Record<LandingFilterKey, MissionsFilterType> = {
   type_mission: "type_mission",
 };
 
-// Options fixes dans l'ordre de la taxonomie, quels que soient les résultats (une combinaison sans mission mène à
+// Options fixes dans l'ordre de la taxonomie (départements : alphabétique), quels que soient les résultats (une combinaison sans mission mène à
 // l'état vide) : seules les valeurs masquées, hors périmètre ou exclues par la page (ex. réserve Police) sont retirées.
 const getFilterOptions = (key: LandingFilterKey, exclude: MissionBrowseTaxonomyParams = {}, include: MissionBrowseTaxonomyParams = {}) => {
   const excludedValues = [exclude[key as MissionBrowseTaxonomyKey] ?? []].flat();
   const scope = [include[key as MissionBrowseTaxonomyKey] ?? []].flat();
-  return Object.entries(TAXONOMY[key].values as Record<string, { label: string; hidden?: boolean }>)
+  const options = Object.entries(TAXONOMY[key].values as Record<string, { label: string; hidden?: boolean }>)
     .filter(([value, { hidden }]) => !hidden && !excludedValues.includes(value) && (!scope.length || scope.includes(value)))
     .map(([value, { label }]) => ({ value, label }));
+  // Les codes « 10 » à « 95 » sont des clés entières, que JS énumère avant « 01 » : on trie les départements par nom.
+  return key === "departmentCode" ? options.sort((a, b) => a.label.localeCompare(b.label, "fr")) : options;
 };
 
 // Recherche dans les départements : sans casse ni accents (« reunion » trouve « La Réunion »).
