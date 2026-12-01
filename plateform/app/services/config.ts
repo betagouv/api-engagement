@@ -23,6 +23,6 @@ export const CRISP_BOT_SCENARIO_ID = "scenario_2c549f12-5242-41cd-a8f1-4fd236cb2
 // Chaque balise vérifie son propre consentement et le nom d'hôte de production côté GTM.
 export const GTM_CONTAINER_ID = "GTM-5XZ4FK3G";
 
-// Formulaire Tally de recueil de feedback (bandeau « version bêta »). Un seul formulaire pour
-// les deux parcours : le champ caché `source` (quiz / results) aiguille vers le bon jeu de questions.
+// Formulaire Tally de recueil de feedback (bandeau du quiz). Le champ caché `source`
+// aiguille vers le bon jeu de questions.
 export const TALLY_FEEDBACK_URL = "https://tally.so/r/QKQYQY";

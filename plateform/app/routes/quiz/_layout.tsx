@@ -177,8 +177,8 @@ export default function QuizLayout() {
 
   return (
     <div className="flex min-h-svh flex-1 flex-col">
-      {/* Bandeau bêta affiché dès la première étape : la bêta est signalée avant que l'utilisateur s'engage dans le parcours. */}
-      {!loadingResults && <BetaBanner source="quiz" session={quizAttemptId} />}
+      {/* Bandeau de feedback, réservé aux étapes du quiz. */}
+      {!loadingResults && <BetaBanner session={quizAttemptId} />}
       <main id="contenu" tabIndex={-1} className="relative flex flex-1 flex-col pt-6">
         {/* Bouton de sortie (desktop) : en haut de la zone de contenu, sur la ligne de l'indicateur d'étapes. */}
         <ExitModal className="fr-icon-close-line text-blue-france-sun! absolute top-4 right-4 p-2 z-10 hidden lg:block" />
