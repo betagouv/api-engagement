@@ -25,6 +25,8 @@ export interface IncrementalSyncParams {
     table: string;
     schema?: string;
     conflictColumns: string[];
+    deduplicateByConflictKey?: boolean;
+    updateIfNewerBy?: string;
   };
   fetchBatch: SourceReader;
 }
@@ -140,18 +142,36 @@ export const runIncrementalSync = async (params: IncrementalSyncParams): Promise
       throw new Error(`[Export PG] No record found for ${key} during this batch.`);
     }
 
-    const payload = entries.map((entry) => entry.data);
+    let payload = entries.map((entry) => entry.data);
+    if (destination.deduplicateByConflictKey) {
+      const lastIndexByKey = new Map<string, number>();
+      const versionColumn = destination.updateIfNewerBy;
+      const conflictKeys = payload.map((row, index) => {
+        const conflictKey = JSON.stringify(destination.conflictColumns.map((column) => row[column] ?? null));
+        const previousIndex = lastIndexByKey.get(conflictKey);
+        if (previousIndex === undefined || !versionColumn || row[versionColumn] >= payload[previousIndex][versionColumn]) {
+          lastIndexByKey.set(conflictKey, index);
+        }
+        return conflictKey;
+      });
+
+      payload = payload.filter((_, index) => lastIndexByKey.get(conflictKeys[index]) === index);
+      summary.skipped += entries.length - payload.length;
+    }
 
     try {
-      await withAnalyticsClient((client) =>
+      const { rowCount } = await withAnalyticsClient((client) =>
         bulkUpsert(client, payload, {
           table: destination.table,
           schema: destination.schema ?? "analytics_raw",
           conflictColumns: destination.conflictColumns,
+          updateIfNewerBy: destination.updateIfNewerBy,
         })
       );
       const insertDuration = Date.now() - insertStart;
-      summary.written += payload.length;
+      const written = rowCount ?? payload.length;
+      summary.written += written;
+      summary.skipped += payload.length - written;
 
       const lastEntry = entries[entries.length - 1];
       const nextCursor = lastEntry.cursorValue;
@@ -161,7 +181,7 @@ export const runIncrementalSync = async (params: IncrementalSyncParams): Promise
 
       await updateExportState(key, nextCursor, nextCursorId ?? undefined);
 
-      console.log(`[Export] '${key}' -> upsert ${payload.length} lignes (cursor=${nextCursor}, cursorId=${nextCursorId ?? "null"}) in ${insertDuration}ms`);
+      console.log(`[Export] '${key}' -> upsert ${written} lignes (cursor=${nextCursor}, cursorId=${nextCursorId ?? "null"}) in ${insertDuration}ms`);
     } catch (error) {
       summary.errors += payload.length;
       captureException(error, { extra: { definition: key, batchSize: payload.length } });
