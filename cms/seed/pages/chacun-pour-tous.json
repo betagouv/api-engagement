@@ -12,7 +12,7 @@
     {
       "__component": "blocks.hero",
       "title": "S'engager, c'est chacun pour tous !",
-      "description": "Vous vous engagez peut-être déjà, sans même vous en rendre compte : aider un voisin, donner de votre temps, voter… Et vous êtes loin d'être seul : en France, 3 personnes sur 4 ont accompli un acte civique dans l'année. Trouvez la mission qui vous ressemble, près de chez vous et à votre rythme.",
+      "description": "S'engager, c'est contribuer à la vie collective et démocratique, chacun à sa manière. Voter pour faire entendre sa voix, donner de son temps à une association, aider près de chez soi ou rejoindre une mission d'intérêt général : chaque forme de participation compte.",
       "image": { "upload": "landings/chacun-pour-tous/hero-chacun-pour-tous.webp", "alternativeText": "Campagne « Chacun pour tous » : deux jeunes souriants dos à dos" },
       "imageMobile": { "upload": "landings/chacun-pour-tous/hero-chacun-pour-tous-mobile.webp" }
     },
@@ -63,8 +63,8 @@
     },
     {
       "__component": "blocks.stories",
-      "title": "Chacun son histoire, une même\n==envie d'agir==",
-      "intro": "Vous votez, vous donnez de votre temps, vous tenez un bureau de vote, transmettez ce que vous savez, veillez sur une personne isolée ou aidez un voisin. L'ensemble de ces gestes font vivre la vie collective et notre démocratie. Ils montrent que l'engagement est déjà là, dans le quotidien. À toutes celles et tous ceux qui le font vivre : merci.",
+      "title": "Des façons différentes de s'engager, une même\n==volonté de participer==",
+      "intro": "Vous votez ou aidez au bon déroulement d'un scrutin, vous donnez de votre temps, transmettez ce que vous savez, veillez sur une personne isolée ou aidez un voisin. L'ensemble de ces gestes fait vivre la vie collective et notre démocratie. Ils montrent que l'engagement est déjà là, dans le quotidien. À toutes celles et tous ceux qui le font vivre : merci.",
       "stories": [
         {
           "image": { "upload": "landings/chacun-pour-tous/histoire-1.webp" },
@@ -120,10 +120,14 @@
         },
         {
           "icon": "environment",
-          "question": "Comment avoir vraiment de l'impact, et pas juste en parler ?",
-          "answer": "En choisissant une mission concrète, près de chez vous ou ailleurs. Même à petite échelle, votre action est utile aux autres, et à vous aussi."
+          "question": "Comment avoir (vraiment) de l'impact ?",
+          "answer": "En choisissant une mission concrète, près de chez vous ou ailleurs. Même à petite échelle, votre action est utile aux autres, et à vous aussi. En plus, vous rencontrez des personnes qui, comme vous, veulent agir concrètement."
         },
-        { "icon": "community", "question": "Comment rejoindre une communauté qui a du sens ?", "answer": "Rencontrez des personnes qui, comme vous, veulent agir concrètement." },
+        {
+          "icon": "community",
+          "question": "Voter, est-ce aussi une façon de s'engager ?",
+          "answer": "Oui ! L'engagement citoyen passe aussi par voter, participer à la vie démocratique et aux choix collectifs. Vous souhaitez préparer votre participation aux élections ou découvrir comment contribuer à leur organisation ? Retrouvez toutes les informations sur [info.gouv.fr](https://www.info.gouv.fr/grand-dossier/chacun-pour-tous)."
+        },
         {
           "icon": "backpack",
           "question": "Est-ce que cela compte pour votre parcours ?",
