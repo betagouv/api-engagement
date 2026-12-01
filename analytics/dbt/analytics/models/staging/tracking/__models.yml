@@ -10,10 +10,9 @@ models:
       le staging reste exhaustif, l'exclusion est appliquée à partir des intermediate.
     columns:
       - name: event_uuid
-        description: Identifiant unique de l'événement (PostHog).
+        description: UUID fourni par PostHog, pouvant être partagé par plusieurs événements.
         tests:
           - not_null
-          - unique
       - name: event_name
         description: Nom de l'événement métier (ex. `quiz.started`).
         tests:
@@ -89,7 +88,6 @@ models:
       - name: event_uuid
         tests:
           - not_null
-          - unique
       - name: quiz_attempt_id
         description: UUID de la tentative, généré à cet événement.
         tests:
@@ -109,7 +107,6 @@ models:
       - name: event_uuid
         tests:
           - not_null
-          - unique
       - name: quiz_attempt_id
         tests:
           - not_null
@@ -136,7 +133,6 @@ models:
       - name: event_uuid
         tests:
           - not_null
-          - unique
       - name: quiz_attempt_id
         tests:
           - not_null
@@ -176,7 +172,6 @@ models:
       - name: event_uuid
         tests:
           - not_null
-          - unique
       - name: quiz_session_id
         tests:
           - not_null
@@ -202,7 +197,6 @@ models:
       - name: event_uuid
         tests:
           - not_null
-          - unique
       - name: mission_id
         tests:
           - not_null
@@ -245,7 +239,6 @@ models:
       - name: event_uuid
         tests:
           - not_null
-          - unique
       - name: mission_id
         tests:
           - not_null
@@ -261,7 +254,6 @@ models:
       - name: event_uuid
         tests:
           - not_null
-          - unique
       - name: page_name
         description: Page visitée (discriminant).
         tests:
@@ -278,7 +270,6 @@ models:
       - name: event_uuid
         tests:
           - not_null
-          - unique
       - name: event_name
         tests:
           - accepted_values:

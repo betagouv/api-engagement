@@ -5,6 +5,7 @@ export interface BulkUpsertOptions {
   schema?: string;
   conflictColumns: string[];
   conflictWhere?: { column: string; isNull: boolean }[];
+  updateIfNewerBy?: string;
 }
 
 const formatIdentifier = (identifier: string) => {
@@ -89,12 +90,18 @@ export const bulkUpsert = async (client: PoolClient, rows: Record<string, any>[]
     : "";
   const updateClause =
     updateColumns.length > 0 ? "UPDATE SET " + updateColumns.map((column) => `"${column.replace(/"/g, '""')}" = EXCLUDED."${column.replace(/"/g, '""')}"`).join(", ") : "NOTHING";
+  const versionColumn = options.updateIfNewerBy ? formatIdentifier(options.updateIfNewerBy) : undefined;
+  const updateWhere =
+    versionColumn && updateColumns.length > 0
+      ? `WHERE ${tableName}.${versionColumn} IS NULL OR EXCLUDED.${versionColumn} > ${tableName}.${versionColumn}`
+      : "";
 
   const sql = `
     INSERT INTO ${tableName} (${columnList})
     VALUES ${rowPlaceholders.join(", ")}
     ON CONFLICT (${conflictClause})${conflictWhere}
     DO ${updateClause}
+    ${updateWhere}
   `;
 
   const result = await client.query(sql, values);
