@@ -7,14 +7,16 @@ import { articlePath } from "~/utils/blog";
 // Un seul lien par carte, sur le titre (`fr-enlarge-link` rend toute la carte cliquable) ; la flèche ajoutée par le DSFR est masquée.
 const LINK = "fr-card__link after:hidden!";
 
-function Tags({ article }: { article: CmsArticleCard }) {
+// Les classes `fr-card__*` ne peuvent pas être ciblées par une variante Tailwind (`__` y est lu comme des espaces) : les marges sont posées
+// directement sur chaque élément. `fr-tags-group` et ses `li` portent des marges DSFR qu'on remet à zéro pour garder 8 px entre les tags.
+function Tags({ article, small = false, gap = "mb-3!" }: { article: CmsArticleCard; small?: boolean; gap?: string }) {
   if (article.tags.length === 0) return null;
   return (
-    <div className="fr-card__start">
-      <ul className="fr-tags-group">
+    <div className={`fr-card__start ${gap}`}>
+      <ul className="fr-tags-group m-0! gap-2 [&_li]:flex [&_li]:p-0!">
         {article.tags.map((tag) => (
           <li key={tag.slug}>
-            <p className="fr-tag">{tag.name}</p>
+            <p className={small ? "fr-tag fr-tag--sm m-0!" : "fr-tag m-0!"}>{tag.name}</p>
           </li>
         ))}
       </ul>
@@ -32,11 +34,11 @@ function Cover({ article }: { article: CmsArticleCard }) {
 
 // Premier article « à la une » : grande carte avec sa couverture.
 function Featured({ article }: { article: CmsArticleCard }) {
-  // Maquette : couverture en bandeau (≈ 2,5:1) sur desktop, rognée par object-fit.
+  // Maquette (desktop, 1200 px) : couverture 790 × 321 rognée par object-fit, contenu à 24 px / 32 px, tags à 12 px du titre.
   return (
-    <div className="fr-card fr-enlarge-link h-full lg:[&_.fr-responsive-img]:aspect-[2.47/1]!">
+    <div className="fr-card fr-enlarge-link h-full lg:[&_.fr-responsive-img]:aspect-[790/321]!">
       <div className="fr-card__body">
-        <div className="fr-card__content">
+        <div className="fr-card__content px-8! pt-6! pb-[21px]!">
           <Tags article={article} />
           <h3 className="fr-card__title md:text-[1.75rem]! md:leading-9!">
             <Link className={LINK} to={articlePath(article.slug)}>
@@ -60,10 +62,10 @@ function Featured({ article }: { article: CmsArticleCard }) {
 // Carte verticale : couverture et titre.
 function Stacked({ article }: { article: CmsArticleCard }) {
   return (
-    <div className="fr-card fr-enlarge-link">
+    <div className="fr-card fr-enlarge-link lg:[&_.fr-responsive-img]:aspect-[382/216]!">
       <div className="fr-card__body">
-        <div className="fr-card__content">
-          <h3 className="fr-card__title">
+        <div className="fr-card__content p-5!">
+          <h3 className="fr-card__title text-[1.25rem]! leading-7!">
             <Link className={LINK} to={articlePath(article.slug)}>
               {article.title}
             </Link>
@@ -77,22 +79,21 @@ function Stacked({ article }: { article: CmsArticleCard }) {
   );
 }
 
-// Carte horizontale : vignette à gauche, tags et titre à droite.
+// Carte horizontale (maquette : 16 px de marge, vignette carrée de 120 px, titre en gris sombre). Mise en page propre plutôt que
+// `fr-card--horizontal`, dont l'image occupe tout un tiers de la hauteur de la carte.
 function Compact({ article }: { article: CmsArticleCard }) {
   return (
-    <div className="fr-card fr-card--horizontal fr-card--horizontal-tier fr-enlarge-link">
-      <div className="fr-card__body">
-        <div className="fr-card__content">
-          <Tags article={article} />
-          <h3 className="fr-card__title">
-            <Link className={LINK} to={articlePath(article.slug)}>
-              {article.title}
-            </Link>
-          </h3>
-        </div>
+    <div className="fr-enlarge-link flex gap-4 border border-border-default-grey bg-background p-4">
+      <div className="size-30 shrink-0 overflow-hidden">
+        <img className="size-full object-cover" src={article.cover.url} alt="" loading="lazy" />
       </div>
-      <div className="fr-card__header">
-        <Cover article={article} />
+      <div className="min-w-0 flex-1">
+        <Tags article={article} small gap="mb-3!" />
+        <h3 className="fr-card__title text-[1.25rem]! leading-7!">
+          <Link className="fr-card__link text-title-grey! after:hidden!" to={articlePath(article.slug)}>
+            {article.title}
+          </Link>
+        </h3>
       </div>
     </div>
   );
@@ -104,26 +105,26 @@ export default function LatestArticles({ articles }: { articles: CmsArticleCard[
   if (!featured) return null;
 
   return (
-    <section className="bg-brown-cafe-creme-975 py-10 md:py-16" aria-labelledby="home-latest-articles-title">
+    <section className="bg-brown-cafe-creme-975 py-10 md:py-15" aria-labelledby="home-latest-articles-title">
       <div className="fr-container">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <h2 id="home-latest-articles-title" className="fr-h2 fr-mb-2w">
+            <h2 id="home-latest-articles-title" className="fr-h2 mb-3!">
               Toute l'actualité de l'<Highlight className="bg-green-emeraude-925">engagement en France</Highlight>
             </h2>
-            <p className="fr-text--lg fr-mb-0">Articles et témoignages : découvre celles et ceux qui font vivre l'engagement.</p>
+            <p className="fr-text--lg mb-0!">Articles et témoignages : découvre celles et ceux qui font vivre l'engagement.</p>
           </div>
-          <Link to="/blog" className="fr-btn fr-btn--secondary shrink-0 justify-center">
+          <Link to="/blog" className="fr-btn fr-btn--lg fr-btn--secondary shrink-0 justify-center">
             Toutes les actualités
           </Link>
         </div>
 
-        <div className="mt-8 grid gap-6 lg:grid-cols-[2fr_1fr]">
+        <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_384px]">
           <div className={second ? "" : "lg:col-span-2"}>
             <Featured article={featured} />
           </div>
           {second && (
-            <div className="flex flex-col gap-6">
+            <div className="flex flex-col gap-4">
               <Stacked article={second} />
               {third && <Compact article={third} />}
             </div>
