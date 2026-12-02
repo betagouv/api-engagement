@@ -1,7 +1,6 @@
-// Seed de dev (jamais en production) : recrée les pages décrites en JSON dans `seed/pages/` et les articles de `seed/articles/` (un fichier par contenu).
+// Seed de dev (jamais en production) : recrée les pages décrites en JSON dans `seed/pages/` (un fichier par page).
 // Séparé de `seed.ts` (jeton de lecture de plateform, déjà lancé sur les environnements). Idempotent : relancer remplace les pages concernées.
-// Usage : `docker compose exec cms npm run seed:pages` (tout) ou `npm run seed:pages -- <slug>` (un seul contenu).
-// Un article liste ses tags par nom (`"tags": ["Actualités"]`) : ils sont créés au besoin.
+// Usage : `docker compose exec cms npm run seed:pages` (toutes les pages) ou `npm run seed:pages -- <slug>` (une seule page).
 // Un média s'écrit `{ "upload": "chemin/image.webp", "alternativeText": "…" }`, chemin relatif à `seed/images/`.
 import fs from "node:fs";
 import path from "node:path";
@@ -9,13 +8,12 @@ import path from "node:path";
 import { compileStrapi, createStrapi, type Core } from "@strapi/strapi";
 import mime from "mime-types";
 
-const SEED = path.join(process.cwd(), "seed");
+const PAGES = path.join(process.cwd(), "seed", "pages");
 const IMAGES = path.join(process.cwd(), "seed", "images");
-const PAGE_UID = "api::page.page";
-const ARTICLE_UID = "api::article.article";
+const UID = "api::page.page";
 
 type Upload = { upload: string; alternativeText?: string };
-type SeedPage = Record<string, unknown> & { slug: string; collection?: string; tags?: string[] };
+type SeedPage = Record<string, unknown> & { slug: string; collection?: string };
 
 const uploadImage = async (strapi: Core.Strapi, { upload, alternativeText = "" }: Upload): Promise<number> => {
   const filepath = path.join(IMAGES, upload);
@@ -67,43 +65,19 @@ const resolveUploads = async (strapi: Core.Strapi, value: unknown): Promise<unkn
   return resolved;
 };
 
-// Tags de l'article par nom, créés au besoin (leur slug est généré par Strapi).
-const tagIds = async (strapi: Core.Strapi, names: string[]) => {
-  const tags = strapi.documents("api::tag.tag");
-  const ids: string[] = [];
-  for (const name of names) {
-    const tag =
-      (await tags.findFirst({ filters: { name } })) ??
-      (await tags.create({
-        data: {
-          name,
-          slug: name
-            .toLowerCase()
-            .normalize("NFD")
-            .replace(/\p{M}/gu, "")
-            .replace(/[^a-z0-9]+/g, "-"),
-        } as never,
-      }));
-    ids.push(tag.documentId);
-  }
-  return ids;
-};
-
-const saveEntry = async (strapi: Core.Strapi, uid: typeof PAGE_UID | typeof ARTICLE_UID, page: SeedPage) => {
-  const collection = uid === PAGE_UID && page.collection ? await strapi.documents("api::collection.collection").findFirst({ filters: { name: page.collection } }) : null;
-  if (uid === PAGE_UID && page.collection && !collection) {
+const savePage = async (strapi: Core.Strapi, page: SeedPage) => {
+  const collection = page.collection ? await strapi.documents("api::collection.collection").findFirst({ filters: { name: page.collection } }) : null;
+  if (page.collection && !collection) {
     throw new Error(`Collection « ${page.collection} » absente : lancer d'abord \`npm run seed\`.`);
   }
-  const documents = strapi.documents(uid as "api::page.page");
+  const documents = strapi.documents(UID);
   for (const old of await documents.findMany({ filters: { slug: page.slug } })) {
     await documents.delete({ documentId: old.documentId });
   }
-  const { tags, ...content } = page;
-  const resolved = (await resolveUploads(strapi, content)) as SeedPage;
-  const data = uid === PAGE_UID ? { ...resolved, collection: collection?.documentId } : { ...resolved, tags: await tagIds(strapi, tags ?? []) };
+  const data = { ...((await resolveUploads(strapi, page)) as SeedPage), collection: collection?.documentId };
   // Le typage généré des zones dynamiques est trop strict pour ce seed : Strapi valide le contenu à l'exécution.
   await documents.create({ status: "published", data: data as never });
-  console.log(`${uid === PAGE_UID ? "Page" : "Article"} « ${page.slug} » créé(e).`);
+  console.log(`Page « ${page.slug} » créée.`);
 };
 
 const main = async () => {
@@ -112,22 +86,18 @@ const main = async () => {
   }
 
   const onlySlug = process.argv[2];
-  const read = (dir: string, uid: typeof PAGE_UID | typeof ARTICLE_UID) =>
-    (fs.existsSync(path.join(SEED, dir)) ? fs.readdirSync(path.join(SEED, dir)).filter((file) => file.endsWith(".json")) : []).map((file) => ({
-      uid,
-      page: JSON.parse(fs.readFileSync(path.join(SEED, dir, file), "utf8")) as SeedPage,
-    }));
-  const entries = [...read("pages", PAGE_UID), ...read("articles", ARTICLE_UID)];
-  const selected = onlySlug ? entries.filter(({ page }) => page.slug === onlySlug) : entries;
-  if (onlySlug && selected.length === 0) {
-    throw new Error(`Aucun contenu « ${onlySlug} » dans seed/pages/ ni seed/articles/.`);
+  const files = fs.readdirSync(PAGES).filter((file) => file.endsWith(".json"));
+  const pages: SeedPage[] = files.map((file) => JSON.parse(fs.readFileSync(path.join(PAGES, file), "utf8")));
+  const selectedPages = onlySlug ? pages.filter((page) => page.slug === onlySlug) : pages;
+  if (onlySlug && selectedPages.length === 0) {
+    throw new Error(`Aucune page « ${onlySlug} » dans seed/pages/.`);
   }
 
   const app = await createStrapi(await compileStrapi()).load();
   app.log.level = "error";
 
-  for (const { uid, page } of selected) {
-    await saveEntry(app, uid, page);
+  for (const page of selectedPages) {
+    await savePage(app, page);
   }
 
   await app.destroy();

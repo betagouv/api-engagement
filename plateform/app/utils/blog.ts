@@ -2,4 +2,4 @@
 export const formatArticleDate = (value: string): string =>
   new Date(value).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" });
 
-export const articlePath = (slug: string): string => `/blog/${slug}`;
+export const articlePath = (slug: string): string => `/blog/article/${slug}`;

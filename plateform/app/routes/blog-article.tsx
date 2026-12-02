@@ -1,4 +1,4 @@
-import { data, redirect, useLoaderData } from "react-router";
+import { data, useLoaderData } from "react-router";
 
 import LatestArticles from "~/components/blog/latest-articles";
 import ShareButton from "~/components/blog/share-button";
@@ -6,13 +6,13 @@ import CmsBlocks from "~/components/cms";
 import { useCmsBlocksContext } from "~/components/cms/use-cms-blocks-context";
 import Breadcrumb from "~/components/ui/breadcrumb";
 import { loadCmsBlocksData } from "~/services/cms-blocks.server";
-import { getCmsArticle, getCmsLatestArticles, getCmsRedirect, isCmsPreview } from "~/services/cms.server";
+import { getCmsArticle, getCmsLatestArticles, isCmsPreview } from "~/services/cms.server";
 import { formatArticleDate } from "~/utils/blog";
 import { pageMeta, SITE_URL } from "~/utils/seo";
 
 import type { Route } from "./+types/blog-article";
 
-// Article de blog piloté par le CMS (/blog/<slug>). Le titre est l'unique h1 : les articles n'ont pas de bloc hero.
+// Article de blog piloté par le CMS (/blog/article/<slug>). Le titre est l'unique h1 : les articles n'ont pas de bloc hero.
 export function meta({ loaderData, location }: Route.MetaArgs): Route.MetaDescriptors {
   if (!loaderData) return [{ title: "Article introuvable" }];
   const { article, preview } = loaderData;
@@ -50,16 +50,9 @@ export function headers({ loaderHeaders }: Route.HeadersArgs) {
 }
 
 export async function loader({ request, params }: Route.LoaderArgs) {
-  const { search } = new URL(request.url);
   const preview = isCmsPreview(new URL(request.url).searchParams);
   const article = await getCmsArticle(params.slug, { draft: preview });
-  if (!article) {
-    // Ancien slug d'un article renommé : 301 vers le slug courant (pas en preview, où l'on veut voir la situation réelle).
-    const target = preview ? null : await getCmsRedirect(`blog/${params.slug}`);
-    // max-age borné : un 301 sans durée est gardé indéfiniment par les navigateurs.
-    if (target) throw redirect(`/${target}${search}`, { status: 301, headers: { "Cache-Control": "public, max-age=3600" } });
-    throw data("Article introuvable", { status: 404 });
-  }
+  if (!article) throw data("Article introuvable", { status: 404 });
 
   const [blocksData, latest] = await Promise.all([loadCmsBlocksData(article.blocks, request), getCmsLatestArticles(article.slug)]);
 
@@ -96,7 +89,7 @@ export default function BlogArticle() {
       <div className="fr-container max-w-3xl">
         <figure className="fr-content-media fr-m-0">
           <div className="fr-content-media__img">
-            <img className="fr-responsive-img" src={cover.url} alt={cover.alternativeText ?? ""} width={cover.width ?? undefined} height={cover.height ?? undefined} />
+            <img className="fr-responsive-img" src={cover.url} alt="" width={cover.width ?? undefined} height={cover.height ?? undefined} />
           </div>
           {cover.caption && <figcaption className="fr-content-media__caption">{cover.caption}</figcaption>}
         </figure>

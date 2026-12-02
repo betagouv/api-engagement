@@ -25,12 +25,12 @@ export function isCmsPreview(searchParams: URLSearchParams): boolean {
 // pouvoir faire grossir la mémoire du serveur.
 const CACHE_TTL_MS = 60_000;
 export const CMS_CACHE_MAX_ENTRIES = 200;
-// Clé : le slug d'une page, `blog/<slug>` pour un article.
+// Clé : le slug d'une page, `blog/article/<slug>` pour un article.
 const cache = new Map<string, { page: CmsPage | CmsArticle; at: number }>();
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/;
 const SLUG_MAX_LENGTH = 80;
-// Un article n'a qu'un segment : /blog/<slug>.
+// Un article n'a qu'un segment : /blog/article/<slug>.
 const ARTICLE_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 // Strapi 5 ne peuple pas les composants imbriqués par défaut : un `populate` explicite par type de bloc.
@@ -94,10 +94,10 @@ export async function getCmsPage(slug: string, { draft = false } = {}): Promise<
   return getCmsEntry<CmsPage>("pages", slug, slug, POPULATE, draft);
 }
 
-// Article de blog (/blog/<slug>), même règles que les pages.
+// Article de blog (/blog/article/<slug>), même règles que les pages.
 export async function getCmsArticle(slug: string, { draft = false } = {}): Promise<CmsArticle | null> {
   if (slug.length > SLUG_MAX_LENGTH || !ARTICLE_SLUG.test(slug)) return null;
-  return getCmsEntry<CmsArticle>("articles", `blog/${slug}`, slug, ARTICLE_POPULATE, draft);
+  return getCmsEntry<CmsArticle>("articles", `blog/article/${slug}`, slug, ARTICLE_POPULATE, draft);
 }
 
 async function getCmsEntry<T extends CmsPage | CmsArticle>(endpoint: "pages" | "articles", key: string, slug: string, populate: string, draft: boolean): Promise<T | null> {
@@ -166,7 +166,7 @@ export async function getCmsLatestArticles(exceptSlug: string, limit = 6): Promi
   return latest.items.filter((article) => article.slug !== exceptSlug).slice(0, limit);
 }
 
-// Articles indexables pour le sitemap (/blog/<slug>, dernière modification). Panne du CMS : aucun article, jamais une erreur.
+// Articles indexables pour le sitemap (/blog/article/<slug>, dernière modification). Panne du CMS : aucun article, jamais une erreur.
 export async function getCmsArticleUrls(): Promise<{ path: string; lastmod: string }[]> {
   if (!CMS_API_TOKEN) return [];
   try {
@@ -177,7 +177,7 @@ export async function getCmsArticleUrls(): Promise<{ path: string; lastmod: stri
       const response = await fetch(`${CMS_URL}/api/articles?${query}`, { headers: { Authorization: `Bearer ${CMS_API_TOKEN}` }, signal: AbortSignal.timeout(5000) });
       if (!response.ok) throw new Error(`CMS indisponible (${response.status})`);
       const { data, meta } = (await response.json()) as { data: { slug: string; updatedAt: string }[]; meta: { pagination: { pageCount: number } } };
-      urls.push(...data.map((article) => ({ path: `/blog/${article.slug}`, lastmod: article.updatedAt.slice(0, 10) })));
+      urls.push(...data.map((article) => ({ path: `/blog/article/${article.slug}`, lastmod: article.updatedAt.slice(0, 10) })));
       if (page >= meta.pagination.pageCount) return urls;
     }
   } catch {

@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import type { CmsArticleCard } from "~/services/cms.server";
 import { articlePath } from "~/utils/blog";
 
-// Carte d'article DSFR : un seul lien, sur le titre (`fr-enlarge-link` rend toute la carte cliquable). « Lire l'article » est décoratif :
+// Carte d'article DSFR (cover décorative, `alt` vide) : un seul lien, sur le titre (`fr-enlarge-link` rend toute la carte cliquable). « Lire l'article » est décoratif :
 // un second lien au nom ambigu serait un défaut RGAA 6.1.
 export default function ArticleCard({ article, headingLevel }: { article: CmsArticleCard; headingLevel: 2 | 3 }) {
   const Heading = `h${headingLevel}` as const;
@@ -39,7 +39,7 @@ export default function ArticleCard({ article, headingLevel }: { article: CmsArt
       </div>
       <div className="fr-card__header">
         <div className="fr-card__img">
-          <img className="fr-responsive-img" src={article.cover.url} alt={article.cover.alternativeText ?? ""} loading="lazy" />
+          <img className="fr-responsive-img" src={article.cover.url} alt="" loading="lazy" />
         </div>
       </div>
     </div>
