@@ -34,7 +34,7 @@ export function meta({ loaderData, location }: Route.MetaArgs): Route.MetaDescri
               "@type": "BlogPosting",
               headline: article.title,
               description: article.chapeau,
-              image: article.cover.url,
+              image: article.cover?.url,
               datePublished: article.publicationDate,
               dateModified: article.updatedAt,
               mainEntityOfPage: `${SITE_URL}${location.pathname}`,
@@ -86,14 +86,16 @@ export default function BlogArticle() {
         </div>
       </header>
 
-      <div className="fr-container max-w-3xl">
-        <figure className="fr-content-media fr-m-0">
-          <div className="fr-content-media__img">
-            <img className="fr-responsive-img" src={cover.url} alt="" width={cover.width ?? undefined} height={cover.height ?? undefined} />
-          </div>
-          {cover.caption && <figcaption className="fr-content-media__caption">{cover.caption}</figcaption>}
-        </figure>
-      </div>
+      {cover && (
+        <div className="fr-container max-w-3xl">
+          <figure className="fr-content-media fr-m-0">
+            <div className="fr-content-media__img">
+              <img className="fr-responsive-img" src={cover.url} alt="" width={cover.width ?? undefined} height={cover.height ?? undefined} />
+            </div>
+            {cover.caption && <figcaption className="fr-content-media__caption">{cover.caption}</figcaption>}
+          </figure>
+        </div>
+      )}
 
       <CmsBlocks blocks={article.blocks} context={context} />
 

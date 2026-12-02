@@ -1,7 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 
 import { dropIncomplete } from "~/services/cms-components.server";
-import type { CmsArticle, CmsPage } from "~/types/cms";
+import type { CmsArticle, CmsMedia, CmsPage } from "~/types/cms";
 
 // Client serveur du CMS (Strapi) : lit les landings depuis les loaders SSR. Jamais importé côté navigateur (`.server`).
 // Sans CMS_API_TOKEN, le CMS est considéré comme non configuré (ex. environnement sans CMS) : les landings répondent 404.
@@ -143,7 +143,8 @@ async function fetchCmsEntry<T>(endpoint: "pages" | "articles", slug: string, po
 }
 
 // Aperçu d'un article pour les listes et le carrousel.
-export type CmsArticleCard = Pick<CmsArticle, "title" | "slug" | "chapeau" | "cover" | "tags" | "publicationDate">;
+// Les listes ne contiennent que du publié : la couverture y est toujours présente.
+export type CmsArticleCard = Pick<CmsArticle, "title" | "slug" | "chapeau" | "tags" | "publicationDate"> & { cover: CmsMedia };
 
 // Derniers articles publiés (cache de 60 s, comme les pages). Panne du CMS : liste vide, jamais une erreur (la page de l'article reste servie).
 let latest: { items: CmsArticleCard[]; at: number } | null = null;
