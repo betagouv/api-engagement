@@ -2,7 +2,7 @@ import { Flex, Typography } from "@strapi/design-system";
 import { useFetchClient, useForm } from "@strapi/strapi/admin";
 import { useEffect, useState } from "react";
 
-const PAGE_UID = "api::page.page";
+const PAGE_UIDS = ["api::page.page", "api::article.article"];
 
 type Block = { __component: string };
 type Problem = { path: string[]; message: string };
@@ -61,10 +61,10 @@ const ErrorList = () => {
   );
 };
 
-// Panneau latéral de l'édition d'une page : champs manquants ou invalides, avec le bloc concerné. Absent tant qu'il n'y a pas d'erreur.
+// Panneau latéral de l'édition d'une page ou d'un article : champs manquants ou invalides, avec le bloc concerné. Absent tant qu'il n'y a pas d'erreur.
 export const PageErrorsPanel = ({ model }: { model: string }) => {
   const hasErrors = useForm("PageErrorsPanel", (state) => flatten(state.errors).length > 0);
-  if (model !== PAGE_UID || !hasErrors) {
+  if (!PAGE_UIDS.includes(model) || !hasErrors) {
     return null;
   }
   return { title: "Erreurs de validation", content: <ErrorList /> };

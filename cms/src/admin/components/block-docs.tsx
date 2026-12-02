@@ -3,7 +3,7 @@ import { Book } from "@strapi/icons";
 import { useFetchClient, useForm } from "@strapi/strapi/admin";
 import { useEffect, useState } from "react";
 
-const PAGE_UID = "api::page.page";
+const PAGE_UIDS = ["api::page.page", "api::article.article"];
 
 const BlockDocs = () => {
   const { get } = useFetchClient();
@@ -55,9 +55,9 @@ const BlockDocs = () => {
   );
 };
 
-// Panneau latéral de l'édition d'une page : documentation (champs + exemple rendu) d'un bloc de la page, affichée dans une modale.
+// Panneau latéral de l'édition d'une page ou d'un article : documentation (champs + exemple rendu) d'un bloc de la page, affichée dans une modale.
 export const BlockDocsPanel = ({ model }: { model: string }) => {
-  if (model !== PAGE_UID) {
+  if (!PAGE_UIDS.includes(model)) {
     return null;
   }
   return { title: "Documentation des blocs", content: <BlockDocs /> };

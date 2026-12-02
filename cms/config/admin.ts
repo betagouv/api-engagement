@@ -10,14 +10,16 @@ const previewConfig = (env: Core.Config.Shared.ConfigParams["env"]): Core.Config
       allowedOrigins: [baseUrl],
       // plateform rend toujours le brouillon : on prend donc le slug du brouillon, quel que soit l'onglet (publié ou non) d'où l'aperçu est ouvert.
       async handler(uid, { documentId }) {
-        if (uid !== "api::page.page") {
+        // Un article vit sous /blog/, une page à la racine.
+        const prefix = uid === "api::article.article" ? "blog/" : uid === "api::page.page" ? "" : null;
+        if (prefix === null) {
           return null;
         }
-        const page = await strapi.documents(uid).findOne({ documentId, status: "draft", fields: ["slug"] });
-        if (!page?.slug) {
+        const doc = await strapi.documents(uid as "api::page.page").findOne({ documentId, status: "draft", fields: ["slug"] });
+        if (!doc?.slug) {
           return null;
         }
-        return `${baseUrl}/${page.slug}?preview=${encodeURIComponent(secret!)}`;
+        return `${baseUrl}/${prefix}${doc.slug}?preview=${encodeURIComponent(secret!)}`;
       },
     },
   };
