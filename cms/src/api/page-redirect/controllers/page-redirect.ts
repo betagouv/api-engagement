@@ -3,7 +3,7 @@ import { factories } from "@strapi/strapi";
 const PAGE_UID = "api::page.page";
 const ARTICLE_UID = "api::article.article";
 
-// Table complète { fromSlug, toSlug } lue par plateform : toSlug = chemin public publié du contenu (slug d'une page, `blog/<slug>`
+// Table complète { fromSlug, toSlug } lue par plateform : toSlug = chemin public publié du contenu (slug d'une page, `blog/article/<slug>`
 // d'un article, comme fromSlug). Une redirection vers un contenu non publié est omise, l'ancienne URL reste en 404. Petite table, pas de pagination.
 export default factories.createCoreController("api::page-redirect.page-redirect", ({ strapi }) => ({
   async find() {
@@ -15,7 +15,7 @@ export default factories.createCoreController("api::page-redirect.page-redirect"
     ]);
     const pathByDocument = new Map([
       ...pages.map((page) => [page.documentId, page.slug as string] as const),
-      ...articles.map((article) => [article.documentId, `blog/${article.slug}`] as const),
+      ...articles.map((article) => [article.documentId, `blog/article/${article.slug}`] as const),
     ]);
     return {
       data: redirects.flatMap((r) => {

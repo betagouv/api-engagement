@@ -8,8 +8,8 @@ const REDIRECT_UID = "api::page-redirect.page-redirect";
 
 type Params = { documentId?: string; data?: { slug?: string } };
 
-// Chemin public servi par plateform : un article vit sous /blog/, ce qui évite toute collision avec le slug d'une page.
-const pathOf = (uid: string, slug: string) => (uid === ARTICLE_UID ? `blog/${slug}` : slug);
+// Chemin public servi par plateform : un article vit sous /blog/article/, ce qui évite toute collision avec le slug d'une page.
+const pathOf = (uid: string, slug: string) => (uid === ARTICLE_UID ? `blog/article/${slug}` : slug);
 
 // Slug pris par l'ancienne URL d'une autre page : l'utiliser casserait sa redirection.
 const assertNotRedirected = async (strapi: Core.Strapi, uid: string, slug: string | undefined, documentId: string | undefined) => {

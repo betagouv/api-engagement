@@ -125,7 +125,7 @@ export type CmsPage = {
 // Tag d'article : filtre de /blog et URL /blog/categorie/<slug>.
 export type CmsTag = { name: string; slug: string };
 
-// Article de blog (/blog/<slug>) : mêmes blocs que les pages, sans hero (le titre est l'unique h1).
+// Article de blog (/blog/article/<slug>) : mêmes blocs que les pages, sans hero (le titre est l'unique h1).
 export type CmsArticle = {
   title: string;
   slug: string;
@@ -143,14 +143,4 @@ export type CmsArticle = {
   ctaLabel: string | null;
   listesNewsletter?: NewsletterListChoice | null;
   blocks: CmsBlock[];
-};
-
-// Page liste /blog (single type).
-export type CmsBlog = {
-  title: string;
-  subtitle: string | null;
-  seoTitle: string;
-  seoDescription: string | null;
-  ogTitle: string | null;
-  ogDescription: string | null;
 };

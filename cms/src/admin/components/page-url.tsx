@@ -23,8 +23,8 @@ const UrlPreview = ({ model, documentId }: { model: string; documentId: string }
       .catch(() => setPrevious([]));
   }, [get, model, documentId]);
 
-  // Les redirections d'un article sont stockées avec leur chemin complet (blog/<slug>).
-  const prefix = model === ARTICLE_UID ? "blog/" : "";
+  // Les redirections d'un article sont stockées avec leur chemin complet (blog/article/<slug>).
+  const prefix = model === ARTICLE_UID ? "blog/article/" : "";
   const url = (path: string) => `${BASE_URL}/${path}`;
   const renamed = Boolean(slug && published && slug !== published);
   return (

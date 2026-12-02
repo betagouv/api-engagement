@@ -1,5 +1,4 @@
 import type { Core } from "@strapi/strapi";
-import { registerArticleRules } from "./article-rules";
 import { registerPageHistory } from "./history";
 import { registerSlugRedirects } from "./slug-redirects";
 
@@ -17,6 +16,5 @@ export default {
       }
     }
     registerSlugRedirects(strapi);
-    registerArticleRules(strapi);
   },
 };
