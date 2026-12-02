@@ -23,11 +23,13 @@ export default function ArticleCard({ article, headingLevel }: { article: CmsArt
             </div>
           )}
           <Heading className="fr-card__title">
-            <Link className="fr-card__link" to={articlePath(article.slug)}>
+            <Link className="fr-card__link after:hidden!" to={articlePath(article.slug)}>
               {article.title}
             </Link>
           </Heading>
-          <p className="fr-card__desc line-clamp-4">{article.chapeau}</p>
+          <p className="fr-card__desc">
+            <span className="line-clamp-4">{article.chapeau}</span>
+          </p>
           <div className="fr-card__end">
             <p className="fr-card__detail fr-icon-arrow-right-line" aria-hidden="true">
               Lire l'article
