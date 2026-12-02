@@ -24,7 +24,7 @@
       "required": true,
       "maxLength": 80,
       "regex": "^[a-z0-9]+(-[a-z0-9]+)*$",
-      "description": "Dans l'URL /blog/article/<slug> : le modifier la change (l'ancienne adresse redirige)."
+      "description": "Dans l'URL /blog/article/<slug> : le modifier change l'adresse de l'article."
     },
     "chapeau": {
       "type": "text",
