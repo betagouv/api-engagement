@@ -208,6 +208,25 @@ export async function getCmsArticleList({ tag, page }: { tag?: string; page: num
   });
 }
 
+export const HOME_ARTICLES = 3;
+
+// Articles de l'accueil : ceux cochés « À la une » dans le CMS (les plus récents, 3 au plus), sinon les derniers articles publiés pour que
+// la section ne soit jamais vide. Panne du CMS : liste vide, la section est omise.
+export async function getCmsHomeArticles(): Promise<CmsArticleCard[]> {
+  if (!CMS_API_TOKEN) return [];
+  try {
+    const featured = await cachedRead("home-featured", async () => {
+      const query = `status=published&filters[featured][$eq]=true&sort=publicationDate:desc&pagination[pageSize]=${HOME_ARTICLES}&${CARD_QUERY}`;
+      const { body } = await getJson<{ data: CmsArticleCard[] }>(`articles?${query}`);
+      return absolutizeMedia(body?.data ?? []);
+    });
+    if (featured.length > 0) return featured;
+  } catch {
+    // Repli sur les derniers articles ci-dessous.
+  }
+  return getCmsLatestArticles("", HOME_ARTICLES);
+}
+
 type PublishedArticle = { slug: string; updatedAt: string; noindex: boolean; tags: CmsTag[] };
 
 // Tous les articles publiés (slug, date, noindex, tags) : alimente les filtres de /blog et le sitemap. Parcourt les pages de l'API

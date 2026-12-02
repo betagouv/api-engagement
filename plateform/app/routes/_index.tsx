@@ -7,7 +7,7 @@ import MissionExamples from "~/components/home/mission-examples";
 import Partners from "~/components/layout/partners";
 import LatestArticles from "~/components/home/latest-articles";
 import Newsletter from "~/components/layout/newsletter";
-import { getCmsLatestArticles } from "~/services/cms.server";
+import { getCmsHomeArticles } from "~/services/cms.server";
 import { STATE_PARTNERS, STATE_PARTNERS_TITLE } from "~/config/partners";
 import { trackCtaClicked, trackPageViewed } from "~/services/tracking/events";
 import type { CtaSection } from "~/services/tracking/types";
@@ -49,9 +49,9 @@ export function meta({ location }: Route.MetaArgs): Route.MetaDescriptors {
   ];
 }
 
-// Trois derniers articles du blog pour la section d'actualité ; panne du CMS : liste vide, la section est omise sans faire échouer l'accueil.
+// Articles « à la une » du blog (ou, à défaut, les derniers) pour la section d'actualité ; panne du CMS : liste vide, la section est omise sans faire échouer l'accueil.
 export async function loader() {
-  return { articles: await getCmsLatestArticles("", 3) };
+  return { articles: await getCmsHomeArticles() };
 }
 
 export default function Landing({ loaderData }: Route.ComponentProps) {
