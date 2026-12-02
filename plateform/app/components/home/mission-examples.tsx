@@ -1,13 +1,23 @@
-import type { MissionBrowse } from "@engagement/dto";
-
+import MissionPrevention from "~/assets/images/home/testimonial-prevention-1.webp";
+import MissionAsc from "~/assets/images/home/mission-asc.webp";
+import MissionJva from "~/assets/images/home/mission-jva.webp";
+import MissionSpv from "~/assets/images/home/mission-spv.webp";
+import AscLogo from "~/assets/images/logo/asc-logo.png";
+import JvaLogo from "~/assets/images/logo/jva-logo.png";
+import RocLogo from "~/assets/images/logo/roc-logo.png";
+import SpvLogo from "~/assets/images/logo/spv-logo.png";
 import MissionCard from "~/components/missions/mission-card";
 import Carousel from "~/components/ui/carousel";
 
-// Carrousel d'exemples de la home : une mission de l'API par dispositif (cf. loader de `_index.tsx`),
-// sans lien (cartes non cliquables).
-export default function MissionExamples({ missions }: { missions: MissionBrowse[] }) {
-  if (!missions.length) return null;
+// Fausses missions illustratives (maquette Figma) : ni données de l'API, ni lien.
+const EXAMPLES = [
+  { title: "Devenir sapeur-pompier volontaire", image: MissionSpv, publisherName: "Sapeurs pompiers volontaires", publisherLogo: SpvLogo },
+  { title: "Développer le lien social des aînés", image: MissionAsc, publisherName: "Service Civique", publisherLogo: AscLogo },
+  { title: "Intégrer les forces terrestres", image: MissionPrevention, publisherName: "La réserve des armées", publisherLogo: RocLogo },
+  { title: "Je participe à la collecte de produits", image: MissionJva, publisherName: "Je Veux Aider", publisherLogo: JvaLogo },
+];
 
+export default function MissionExamples() {
   return (
     <section className="relative z-10 pt-4 md:pt-8" aria-label="Exemples de missions d'engagement">
       {/* RGAA 9.1 : titre de section masqué — les titres de cartes sont des <h3>, sans saut depuis le h1 du hero. */}
@@ -20,15 +30,8 @@ export default function MissionExamples({ missions }: { missions: MissionBrowse[
           listClassName="-ml-32! scroll-pl-32! pl-32! mr-[calc(50%-50vw)]! md:gap-4!"
           itemClassName="w-[80vw] max-w-84 md:w-84"
         >
-          {missions.map((mission) => (
-            <MissionCard
-              key={mission.id}
-              image={mission.photo ?? mission.organizationLogo ?? mission.domainLogo}
-              domainLabel={null}
-              title={mission.title}
-              publisherName={mission.publisherName}
-              publisherLogo={mission.publisherLogo}
-            />
+          {EXAMPLES.map((example) => (
+            <MissionCard key={example.title} domainLabel={null} {...example} />
           ))}
         </Carousel>
       </div>
