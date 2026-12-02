@@ -1,5 +1,6 @@
 import type { Core } from "@strapi/strapi";
-import { errors } from "@strapi/utils";
+
+import { rejection } from "./rejection";
 
 const ARTICLE_UID = "api::article.article";
 
@@ -12,7 +13,9 @@ export const registerArticleRules = (strapi: Core.Strapi) => {
         cover?: { alternativeText?: string | null } | null;
       } | null;
       if (!draft?.cover?.alternativeText?.trim()) {
-        throw new errors.ApplicationError("La cover doit avoir un texte alternatif (médiathèque) pour publier l'article.");
+        throw rejection(
+          "Publication impossible : la cover n'a pas de texte alternatif. Survolez l'image du champ « Cover », cliquez sur le crayon (Modifier), renseignez « Texte alternatif », enregistrez, puis publiez à nouveau."
+        );
       }
     }
     return next();
