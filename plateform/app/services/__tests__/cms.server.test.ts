@@ -201,6 +201,7 @@ describe("page liste du blog", () => {
     const result = await getCmsArticleList({ tag: "sante", page: 2 });
     expect(fetchMock.mock.calls[0][0]).toContain("filters[tags][slug][$eq]=sante");
     expect(fetchMock.mock.calls[0][0]).toContain("pagination[page]=2");
+    expect(fetchMock.mock.calls[0][0]).toContain("sort[0]=publicationDate:desc&sort[1]=slug:asc"); // départage stable à date égale
     expect(result).toMatchObject({ page: 2, pageCount: 3 });
   });
 });

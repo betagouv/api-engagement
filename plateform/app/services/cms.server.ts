@@ -197,12 +197,12 @@ export const BLOG_PAGE_SIZE = 9;
 export type CmsArticleList = { articles: CmsArticleCard[]; page: number; pageCount: number; total: number };
 const CARD_QUERY = `${["title", "slug", "chapeau", "publicationDate"].map((field, i) => `fields[${i}]=${field}`).join("&")}&populate[cover]=true&populate[tags]=true`;
 
-// Une page d'articles publiés, du plus récent au plus ancien, éventuellement d'une seule catégorie (slug de tag).
+// Une page d'articles publiés, du plus récent au plus ancien (slug en départage : la date n'a pas d'heure, la pagination doit rester stable), éventuellement d'une seule catégorie (slug de tag).
 export async function getCmsArticleList({ tag, page }: { tag?: string; page: number }): Promise<CmsArticleList> {
   if (!CMS_API_TOKEN) return { articles: [], page, pageCount: 0, total: 0 };
   const filter = tag ? `&filters[tags][slug][$eq]=${encodeURIComponent(tag)}` : "";
   return cachedRead(`list:${tag ?? ""}:${page}`, async () => {
-    const query = `status=published&sort=publicationDate:desc&pagination[page]=${page}&pagination[pageSize]=${BLOG_PAGE_SIZE}${filter}&${CARD_QUERY}`;
+    const query = `status=published&sort[0]=publicationDate:desc&sort[1]=slug:asc&pagination[page]=${page}&pagination[pageSize]=${BLOG_PAGE_SIZE}${filter}&${CARD_QUERY}`;
     const { body } = await getJson<{ data: CmsArticleCard[]; meta: { pagination: { pageCount: number; total: number } } }>(`articles?${query}`);
     return { articles: absolutizeMedia(body?.data ?? []), page, pageCount: body?.meta.pagination.pageCount ?? 0, total: body?.meta.pagination.total ?? 0 };
   });
