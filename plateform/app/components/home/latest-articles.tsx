@@ -25,7 +25,7 @@ function Tags({ article }: { article: CmsArticleCard }) {
 function Cover({ article }: { article: CmsArticleCard }) {
   return (
     <div className="fr-card__img">
-      <img className="fr-responsive-img" src={article.cover.url} alt={article.cover.alternativeText ?? ""} loading="lazy" />
+      <img className="fr-responsive-img" src={article.cover.url} alt="" loading="lazy" />
     </div>
   );
 }
