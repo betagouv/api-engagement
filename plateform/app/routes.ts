@@ -58,7 +58,9 @@ export default [
   route("missions/:missionId", "routes/mission-detail.tsx", { id: "mission-detail-standalone" }),
   route("missions", "routes/missions.tsx"),
 
-  // Blog (Strapi) : article /blog/article/<slug>. Avant le splat ci-dessous, qui l'aurait pris pour une page.
+  // Blog (Strapi) : liste /blog, catégorie /blog/categorie/<slug> et article /blog/article/<slug>. Avant le splat ci-dessous, qui l'aurait pris pour une page.
+  route("blog", "routes/blog.tsx", { id: "blog-list" }),
+  route("blog/categorie/:slug", "routes/blog.tsx", { id: "blog-category" }),
   route("blog/article/:slug", "routes/blog-article.tsx"),
 
   // CMS (Strapi) : pages composées de blocs (landings, pages éditoriales) servies à la racine, slug avec « / » possible.

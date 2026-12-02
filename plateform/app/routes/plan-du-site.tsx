@@ -28,6 +28,11 @@ export default function PlanDuSite() {
             </Link>
           </li>
           <li className="py-1">
+            <Link className="fr-link" to="/blog">
+              Actualités
+            </Link>
+          </li>
+          <li className="py-1">
             <Link className="fr-link" to="/plan-du-site">
               Plan du site
             </Link>

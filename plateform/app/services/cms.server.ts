@@ -1,7 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 
 import { dropIncomplete } from "~/services/cms-components.server";
-import type { CmsArticle, CmsMedia, CmsPage } from "~/types/cms";
+import type { CmsArticle, CmsMedia, CmsPage, CmsTag } from "~/types/cms";
 
 // Client serveur du CMS (Strapi) : lit les landings depuis les loaders SSR. Jamais importé côté navigateur (`.server`).
 // Sans CMS_API_TOKEN, le CMS est considéré comme non configuré (ex. environnement sans CMS) : les landings répondent 404.
@@ -167,20 +167,90 @@ export async function getCmsLatestArticles(exceptSlug: string, limit = 6): Promi
   return latest.items.filter((article) => article.slug !== exceptSlug).slice(0, limit);
 }
 
-// Articles indexables pour le sitemap (/blog/article/<slug>, dernière modification). Panne du CMS : aucun article, jamais une erreur.
-export async function getCmsArticleUrls(): Promise<{ path: string; lastmod: string }[]> {
+const authorized = { Authorization: `Bearer ${CMS_API_TOKEN}` };
+
+// Lecture en cache (60 s) avec repli sur la dernière valeur connue si le CMS est indisponible, bornée comme le cache des pages.
+const readCache = new Map<string, { value: unknown; at: number }>();
+async function cachedRead<T>(key: string, load: () => Promise<T>): Promise<T> {
+  const cached = readCache.get(key);
+  if (cached && Date.now() - cached.at < CACHE_TTL_MS) return cached.value as T;
+  try {
+    const value = await load();
+    readCache.delete(key);
+    readCache.set(key, { value, at: Date.now() });
+    if (readCache.size > CMS_CACHE_MAX_ENTRIES) readCache.delete(readCache.keys().next().value!);
+    return value;
+  } catch (error) {
+    if (cached) return cached.value as T;
+    throw error;
+  }
+}
+
+async function getJson<T>(path: string): Promise<{ status: number; body: T | null }> {
+  const response = await fetch(`${CMS_URL}/api/${path}`, { headers: authorized, signal: AbortSignal.timeout(5000) });
+  if (response.status === 404) return { status: 404, body: null };
+  if (!response.ok) throw new Error(`CMS indisponible (${response.status})`);
+  return { status: response.status, body: (await response.json()) as T };
+}
+
+export const BLOG_PAGE_SIZE = 9;
+export type CmsArticleList = { articles: CmsArticleCard[]; page: number; pageCount: number; total: number };
+const CARD_QUERY = `${["title", "slug", "chapeau", "publicationDate"].map((field, i) => `fields[${i}]=${field}`).join("&")}&populate[cover]=true&populate[tags]=true`;
+
+// Une page d'articles publiés, du plus récent au plus ancien, éventuellement d'une seule catégorie (slug de tag).
+export async function getCmsArticleList({ tag, page }: { tag?: string; page: number }): Promise<CmsArticleList> {
+  if (!CMS_API_TOKEN) return { articles: [], page, pageCount: 0, total: 0 };
+  const filter = tag ? `&filters[tags][slug][$eq]=${encodeURIComponent(tag)}` : "";
+  return cachedRead(`list:${tag ?? ""}:${page}`, async () => {
+    const query = `status=published&sort=publicationDate:desc&pagination[page]=${page}&pagination[pageSize]=${BLOG_PAGE_SIZE}${filter}&${CARD_QUERY}`;
+    const { body } = await getJson<{ data: CmsArticleCard[]; meta: { pagination: { pageCount: number; total: number } } }>(`articles?${query}`);
+    return { articles: absolutizeMedia(body?.data ?? []), page, pageCount: body?.meta.pagination.pageCount ?? 0, total: body?.meta.pagination.total ?? 0 };
+  });
+}
+
+type PublishedArticle = { slug: string; updatedAt: string; noindex: boolean; tags: CmsTag[] };
+
+// Tous les articles publiés (slug, date, noindex, tags) : alimente les filtres de /blog et le sitemap. Parcourt les pages de l'API
+// (plafonnée à 100). ponytail : coût proportionnel au nombre d'articles, amorti par le cache de 60 s ; un point d'accès dédié du CMS si le blog dépasse quelques centaines d'articles.
+async function getPublishedArticles(): Promise<PublishedArticle[]> {
+  return cachedRead("published", async () => {
+    const articles: PublishedArticle[] = [];
+    for (let page = 1; ; page++) {
+      const query = `status=published&fields[0]=slug&fields[1]=updatedAt&fields[2]=noindex&populate[tags][fields][0]=name&populate[tags][fields][1]=slug&pagination[page]=${page}&pagination[pageSize]=100`;
+      const { body } = await getJson<{ data: PublishedArticle[]; meta: { pagination: { pageCount: number } } }>(`articles?${query}`);
+      articles.push(...(body?.data ?? []));
+      if (page >= (body?.meta.pagination.pageCount ?? 0)) return articles;
+    }
+  });
+}
+
+// Catégories à afficher : celles d'au moins un article publié, par ordre alphabétique. Panne du CMS : aucune (la liste reste servie).
+export async function getCmsBlogTags(): Promise<CmsTag[]> {
   if (!CMS_API_TOKEN) return [];
   try {
-    const urls: { path: string; lastmod: string }[] = [];
-    // Strapi plafonne pageSize à 100 : on parcourt les pages.
-    for (let page = 1; ; page++) {
-      const query = `status=published&filters[noindex][$ne]=true&fields[0]=slug&fields[1]=updatedAt&pagination[page]=${page}&pagination[pageSize]=100`;
-      const response = await fetch(`${CMS_URL}/api/articles?${query}`, { headers: { Authorization: `Bearer ${CMS_API_TOKEN}` }, signal: AbortSignal.timeout(5000) });
-      if (!response.ok) throw new Error(`CMS indisponible (${response.status})`);
-      const { data, meta } = (await response.json()) as { data: { slug: string; updatedAt: string }[]; meta: { pagination: { pageCount: number } } };
-      urls.push(...data.map((article) => ({ path: `/blog/article/${article.slug}`, lastmod: article.updatedAt.slice(0, 10) })));
-      if (page >= meta.pagination.pageCount) return urls;
-    }
+    const tags = new Map((await getPublishedArticles()).flatMap((article) => article.tags.map((tag) => [tag.slug, { name: tag.name, slug: tag.slug }] as const)));
+    return [...tags.values()].sort((a, b) => a.name.localeCompare(b.name, "fr"));
+  } catch {
+    return [];
+  }
+}
+
+// Pages du blog pour le sitemap : liste, articles et première page de chaque catégorie, avec leur dernière modification. Panne du CMS : aucune.
+export async function getCmsBlogSitemapUrls(): Promise<{ path: string; lastmod: string }[]> {
+  if (!CMS_API_TOKEN) return [];
+  try {
+    const articles = (await getPublishedArticles()).filter((article) => !article.noindex);
+    const day = (article: PublishedArticle) => article.updatedAt.slice(0, 10);
+    // Dernière modification d'un ensemble d'articles (les dates ISO se comparent comme du texte).
+    const latest = (list: PublishedArticle[]) => list.map(day).sort().at(-1)!;
+    if (articles.length === 0) return [];
+    const byTag = new Map<string, PublishedArticle[]>();
+    for (const article of articles) for (const tag of article.tags) byTag.set(tag.slug, [...(byTag.get(tag.slug) ?? []), article]);
+    return [
+      { path: "/blog", lastmod: latest(articles) },
+      ...[...byTag].map(([slug, list]) => ({ path: `/blog/categorie/${slug}`, lastmod: latest(list) })),
+      ...articles.map((article) => ({ path: `/blog/article/${article.slug}`, lastmod: day(article) })),
+    ];
   } catch {
     return [];
   }

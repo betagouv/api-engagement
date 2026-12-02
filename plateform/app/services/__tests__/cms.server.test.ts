@@ -161,3 +161,46 @@ describe("articles du blog", () => {
     expect(await fresh.getCmsLatestArticles("b")).toEqual([]);
   });
 });
+
+describe("page liste du blog", () => {
+  const list = (data: unknown[], pageCount = 1) => ({ ok: true, status: 200, json: async () => ({ data, meta: { pagination: { pageCount, total: data.length } } }) });
+  const article = (slug: string, updatedAt: string, tags: { name: string; slug: string }[], noindex = false) => ({ slug, updatedAt, noindex, tags });
+
+  beforeEach(() => fetchMock.mockReset());
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("liste les catégories des articles publiés, sans doublon et par ordre alphabétique", async () => {
+    const { getCmsBlogTags } = await load();
+    const sante = { name: "Santé", slug: "sante" };
+    const actus = { name: "Actualités", slug: "actualites" };
+    fetchMock.mockResolvedValue(list([article("a", "2026-11-01T10:00:00.000Z", [sante, actus]), article("b", "2026-11-02T10:00:00.000Z", [sante])]));
+    expect(await getCmsBlogTags()).toEqual([actus, sante]);
+  });
+
+  it("parcourt toutes les pages de l'API pour le sitemap et en exclut les articles noindex", async () => {
+    const { getCmsBlogSitemapUrls } = await load();
+    const actus = { name: "Actualités", slug: "actualites" };
+    fetchMock
+      .mockResolvedValueOnce(list([article("a", "2026-11-01T10:00:00.000Z", [actus])], 2))
+      .mockResolvedValueOnce(list([article("b", "2026-11-05T10:00:00.000Z", [actus], true), article("c", "2026-11-03T10:00:00.000Z", [])], 2));
+    expect(await getCmsBlogSitemapUrls()).toEqual([
+      { path: "/blog", lastmod: "2026-11-03" },
+      { path: "/blog/categorie/actualites", lastmod: "2026-11-01" },
+      { path: "/blog/article/a", lastmod: "2026-11-01" },
+      { path: "/blog/article/c", lastmod: "2026-11-03" },
+    ]);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("filtre une page d'articles par catégorie", async () => {
+    const { getCmsArticleList } = await load();
+    fetchMock.mockResolvedValue(list([{ slug: "a" }], 3));
+    const result = await getCmsArticleList({ tag: "sante", page: 2 });
+    expect(fetchMock.mock.calls[0][0]).toContain("filters[tags][slug][$eq]=sante");
+    expect(fetchMock.mock.calls[0][0]).toContain("pagination[page]=2");
+    expect(result).toMatchObject({ page: 2, pageCount: 3 });
+  });
+});
