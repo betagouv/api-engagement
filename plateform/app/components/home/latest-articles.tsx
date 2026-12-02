@@ -9,12 +9,13 @@ const LINK = "fr-card__link after:hidden!";
 
 // Les classes `fr-card__*` ne peuvent pas être ciblées par une variante Tailwind (`__` y est lu comme des espaces) : les marges sont posées
 // directement sur chaque élément. `fr-tags-group` et ses `li` portent des marges DSFR qu'on remet à zéro pour garder 8 px entre les tags.
-function Tags({ article, small = false, gap = "mb-3!" }: { article: CmsArticleCard; small?: boolean; gap?: string }) {
+function Tags({ article, small = false, gap = "mb-3!", max }: { article: CmsArticleCard; small?: boolean; gap?: string; max?: number }) {
   if (article.tags.length === 0) return null;
+  const tags = article.tags.slice(0, max);
   return (
     <div className={`fr-card__start ${gap}`}>
       <ul className="fr-tags-group m-0! gap-2 [&_li]:flex [&_li]:p-0!">
-        {article.tags.map((tag) => (
+        {tags.map((tag) => (
           <li key={tag.slug}>
             <p className={small ? "fr-tag fr-tag--sm m-0!" : "fr-tag m-0!"}>{tag.name}</p>
           </li>
@@ -88,7 +89,7 @@ function Compact({ article }: { article: CmsArticleCard }) {
         <img className="size-full object-cover" src={article.cover.url} alt="" loading="lazy" />
       </div>
       <div className="min-w-0 flex-1">
-        <Tags article={article} small gap="mb-3!" />
+        <Tags article={article} small max={1} />
         <h3 className="fr-card__title text-[1.25rem]! leading-7!">
           <Link className="fr-card__link text-title-grey! after:hidden!" to={articlePath(article.slug)}>
             {article.title}
