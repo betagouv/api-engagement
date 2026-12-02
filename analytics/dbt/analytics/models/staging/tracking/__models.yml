@@ -148,6 +148,12 @@ models:
                 where: "quiz_attempt_id_source = 'property'"
       - name: quiz_attempt_id_source
         description: Origine de `quiz_attempt_id` (`property` avec cookies, `session` sans), voir `stg_tracking__event`.
+      - name: quiz_duration_ms
+        description: >
+          Durée de la tentative en millisecondes, du début du quiz à l'envoi de `quiz.completed` (étape email
+          comprise depuis q4). L'heure de début est gardée dans le navigateur : une tentative reprise plus tard
+          peut durer des jours ou des semaines, d'où le type bigint. Filtrer les durées aberrantes dans les
+          analyses.
       - name: completion_type
         description: Type de complétion.
         tests:
