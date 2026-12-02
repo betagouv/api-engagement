@@ -30,7 +30,7 @@ function Cover({ article }: { article: CmsArticleCard }) {
   );
 }
 
-// Article « à la une » : le plus récent, grande carte avec sa couverture.
+// Premier article « à la une » : grande carte avec sa couverture.
 function Featured({ article }: { article: CmsArticleCard }) {
   // Maquette : couverture en bandeau (≈ 2,5:1) sur desktop, rognée par object-fit.
   return (
@@ -98,7 +98,7 @@ function Compact({ article }: { article: CmsArticleCard }) {
   );
 }
 
-// Actualité de l'accueil : les trois derniers articles publiés du blog. Aucun article (CMS absent ou vide) : section omise.
+// Actualité de l'accueil : les articles « à la une » du blog (3 au plus). Aucun article (CMS absent ou vide) : section omise.
 export default function LatestArticles({ articles }: { articles: CmsArticleCard[] }) {
   const [featured, second, third] = articles;
   if (!featured) return null;
@@ -111,7 +111,7 @@ export default function LatestArticles({ articles }: { articles: CmsArticleCard[
             <h2 id="home-latest-articles-title" className="fr-h2 fr-mb-2w">
               Toute l'actualité de l'<Highlight className="bg-green-emeraude-925">engagement en France</Highlight>
             </h2>
-            <p className="fr-text--lg fr-mb-0">Articles, interviews vidéo et témoignages : découvre celles et ceux qui font vivre l'engagement.</p>
+            <p className="fr-text--lg fr-mb-0">Articles et témoignages : découvre celles et ceux qui font vivre l'engagement.</p>
           </div>
           <Link to="/blog" className="fr-btn fr-btn--secondary shrink-0 justify-center">
             Toutes les actualités

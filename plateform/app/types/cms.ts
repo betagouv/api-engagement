@@ -134,6 +134,8 @@ export type CmsArticle = {
   chapeau: string;
   // Obligatoire à la publication seulement : null dans l'aperçu d'un brouillon.
   cover: CmsMedia | null;
+  // « À la une » : présent sur la page d'accueil.
+  featured: boolean;
   // Date de première publication (AAAA-MM-JJ) : trie la liste. « Mis à jour le » vient de `updatedAt`.
   publicationDate: string;
   updatedAt: string;
