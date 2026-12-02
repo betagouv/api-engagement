@@ -1,0 +1,52 @@
+{
+  "title": "Réserve citoyenne : les premiers pas",
+  "slug": "reserve-citoyenne-premiers-pas",
+  "chapeau": "Comment devenir réserviste, à quel rythme et pour quelles missions : le point en quelques minutes.",
+  "publicationDate": "2026-11-15",
+  "tags": ["Actualités"],
+  "cover": {
+    "upload": "landings/solidarite-inclusion/hero-solidarite-inclusion.webp",
+    "alternativeText": "Illustration de l'article (image de démonstration)"
+  },
+  "blocks": [
+    {
+      "__component": "blocks.rich-text",
+      "title": "Qui sont les conseillers information jeunesse ?",
+      "body": [
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Contenu de démonstration pour valider le rendu d'un article : titre de section, paragraphes et liens."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Un deuxième paragraphe, pour vérifier l'espacement entre les blocs de texte."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "__component": "blocks.rich-text",
+      "title": "Et ensuite ?",
+      "body": [
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Dernier paragraphe de l'article de démonstration."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

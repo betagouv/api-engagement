@@ -10,6 +10,8 @@ export type CmsMedia = {
   alternativeText: string | null;
   width: number | null;
   height: number | null;
+  // Légende saisie dans la médiathèque.
+  caption?: string | null;
 };
 
 // Pastille du hero : `icon` est le nom d'une icône DSFR sans le préfixe `fr-icon-` (ex. `team-line`).

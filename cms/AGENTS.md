@@ -19,13 +19,13 @@ En plus des exclusions racine, ne pas éditer/committer `dist/`, `build/`, `.str
 - `src/components/blocks/` : les sections qu'un éditeur ajoute à une page (zone dynamique `blocks`) ; `src/components/items/` : les éléments répétables à l'intérieur d'un bloc (carte, étape, partenaire…), jamais ajoutés seuls à une page.
 - `Dockerfile` (dev) et `Dockerfile.production` (image déployée : build, non-root, port 8080).
 - `scripts/seed.ts` : seed de **dev uniquement** (jeton de lecture de plateform et collections, pas de page). Refuse de tourner en production.
-- `scripts/seed-pages.ts` : seed de **dev uniquement** des pages décrites en JSON dans `seed/pages/` (une par fichier ; médias `{ "upload": "…" }` lus dans `seed/images/`). Refuse de tourner en production.
+- `scripts/seed-pages.ts` : seed de **dev uniquement** des pages décrites en JSON dans `seed/pages/` et des articles de `seed/articles/` (un par fichier, tags listés par nom ; médias `{ "upload": "…" }` lus dans `seed/images/`). Refuse de tourner en production.
 
 ## Contrat avec plateform
 
 - Les schémas JSON de `src/**` sont la **source de vérité** du contenu.
 - Les types lus par plateform vivent dans `plateform/app/types/cms.ts` (pas dans `@engagement/dto` : `cms/` n'en dépend pas) : tout changement de bloc ou de champ doit y être répercuté **dans la même PR**.
-- Rendu côté plateform : `plateform/app/routes/cms-page.tsx` (route splat `*`, slug à la racine ; premiers segments réservés dans `src/api/page/reserved-slugs.ts`), `plateform/app/components/cms/index.tsx` (registre bloc → composant), `plateform/app/components/cms/rich-text.tsx` (texte riche) et `plateform/app/services/cms.server.ts` (requête, cache 60 s et `POPULATE` par bloc).
+- Rendu côté plateform : `plateform/app/routes/blog-article.tsx` (route `/blog/:slug`, articles) et `plateform/app/routes/cms-page.tsx` (route splat `*`, slug à la racine ; premiers segments réservés dans `src/api/page/reserved-slugs.ts`), `plateform/app/components/cms/index.tsx` (registre bloc → composant), `plateform/app/components/cms/rich-text.tsx` (texte riche) et `plateform/app/services/cms.server.ts` (requête, cache 60 s et `POPULATE` par bloc).
 
 ## Conventions
 
