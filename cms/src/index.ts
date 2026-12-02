@@ -18,7 +18,8 @@ const showFeaturedField = async (strapi: Core.Strapi) => {
   const contentType = strapi.contentType(ARTICLE_UID);
   const { uid: _uid, ...configuration } = await contentTypes.findConfiguration(contentType);
   type Row = { name: string; size: number }[];
-  const edit: Row[] = (configuration.layouts.edit as Row[]).filter((row) => !row.some((field) => field.name === "featured"));
+  // On ne retire que `featured` de sa rangée (qui peut contenir d'autres champs, ex. le chapeau) ; les rangées vidées sont supprimées.
+  const edit: Row[] = (configuration.layouts.edit as Row[]).map((row) => row.filter((field) => field.name !== "featured")).filter((row) => row.length > 0);
   const titleRow = edit.findIndex((row) => row.some((field) => field.name === "title"));
   edit.splice(titleRow + 1, 0, [{ name: "featured", size: 12 }]);
   const list = ["title", "featured", "publicationDate", "tags", "updatedAt"];
