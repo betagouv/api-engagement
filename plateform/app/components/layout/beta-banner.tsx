@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
+import { useRouteLoaderData } from "react-router";
 import { QUIZ_FLOW_VERSION } from "~/config/quiz-flow";
+import type { loader as rootLoader } from "~/root";
 import { TALLY_FEEDBACK_URL } from "~/services/config";
 import { trackBetaBannerClicked } from "~/services/tracking/events";
-import { dismissBetaBanner, isBetaBannerDismissed } from "~/utils/beta-banner";
+import { betaBannerDismissCookie, isBetaBannerDismissed } from "~/utils/beta-banner";
 
 interface BetaBannerProps {
   // quizAttemptId, transmis à Tally pour recroiser la réponse avec les réponses du quiz dans PostHog
@@ -11,25 +13,18 @@ interface BetaBannerProps {
 }
 
 export default function BetaBanner({ session }: BetaBannerProps) {
-  // Le localStorage n'est lu qu'après montage : le rendu initial est identique côté serveur et client.
-  const [visible, setVisible] = useState(false);
+  // Rendu initial calculé par le loader racine depuis les cookies de la requête : identique côté serveur et client.
+  const rootData = useRouteLoaderData<typeof rootLoader>("root");
+  const [visible, setVisible] = useState(!rootData?.betaBannerDismissed);
 
+  // Les données du loader racine datent du premier chargement : on relit le cookie après une navigation côté client.
   useEffect(() => {
-    try {
-      setVisible(!isBetaBannerDismissed(window.localStorage));
-    } catch {
-      // Storage indisponible (navigation privée, cookies bloqués) : on affiche le bandeau.
-      setVisible(true);
-    }
+    setVisible(!isBetaBannerDismissed(document.cookie));
   }, []);
 
   const handleClose = () => {
     setVisible(false);
-    try {
-      dismissBetaBanner(window.localStorage);
-    } catch {
-      // La fermeture reste effective pour la navigation en cours.
-    }
+    document.cookie = betaBannerDismissCookie(window.location.protocol === "https:");
   };
 
   if (!visible) return null;

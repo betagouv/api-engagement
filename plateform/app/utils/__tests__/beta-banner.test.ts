@@ -1,49 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { BETA_BANNER_DISMISS_TTL_MS, BETA_BANNER_STORAGE_KEY, dismissBetaBanner, isBetaBannerDismissed } from "../beta-banner";
-
-const createStorage = (entries: Record<string, string> = {}) => {
-  const store = new Map(Object.entries(entries));
-  return {
-    store,
-    getItem: (key: string) => store.get(key) ?? null,
-    removeItem: (key: string) => void store.delete(key),
-    setItem: (key: string, value: string) => void store.set(key, value),
-  };
-};
+import { BETA_BANNER_COOKIE_NAME, betaBannerDismissCookie, isBetaBannerDismissed } from "../beta-banner";
 
 describe("isBetaBannerDismissed", () => {
   it("affiche le bandeau quand aucune fermeture n'est mémorisée", () => {
-    expect(isBetaBannerDismissed(createStorage())).toBe(false);
+    expect(isBetaBannerDismissed("")).toBe(false);
+    expect(isBetaBannerDismissed("plateform_consent=%7B%7D")).toBe(false);
   });
 
-  it("masque le bandeau pendant la fenêtre de 30 jours", () => {
-    const now = 1_700_000_000_000;
-    const storage = createStorage({ [BETA_BANNER_STORAGE_KEY]: String(now - BETA_BANNER_DISMISS_TTL_MS + 1000) });
+  it("masque le bandeau quand son cookie de fermeture est présent", () => {
+    expect(isBetaBannerDismissed(`plateform_consent=%7B%7D; ${BETA_BANNER_COOKIE_NAME}=1`)).toBe(true);
+  });
+});
 
-    expect(isBetaBannerDismissed(storage, now)).toBe(true);
+describe("betaBannerDismissCookie", () => {
+  it("mémorise la fermeture 30 jours sur tout le site", () => {
+    expect(betaBannerDismissCookie(false)).toBe("plateform_beta_banner_dismissed_quiz=1; Path=/; Max-Age=2592000; SameSite=Lax");
   });
 
-  it("réaffiche le bandeau et purge la clé une fois les 30 jours écoulés", () => {
-    const now = 1_700_000_000_000;
-    const storage = createStorage({ [BETA_BANNER_STORAGE_KEY]: String(now - BETA_BANNER_DISMISS_TTL_MS - 1) });
-
-    expect(isBetaBannerDismissed(storage, now)).toBe(false);
-    expect(storage.store.has(BETA_BANNER_STORAGE_KEY)).toBe(false);
-  });
-
-  it("réaffiche le bandeau et purge la clé quand la valeur stockée est illisible", () => {
-    const storage = createStorage({ [BETA_BANNER_STORAGE_KEY]: "hier" });
-
-    expect(isBetaBannerDismissed(storage)).toBe(false);
-    expect(storage.store.has(BETA_BANNER_STORAGE_KEY)).toBe(false);
-  });
-
-  it("mémorise la fermeture", () => {
-    const now = 1_700_000_000_000;
-    const storage = createStorage();
-
-    dismissBetaBanner(storage, now);
-
-    expect(isBetaBannerDismissed(storage, now)).toBe(true);
+  it("ajoute Secure en HTTPS", () => {
+    expect(betaBannerDismissCookie(true)).toBe("plateform_beta_banner_dismissed_quiz=1; Path=/; Max-Age=2592000; SameSite=Lax; Secure");
   });
 });

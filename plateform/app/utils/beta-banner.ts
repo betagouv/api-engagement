@@ -1,25 +1,15 @@
-// Bandeau de feedback du quiz : la fermeture est mémorisée 30 jours dans le localStorage.
-// Fonctions pures (storage et now injectés) pour rester testables sans `window`.
+// Bandeau de feedback du quiz : la fermeture est mémorisée 30 jours dans un cookie. Le serveur le lit pour rendre
+// la page directement avec ou sans bandeau : affiché seulement après l'hydratation, il décalerait toute la page (CLS).
 
-export const BETA_BANNER_DISMISS_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+export const BETA_BANNER_COOKIE_NAME = "plateform_beta_banner_dismissed_quiz";
 
-export const BETA_BANNER_STORAGE_KEY = "plateform.beta_banner_dismissed.quiz";
+const DISMISS_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
 
-// Lecture défensive : une valeur absente ou illisible réaffiche le bandeau. Passé le TTL, la
-// clé est purgée pour ne pas laisser traîner une fermeture expirée.
-export function isBetaBannerDismissed(storage: Pick<Storage, "getItem" | "removeItem">, now: number = Date.now()): boolean {
-  const raw = storage.getItem(BETA_BANNER_STORAGE_KEY);
-  if (!raw) return false;
-
-  const dismissedAt = Number(raw);
-  if (Number.isNaN(dismissedAt) || now - dismissedAt > BETA_BANNER_DISMISS_TTL_MS) {
-    storage.removeItem(BETA_BANNER_STORAGE_KEY);
-    return false;
-  }
-
-  return true;
+export function isBetaBannerDismissed(cookieHeader: string): boolean {
+  const prefix = `${BETA_BANNER_COOKIE_NAME}=`;
+  return cookieHeader.split(";").some((part) => part.trim().startsWith(prefix));
 }
 
-export function dismissBetaBanner(storage: Pick<Storage, "setItem">, now: number = Date.now()): void {
-  storage.setItem(BETA_BANNER_STORAGE_KEY, String(now));
+export function betaBannerDismissCookie(secure: boolean): string {
+  return `${BETA_BANNER_COOKIE_NAME}=1; Path=/; Max-Age=${DISMISS_MAX_AGE_SECONDS}; SameSite=Lax${secure ? "; Secure" : ""}`;
 }
