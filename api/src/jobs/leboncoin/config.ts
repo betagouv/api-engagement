@@ -1,9 +1,9 @@
 // Identifiants des comptes clients leboncoin, par dispositif (un compte = un flux par publisher).
-// Fournis par leboncoin, à renseigner ici.
+// Fournis par leboncoin.
 export const LEBONCOIN_USER_IDS = {
-  "service-civique": "",
-  spv: "",
-  jva: "",
+  "service-civique": "aa63f698-13df-445e-9efc-c399c4cc9eb3",
+  spv: "fffa5144-0bf9-4bb0-90b8-f47a06bfcefc",
+  jva: "ccfb8109-3ae8-4626-acec-ee3345ae12fe",
 };
 
 // Annexe B — mapping domain (slug API) → job.business_sector leboncoin. Défaut : 18 (Autre).

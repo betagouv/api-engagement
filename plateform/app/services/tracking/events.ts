@@ -3,7 +3,6 @@ import { resolveTrancheAgeValues } from "@engagement/taxonomy";
 
 import { QUIZ_FLOW_VERSION, type StepId } from "~/config/quiz-flow";
 import type { QuizAnswers } from "~/types/quiz";
-import type { BetaBannerSource } from "~/utils/beta-banner";
 
 import { track } from "./index";
 import type {
@@ -434,8 +433,8 @@ export function trackEmailMissionDetailSent(params: { missionId: string; publish
 // beta_banner.clicked
 // ============================================================================
 
-// `beta_banner.clicked` (feature_usage) : clic sur le lien de feedback du bandeau « version bêta ».
-// `source` distingue le bandeau du quiz de celui des résultats (mêmes valeurs que le champ caché Tally).
-export function trackBetaBannerClicked(params: { source: BetaBannerSource }): void {
-  track("beta_banner.clicked", { source: params.source });
+// `beta_banner.clicked` (feature_usage) : clic sur le lien de feedback du bandeau du quiz.
+// `source` reprend la valeur du champ caché Tally.
+export function trackBetaBannerClicked(): void {
+  track("beta_banner.clicked", { source: "quiz" });
 }

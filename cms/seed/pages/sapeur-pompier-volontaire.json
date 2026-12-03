@@ -1,6 +1,7 @@
 {
   "title": "Deviens sapeur-pompier volontaire",
   "slug": "sapeur-pompier-volontaire",
+  "collection": "Landing dispositif d’engagement",
   "seoTitle": "Deviens sapeur-pompier volontaire près de chez toi | Trouve ta mission",
   "seoDescription": "Dès 16 ans, rejoins la caserne à côté de chez toi : formation initiale assurée par le SDIS, indemnisation, et un engagement qui se combine avec tes études ou ton job.",
   "ogTitle": "Deviens sapeur-pompier volontaire dans la caserne à côté de chez toi",
@@ -19,8 +20,7 @@
       },
       "imageMobile": {
         "upload": "landings/sapeur-pompier-volontaire/hero-pompier-mobile.webp"
-      },
-      "visual": "none"
+      }
     },
     {
       "__component": "blocks.etapes",
@@ -75,7 +75,7 @@
       "testimonials": [
         {
           "image": {
-            "upload": "landings/trouve-ta-caserne/temoignage-sarah.webp"
+            "upload": "landings/reserviste-police/temoignage-sarah.webp"
           },
           "quote": "S'engager, ça responsabilise énormément. Ce que j'ai appris, surtout, c'est la cohésion. On a toujours un binôme sur qui compter.",
           "name": "Sarah",
@@ -337,41 +337,12 @@
       "__component": "blocks.partners",
       "title": "Toutes les missions d’engagement vérifiées par l'État",
       "partners": [
-        {
-          "name": "Les réserves des armées",
-          "description": "Des missions indemnisées de réservistes.",
-          "logo": {
-            "upload": "logo/roc-logo.png"
-          }
-        },
-        {
-          "name": "JeVeuxAider.gouv.fr",
-          "description": "La plateforme publique du bénévolat.",
-          "logo": {
-            "upload": "logo/jva-logo.png"
-          }
-        },
-        {
-          "name": "Le Service Civique",
-          "description": "De 6 à 12 mois, des missions d'intérêt général indemnisées.",
-          "logo": {
-            "upload": "logo/asc-logo.png"
-          }
-        },
-        {
-          "name": "Sapeurs-pompiers de France",
-          "description": "Deviens sapeur-pompier volontaire près de chez toi.",
-          "logo": {
-            "upload": "logo/spv-logo.png"
-          }
-        },
-        {
-          "name": "Gendarmerie nationale",
-          "description": "Deviens gendarme près de chez toi.",
-          "logo": {
-            "upload": "logo/gendarmerie-logo.png"
-          }
-        }
+        { "partner": "reserve_armees" },
+        { "partner": "jeveuxaider" },
+        { "partner": "service_civique" },
+        { "partner": "sapeurs_pompiers" },
+        { "partner": "gendarmerie" },
+        { "partner": "police_nationale" }
       ]
     }
   ]

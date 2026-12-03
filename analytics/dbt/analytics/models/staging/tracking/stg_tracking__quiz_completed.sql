@@ -16,7 +16,10 @@ with base as (
     is_internal_user,
     (properties ->> 'steps_completed_count')::int as steps_completed_count,
     (properties ->> 'has_localisation')::boolean as has_localisation,
-    (properties ->> 'quiz_duration_ms')::int as quiz_duration_ms,
+    -- bigint : l'heure de début du quiz est gardée dans le navigateur
+    -- (localStorage) ; une tentative reprise des semaines plus tard dépasse
+    -- la limite d'un int (24,8 jours en ms). Cas vu le 01/12/2026 (56 jours).
+    (properties ->> 'quiz_duration_ms')::bigint as quiz_duration_ms,
     properties ->> 'completion_type' as completion_type,
     properties ->> 'email_outcome' as email_outcome,
     properties ->> 'quiz_path' as quiz_path,

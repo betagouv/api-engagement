@@ -1,6 +1,7 @@
 {
   "title": "Chacun pour tous",
   "slug": "chacun-pour-tous",
+  "collection": "Landing campagne",
   "seoTitle": "Chacun pour tous | TrouveTaMission.gouv.fr",
   "seoDescription": "S'engager, c'est chacun pour tous ! Bénévolat, Service Civique, pompiers ou réservistes : trouvez la mission d'engagement qui vous ressemble.",
   "ogTitle": "Chacun pour tous",
@@ -11,8 +12,9 @@
     {
       "__component": "blocks.hero",
       "title": "S'engager, c'est chacun pour tous !",
-      "description": "Vous vous engagez peut-être déjà, sans même vous en rendre compte : aider un voisin, donner de votre temps, voter… Et vous êtes loin d'être seul : en France, 3 personnes sur 4 ont accompli un acte civique dans l'année. Trouvez la mission qui vous ressemble, près de chez vous et à votre rythme.",
-      "visual": "chacun_pour_tous"
+      "description": "S'engager, c'est contribuer à la vie collective et démocratique, chacun à sa manière. Voter pour faire entendre sa voix, donner de son temps à une association, aider près de chez soi ou rejoindre une mission d'intérêt général : chaque forme de participation compte.",
+      "image": { "upload": "landings/chacun-pour-tous/hero-chacun-pour-tous.webp", "alternativeText": "Campagne « Chacun pour tous » : deux jeunes souriants dos à dos" },
+      "imageMobile": { "upload": "landings/chacun-pour-tous/hero-chacun-pour-tous-mobile.webp" }
     },
     {
       "__component": "blocks.missions",
@@ -40,7 +42,10 @@
         { "emoji": "❤️", "label": "Le sentiment d'être utile" }
       ],
       "newsletterTitle": "Pas le bon moment ?\nOn vous prévient",
-      "newsletterText": "Chaque mois, des missions liées à l'actualité et un éclairage sur les différentes façons de s'engager."
+      "newsletterText": "Chaque mois, des missions liées à l'actualité et un éclairage sur les différentes façons de s'engager.",
+      "newsletterEmailPlaceholder": "Votre adresse e-mail",
+      "newsletterHint": "1 e-mail par mois. Vous pouvez vous désinscrire en un clic depuis chaque e-mail.",
+      "newsletterSuccess": "Votre inscription est bien prise en compte. À très vite dans votre boîte mail !"
     },
     {
       "__component": "blocks.cards",
@@ -58,8 +63,8 @@
     },
     {
       "__component": "blocks.stories",
-      "title": "Chacun son histoire, une même\n==envie d'agir==",
-      "intro": "Vous votez, vous donnez de votre temps, vous tenez un bureau de vote, transmettez ce que vous savez, veillez sur une personne isolée ou aidez un voisin. L'ensemble de ces gestes font vivre la vie collective et notre démocratie. Ils montrent que l'engagement est déjà là, dans le quotidien. À toutes celles et tous ceux qui le font vivre : merci.",
+      "title": "Des façons différentes de s'engager, une même\n==volonté de participer==",
+      "intro": "Vous votez ou aidez au bon déroulement d'un scrutin, vous donnez de votre temps, transmettez ce que vous savez, veillez sur une personne isolée ou aidez un voisin. L'ensemble de ces gestes fait vivre la vie collective et notre démocratie. Ils montrent que l'engagement est déjà là, dans le quotidien. À toutes celles et tous ceux qui le font vivre : merci.",
       "stories": [
         {
           "image": { "upload": "landings/chacun-pour-tous/histoire-1.webp" },
@@ -115,10 +120,14 @@
         },
         {
           "icon": "environment",
-          "question": "Comment avoir vraiment de l'impact, et pas juste en parler ?",
-          "answer": "En choisissant une mission concrète, près de chez vous ou ailleurs. Même à petite échelle, votre action est utile aux autres, et à vous aussi."
+          "question": "Comment avoir (vraiment) de l'impact ?",
+          "answer": "En choisissant une mission concrète, près de chez vous ou ailleurs. Même à petite échelle, votre action est utile aux autres, et à vous aussi. En plus, vous rencontrez des personnes qui, comme vous, veulent agir concrètement."
         },
-        { "icon": "community", "question": "Comment rejoindre une communauté qui a du sens ?", "answer": "Rencontrez des personnes qui, comme vous, veulent agir concrètement." },
+        {
+          "icon": "community",
+          "question": "Voter, est-ce aussi une façon de s'engager ?",
+          "answer": "Oui ! L'engagement citoyen passe aussi par voter, participer à la vie démocratique et aux choix collectifs. Vous souhaitez préparer votre participation aux élections ou découvrir comment contribuer à leur organisation ? Retrouvez toutes les informations dans le grand dossier « Chacun pour tous » sur info.gouv.fr."
+        },
         {
           "icon": "backpack",
           "question": "Est-ce que cela compte pour votre parcours ?",
@@ -130,11 +139,12 @@
       "__component": "blocks.partners",
       "title": "Toutes les missions d’engagement vérifiées par l'État",
       "partners": [
-        { "name": "Les réserves des armées", "description": "Des missions indemnisées de réservistes.", "logo": { "upload": "logo/roc-logo.png" } },
-        { "name": "JeVeuxAider.gouv.fr", "description": "La plateforme publique du bénévolat.", "logo": { "upload": "logo/jva-logo.png" } },
-        { "name": "Le Service Civique", "description": "De 6 à 12 mois, des missions d'intérêt général indemnisées.", "logo": { "upload": "logo/asc-logo.png" } },
-        { "name": "Sapeurs-pompiers de France", "description": "Devenez sapeur-pompier volontaire près de chez vous.", "logo": { "upload": "logo/spv-logo.png" } },
-        { "name": "Gendarmerie nationale", "description": "Devenez gendarme près de chez vous.", "logo": { "upload": "logo/gendarmerie-logo.png" } }
+        { "partner": "reserve_armees" },
+        { "partner": "jeveuxaider" },
+        { "partner": "service_civique" },
+        { "partner": "sapeurs_pompiers", "description": "Devenez sapeur-pompier volontaire près de chez vous." },
+        { "partner": "gendarmerie", "description": "Devenez gendarme près de chez vous." },
+        { "partner": "police_nationale", "description": "Devenez policier près de chez vous." }
       ]
     }
   ]

@@ -14,7 +14,7 @@ import SkipLinks from "~/components/layout/skip-links";
 import { canonicalHostMiddleware } from "~/middlewares/canonical-host";
 import { PUBLISHER_ID } from "~/services/config";
 import { getCookieConsentPreferences } from "~/services/cookie-consent";
-import { BETA_BANNER_SOURCES, isBetaBannerDismissed } from "~/utils/beta-banner";
+import { isBetaBannerDismissed } from "~/utils/beta-banner";
 import { serializeForInlineScript } from "~/utils/string";
 import type { Route } from "./+types/root";
 import "./main.css";
@@ -33,7 +33,7 @@ export function loader({ request }: Route.LoaderArgs) {
   const cookieHeader = request.headers.get("Cookie") ?? "";
   return {
     consentPreferences: getCookieConsentPreferences(cookieHeader),
-    dismissedBetaBanners: BETA_BANNER_SOURCES.filter((source) => isBetaBannerDismissed(source, cookieHeader)),
+    betaBannerDismissed: isBetaBannerDismissed(cookieHeader),
   };
 }
 

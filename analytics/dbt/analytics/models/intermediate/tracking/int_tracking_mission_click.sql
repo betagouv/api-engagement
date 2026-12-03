@@ -30,6 +30,8 @@ with clicks as (
 click_backend as (
   select
     c.event_uuid,
+    c.distinct_id,
+    c.session_date,
     active_result.matching_engine_version,
     ranked.backend_rank,
     ranked.mission_score
@@ -94,5 +96,9 @@ select
   cb.mission_score,
   cb.event_uuid is not null as matched_to_backend
 from clicks as c
-left join click_backend as cb on c.event_uuid = cb.event_uuid
+left join click_backend as cb
+  on
+    c.event_uuid = cb.event_uuid
+    and c.distinct_id is not distinct from cb.distinct_id
+    and c.session_date = cb.session_date
 where {{ exclude_internal_distinct_ids('c.distinct_id') }}

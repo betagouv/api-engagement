@@ -307,6 +307,7 @@ export const TAXONOMY = {
       reserve_gendarmerie: { label: "Réserve Gendarmerie", icon: null, enrichable: false },
       reserve_police_nationale: { label: "Réserve Police Nationale", icon: null, enrichable: false },
       reserve_armees: { label: "Réserves des armées", icon: null, enrichable: false },
+      service_national: { label: "Service national", icon: null, enrichable: false },
     },
   },
 

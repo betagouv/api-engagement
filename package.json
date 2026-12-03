@@ -1,6 +1,6 @@
 {
   "name": "api-engagement",
-  "version": "1.43.0",
+  "version": "1.47.0",
   "workspaces": [
     "packages/dto",
     "packages/taxonomy",
@@ -35,7 +35,7 @@
     "commitizen": "4.3.2",
     "cz-customizable": "7.5.4",
     "husky": "9.1.7",
-    "prettier": "3.9.10",
+    "prettier": "3.10.1",
     "prettier-plugin-organize-imports": "4.3.0",
     "prettier-plugin-tailwindcss": "0.8.1"
   }

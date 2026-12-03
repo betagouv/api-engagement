@@ -967,13 +967,18 @@ sources:
           Événements de tracking front de la plateforme d'engagement, synchronisés depuis PostHog par le job
           `export-tracking-raw`. Chaque ligne correspond à un événement (quiz, résultats, missions, pages…), avec
           les propriétés métier et système dans la colonne `properties` (JSONB).
+          La clé PostHog combine `uuid`, `event`, `distinct_id` et `event_date_utc`.
         columns:
           - name: uuid
-            description: Identifiant unique de l'événement (PostHog). Clé primaire.
+            description: UUID fourni par PostHog, pouvant être partagé par plusieurs événements.
           - name: event
             description: Nom de l'événement, ex. `quiz.started`, `mission.clicked`, `page.viewed`.
           - name: timestamp
             description: Horodatage d'émission de l'événement.
+          - name: event_date_utc
+            description: Jour UTC de l'événement, utilisé pour la déduplication PostHog.
+          - name: source_created_at
+            description: Horodatage d'ingestion côté PostHog, utilisé pour conserver la version la plus récente.
           - name: distinct_id
             description: Identifiant PostHog du navigateur (persisté en localStorage).
           - name: person_id

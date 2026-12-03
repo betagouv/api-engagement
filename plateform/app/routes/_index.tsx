@@ -1,16 +1,13 @@
 import { useEffect, useRef } from "react";
-import type { MissionBrowse, MissionBrowseFilters } from "@engagement/dto";
-import { useLoaderData, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import About from "~/components/home/about";
 import Hero from "~/components/home/hero";
 import HowItWorks from "~/components/home/how-it-works";
 import MissionExamples from "~/components/home/mission-examples";
-import BetaBanner from "~/components/layout/beta-banner";
 import Partners from "~/components/layout/partners";
 import Testimonials from "~/components/home/testimonials";
 import Newsletter from "~/components/layout/newsletter";
 import { STATE_PARTNERS, STATE_PARTNERS_TITLE } from "~/config/partners";
-import { browseMissions } from "~/services/api/missions";
 import { trackCtaClicked, trackPageViewed } from "~/services/tracking/events";
 import type { CtaSection } from "~/services/tracking/types";
 import { useQuizStore } from "~/stores/quiz";
@@ -41,41 +38,6 @@ const STRUCTURED_DATA = {
   ],
 };
 
-// Un exemple par dispositif d'engagement, dans l'ordre d'affichage du carrousel. Un dispositif
-// sans mission disponible (ou en erreur) est simplement absent.
-const MISSION_EXAMPLE_SLOTS: MissionBrowseFilters[] = [
-  { dispositif: "sapeurs_pompiers" },
-  { dispositif: "service_civique" },
-  { dispositif: "reserve_armees" },
-  { dispositif: "benevolat" },
-  { dispositif: "reserve_gendarmerie" },
-  { dispositif: "reserve_police_nationale" },
-];
-
-// Les exemples sont les mêmes pour tous les visiteurs : on les garde en mémoire quelques minutes pour ne pas
-// attendre 6 appels API avant d'envoyer la page (temps de réponse serveur, et donc LCP mobile).
-const EXAMPLES_CACHE_DURATION_MS = 5 * 60 * 1000;
-let examplesCache: { examples: MissionBrowse[]; expiresAt: number } | null = null;
-
-export async function loader({ request }: Route.LoaderArgs) {
-  if (examplesCache && examplesCache.expiresAt > Date.now()) return { examples: examplesCache.examples };
-
-  const examplesBySlot = await Promise.all(
-    MISSION_EXAMPLE_SLOTS.map(async (filters) => {
-      try {
-        const response = await browseMissions({ ...filters, pageSize: 1 }, request);
-        return response.data;
-      } catch {
-        return [];
-      }
-    }),
-  );
-  const examples = examplesBySlot.flat();
-  // Une liste vide signale une API en erreur : on ne la garde pas, pour retenter dès la visite suivante.
-  if (examples.length > 0) examplesCache = { examples, expiresAt: Date.now() + EXAMPLES_CACHE_DURATION_MS };
-  return { examples };
-}
-
 export function meta({ location }: Route.MetaArgs): Route.MetaDescriptors {
   return [
     ...pageMeta(location, {
@@ -87,7 +49,6 @@ export function meta({ location }: Route.MetaArgs): Route.MetaDescriptors {
 }
 
 export default function Landing() {
-  const { examples } = useLoaderData<typeof loader>();
   const navigate = useNavigate();
   const reset = useQuizStore((s) => s.reset);
   const pageViewedFired = useRef(false);
@@ -108,10 +69,8 @@ export default function Landing() {
 
   return (
     <main id="contenu" tabIndex={-1}>
-      {/* Test : bandeau bêta en complément du badge bêta du header, sans lien de feedback. */}
-      <BetaBanner source="site" />
       <Hero onStartQuiz={() => handleStartQuiz("hero")} />
-      <MissionExamples missions={examples} />
+      <MissionExamples />
       <HowItWorks onStartQuiz={() => handleStartQuiz("how_it_works")} />
       <Testimonials onStartQuiz={() => handleStartQuiz("testimonials")} />
       <About />

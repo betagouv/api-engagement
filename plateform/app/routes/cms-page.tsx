@@ -4,7 +4,7 @@ import { data, redirect, useLoaderData, useLocation, useNavigate } from "react-r
 
 import CmsBlocks, { type CmsBrowserResults } from "~/components/cms";
 import { LOCATION_LABEL_PARAM, type Location } from "~/components/landings/location-filter";
-import { canonicalCmsPath, getCmsPage, isCmsPreview } from "~/services/cms.server";
+import { canonicalCmsPath, getCmsPage, getCmsRedirect, isCmsPreview } from "~/services/cms.server";
 import { browseMissions, getMissionDetail } from "~/services/api/missions";
 import { browseMissions as browseMissionsFromClient } from "~/services/mission-browse";
 import { registerLandingOrigin } from "~/services/tracking";
@@ -12,6 +12,7 @@ import { trackCtaClicked, trackPageViewed } from "~/services/tracking/events";
 import type { CtaSection, LandingCta, LandingName, MissionDetailNavState, QuizEntrySection } from "~/services/tracking/types";
 import { useQuizStore } from "~/stores/quiz";
 import type { CmsBlock } from "~/types/cms";
+import { buildCarouselFilters, resolveCmsButton, type CmsCustomButton } from "~/utils/cms-missions";
 import { buildLandingBrowseFilters, getLandingMissionsConfig } from "~/utils/landing-missions";
 import { buildMissionBrowseHref } from "~/utils/mission";
 import { pageMeta } from "~/utils/seo";
@@ -45,7 +46,13 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 
   const preview = isCmsPreview(new URL(request.url).searchParams);
   const page = await getCmsPage(params["*"] ?? "", { draft: preview });
-  if (!page) throw data("Page introuvable", { status: 404 });
+  if (!page) {
+    // Ancien slug d'une page renommée : 301 vers le slug courant (pas en preview, où l'on veut voir la situation réelle).
+    const target = preview ? null : await getCmsRedirect(params["*"] ?? "");
+    // max-age borné : un 301 sans durée est gardé indéfiniment par les navigateurs, et un slug repris (A→B→A) ferait boucler les visiteurs qui l'ont suivi.
+    if (target) throw redirect(`/${target}${search}`, { status: 301, headers: { "Cache-Control": "public, max-age=3600" } });
+    throw data("Page introuvable", { status: 404 });
+  }
 
   const browse = async (filters: MissionBrowseFilters) => {
     try {
@@ -84,14 +91,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
         return;
       }
       if (block.__component !== "blocks.missions") return;
-      const slots = block.slots.map(({ dispositif, domaineEngagement }) => ({
-        ...(dispositif && { dispositif }),
-        ...(domaineEngagement && { domaine_engagement: domaineEngagement }),
-      }));
-      const results = await Promise.all([
-        ...slots.map((slot) => browse({ ...slot, pageSize: 1 })),
-        ...(block.fillWithRandom ? [browse({ pageSize: 10, page: Math.ceil(Math.random() * 10) })] : []),
-      ]);
+      const results = await Promise.all(buildCarouselFilters(block, Math.ceil(Math.random() * 10)).map(browse));
       missionsByBlock[index] = [...new Map(results.flat().map((mission) => [mission.id, mission])).values()];
     }),
   );
@@ -141,12 +141,15 @@ export default function CmsLanding() {
     navigate(`/missions?${params}`);
   };
 
-  const missionsCta = (section: CtaSection): LandingCta => ({
-    ...MISSIONS_CTA,
-    label: page.ctaLabel ?? MISSIONS_CTA.label,
-    onClick: () =>
-      trackCtaClicked({ pageName: landing, ctaSection: section, ctaLabel: page.ctaLabel ?? MISSIONS_CTA.label, ctaDestination: "missions_list", destinationPath: MISSIONS_CTA.to }),
-  });
+  // `custom` : bouton défini sur le bloc, à la place de celui vers le quiz.
+  const missionsCta = (section: CtaSection, custom?: CmsCustomButton): LandingCta => {
+    const { to, label } = resolveCmsButton(custom, { ...MISSIONS_CTA, label: page.ctaLabel ?? MISSIONS_CTA.label });
+    return {
+      to,
+      label,
+      onClick: () => trackCtaClicked({ pageName: landing, ctaSection: section, ctaLabel: label, ctaDestination: "missions_list", destinationPath: to }),
+    };
+  };
 
   const hasMissionsBrowser = page.blocks.some((block) => block.__component === "blocks.missions-browser");
   // Un hero ou une fiche mission affichée porte déjà le h1 ; sinon, le titre de la page en tient lieu.
@@ -169,6 +172,7 @@ export default function CmsLanding() {
           browsersByBlock,
           hasMissionsBrowser,
           ctaLabel: page.ctaLabel,
+          newsletterLists: page.listesNewsletter ?? undefined,
           onStartQuiz,
           onLocationSearch,
           missionsCta,
