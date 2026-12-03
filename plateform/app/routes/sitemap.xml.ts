@@ -1,14 +1,19 @@
+import { getCmsArticleUrls } from "~/services/cms.server";
+
 const SITE_URL = "https://trouvetamission.gouv.fr";
 
 // Source unique des pages publiques indexables : ajouter une page ici suffit à la faire apparaître
 // dans le sitemap (pas de fichier XML figé à maintenir en parallèle des routes).
 // Un sitemap ne liste que des pages indexables. Exclus volontairement : quiz, /results/*, /missions (noindex), fiches mission
 // (/missions/:id, sujet SEO à part), pages légales et plan du site (noindex), et toute URL avec filtres (?domaine_engagement=…).
+// Les articles du blog (CMS) s'y ajoutent, hors ceux en noindex.
 // lastmod : uniquement une vraie date connue, jamais une date bidon commune à toutes les pages.
 const PUBLIC_PAGES: { path: string; lastmod?: string }[] = [{ path: "/" }];
 
 export async function loader() {
-  const urls = PUBLIC_PAGES.map(({ path, lastmod }) => `  <url>\n    <loc>${SITE_URL}${path}</loc>${lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ""}\n  </url>`).join("\n");
+  const urls = [...PUBLIC_PAGES, ...(await getCmsArticleUrls())]
+    .map(({ path, lastmod }) => `  <url>\n    <loc>${SITE_URL}${path}</loc>${lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ""}\n  </url>`)
+    .join("\n");
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 

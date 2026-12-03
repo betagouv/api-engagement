@@ -10,6 +10,8 @@ export type CmsMedia = {
   alternativeText: string | null;
   width: number | null;
   height: number | null;
+  // Légende saisie dans la médiathèque.
+  caption?: string | null;
 };
 
 // Pastille du hero : `icon` est le nom d'une icône DSFR sans le préfixe `fr-icon-` (ex. `team-line`).
@@ -130,7 +132,8 @@ export type CmsArticle = {
   title: string;
   slug: string;
   chapeau: string;
-  cover: CmsMedia;
+  // Obligatoire à la publication seulement : null dans l'aperçu d'un brouillon.
+  cover: CmsMedia | null;
   // Date de première publication (AAAA-MM-JJ) : trie la liste. « Mis à jour le » vient de `updatedAt`.
   publicationDate: string;
   updatedAt: string;
