@@ -25,5 +25,17 @@ export default {
     if (settings.mainField !== "partner") {
       await components.updateConfiguration(component, { settings: { ...settings, mainField: "partner" }, metadatas, layouts });
     }
+
+    // Colonnes de la liste des pages : « collection » à la place de « seoTitle ».
+    const contentTypes = strapi.plugin("content-manager").service("content-types");
+    const page = contentTypes.findContentType("api::page.page");
+    const config = await contentTypes.findConfiguration(page);
+    const columns: string[] = config.layouts.list;
+    if (columns.includes("seoTitle") || !columns.includes("collection")) {
+      const list = columns.filter((column) => column !== "seoTitle" && column !== "collection");
+      list.splice(list.indexOf("title") + 1, 0, "collection");
+      const metadatas = { ...config.metadatas, collection: { ...config.metadatas.collection, list: { ...config.metadatas.collection.list, label: "Collection" } } };
+      await contentTypes.updateConfiguration(page, { settings: config.settings, metadatas, layouts: { ...config.layouts, list } });
+    }
   },
 };
