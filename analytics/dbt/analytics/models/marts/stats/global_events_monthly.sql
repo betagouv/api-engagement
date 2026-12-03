@@ -62,17 +62,14 @@ events as (
     ge.type,
     coalesce(ge.updated_at, ge.created_at) as updated_at
   from {{ ref('global_events') }} as ge
-  where
-    1 = 1
-    {% if is_incremental() %}
-      and exists (
-        select 1
-        from affected_months as am
-        where
-          ge.created_at >= am.month_start
-          and ge.created_at < am.month_start + interval '1 month'
-      )
-    {% endif %}
+  {% if is_incremental() %}
+    -- Chaque mois est unique et les plages ne se chevauchent pas.
+    -- Ces bornes permettent de lire les événements par mois via l'index.
+    inner join affected_months as am
+      on
+        ge.created_at >= am.month_start
+        and ge.created_at < am.month_start + interval '1 month'
+  {% endif %}
 ),
 
 -- Les agrégats départementaux utilisent la relation au grain
