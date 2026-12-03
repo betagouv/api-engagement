@@ -166,7 +166,7 @@ resource "scaleway_job_definition" "report" {
 
   cron {
     # Après l’export analytics et le run dbt du matin.
-    schedule = "0 9 2 * *"
+    schedule = "0 9 6 * *"
     timezone = "Europe/Paris"
   }
 
