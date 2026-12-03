@@ -103,6 +103,9 @@ export const warningService = (() => {
     if (patch.seen !== undefined) {
       updateData.seen = patch.seen;
     }
+    if (patch.reopenIgnoredAt) {
+      updateData.notifiedAt = null;
+    }
     const status = patch.status;
     const resolutionSource = status === "RESOLVED" ? patch.resolutionSource : undefined;
     if (status !== undefined) {
@@ -133,8 +136,15 @@ export const warningService = (() => {
       updateData.receptions = { create: { source: patch.source, title: patch.title ?? null, description: patch.description ?? null } };
     }
 
+    const where: Prisma.WarningWhereUniqueInput = { id };
+    if (patch.reopenIgnoredAt) {
+      where.status = "IGNORED";
+      where.ignoredAt = patch.reopenIgnoredAt;
+    } else if (resolutionSource || patch.occurrencesIncrement !== undefined) {
+      where.status = { not: "RESOLVED" };
+    }
     const updated = await warningRepository.update({
-      where: { id, ...(resolutionSource ? { status: { not: "RESOLVED" } } : {}) },
+      where,
       data: updateData,
       include: warningInclude,
     });
@@ -192,6 +202,16 @@ export const warningService = (() => {
     return warning ? toWarningRecord(warning) : null;
   };
 
+  const resolveAutomatically = async (key: { id: string; publisherId: string; type: string; itemId: string | null }, lastOccurrenceAt: Date): Promise<boolean> => {
+    const now = new Date();
+    const elapsed = now.getTime() - lastOccurrenceAt.getTime();
+    if (elapsed < 0) {
+      return false;
+    }
+    const days = Math.floor(elapsed / (24 * 60 * 60 * 1000));
+    return warningRepository.resolveAutomatically(key, lastOccurrenceAt, now, `Fermée automatiquement : plus détectée depuis ${days} jour${days === 1 ? "" : "s"}`);
+  };
+
   // Change le statut seulement si l'alerte est encore dans l'un des statuts `from` (atomique : un clic périmé ou concurrent n'écrase rien).
   const transitionStatus = async (id: string, from: WarningStatus[], to: WarningStatus): Promise<boolean> => {
     const { count } = await warningRepository.updateMany({
@@ -235,6 +255,7 @@ export const warningService = (() => {
     findWarnings,
     countWarnings,
     findWarningById,
+    resolveAutomatically,
     transitionStatus,
     setStatus,
     claimNotification,

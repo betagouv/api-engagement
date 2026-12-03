@@ -98,6 +98,8 @@ export interface WarningUpdatePatch {
   resolvedAt?: Date | null;
   /** Lors d'une résolution, renseigne l'origine seulement si l'alerte est encore ouverte. */
   resolutionSource?: WarningResolutionSource;
+  /** Rouvre une alerte ignorée à la date attendue et permet de la notifier à nouveau. */
+  reopenIgnoredAt?: Date;
   occurrences?: number;
   /** Incrémente atomiquement `occurrences` (prioritaire sur `occurrences`). */
   occurrencesIncrement?: number;

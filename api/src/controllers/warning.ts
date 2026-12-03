@@ -8,6 +8,8 @@ import { ipRateLimiter } from "@/middlewares/rate-limit";
 import { getAlertProvider } from "@/services/alerts";
 import { ingestAlerts } from "@/services/alerts/ingest";
 import { refreshSlackMessage } from "@/services/alerts/notifiers/slack";
+import { isMetabaseResolution, parseMetabaseResolutions } from "@/services/alerts/providers/metabase";
+import { sendResolutionNotifications } from "@/services/alerts/resolution-notifications";
 import { importService } from "@/services/import";
 import { warningService } from "@/services/warning";
 import { warningCommentService } from "@/services/warning-comment";
@@ -264,6 +266,25 @@ router.put("/:id/comments/:commentId", passport.authenticate("admin", { session:
 // Ingestion des alertes d'une source (`metabase`) : le chargé de déploiement de l'annonceur est notifié à la création.
 router.post("/webhook/:source", alertsWebhookSecurity, async (req, res, next) => {
   try {
+    if (req.params.source === "metabase" && isMetabaseResolution(req.body)) {
+      const body = parseMetabaseResolutions(req.body);
+      if (!body.success) {
+        return res.status(400).send({ ok: false, code: INVALID_BODY, message: body.error });
+      }
+      const rows = body.data;
+      if (!Array.isArray(rows)) {
+        return res.status(400).send({ ok: false, code: INVALID_BODY });
+      }
+      const received = rows.length;
+      let resolved = 0;
+      for (const row of rows) {
+        if (await warningService.resolveAutomatically({ id: row.warning_id, publisherId: row.publisher_id, type: row.type, itemId: row.item_id }, row.last_occurrence_at)) {
+          resolved++;
+          await Promise.all([sendResolutionNotifications(row.warning_id), refreshSlackMessage(row.warning_id)]);
+        }
+      }
+      return res.status(200).send({ ok: true, data: { received, resolved, skipped: received - resolved } });
+    }
     const provider = getAlertProvider(String(req.params.source));
     if (!provider) {
       return res.status(404).send({ ok: false, code: NOT_FOUND, message: "Unknown alert source" });

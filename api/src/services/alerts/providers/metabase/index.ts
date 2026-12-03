@@ -1,13 +1,14 @@
 import zod from "zod";
 
-import { alertInputSchema, type AlertInput, type AlertParseResult, type AlertProvider } from "@/services/alerts/types";
+import { ALERT_TYPES, alertInputSchema, type AlertInput, type AlertParseResult, type AlertProvider } from "@/services/alerts/types";
 
 // Type d'alerte par défaut quand la question Metabase n'a pas de colonne `type` (première alerte : arrêt de tracking).
 export const DEFAULT_ALERT_TYPE = "TRACKING_WARNING";
 const MAX_ALERTS = 500;
+const RESOLUTION_QUESTION_ID = 6916;
 
 // Payload d'un canal webhook d'alerte Metabase (https://www.metabase.com/docs/latest/configuring-metabase/webhooks) :
-// on n'en lit que `data.raw_data.{cols,rows}`, le reste (dont le graphique `visualization`) est ignoré.
+// Les lignes sont dans `data.raw_data` ; le graphique `visualization` est ignoré.
 const payloadSchema = zod.object({
   type: zod.literal("alert"),
   data: zod.object({
@@ -19,6 +20,36 @@ const payloadSchema = zod.object({
 type RawAlert = Omit<AlertInput, "type"> & { type: string };
 
 const columnName = (col: unknown): string => String(typeof col === "object" && col !== null && "name" in col ? (col as { name: unknown }).name : col).toLowerCase();
+
+const resolutionRowSchema = zod.object({
+  warning_id: zod.string().min(1),
+  publisher_id: zod.string().min(1),
+  type: zod.enum(ALERT_TYPES),
+  item_id: zod.string().trim().min(1).nullable(),
+  last_occurrence_at: zod.iso.datetime({ offset: true }).transform((value) => new Date(value)),
+});
+
+export const isMetabaseResolution = (payload: unknown): boolean => {
+  const parsed = zod.object({ data: zod.object({ question_id: zod.union([zod.number(), zod.string()]) }) }).safeParse(payload);
+  return parsed.success && Number(parsed.data.data.question_id) === RESOLUTION_QUESTION_ID;
+};
+
+export const parseMetabaseResolutions = (payload: unknown) => {
+  const parsed = payloadSchema.safeParse(payload);
+  if (!parsed.success) {
+    return parsed;
+  }
+  const { cols, rows } = parsed.data.data.raw_data;
+  const names = cols.map(columnName);
+  const required = Object.keys(resolutionRowSchema.shape);
+  if (required.some((name) => names.indexOf(name) === -1 || names.indexOf(name) !== names.lastIndexOf(name))) {
+    return { success: false as const, error: "Colonnes de clôture manquantes ou en double." };
+  }
+  return zod
+    .array(resolutionRowSchema)
+    .max(MAX_ALERTS)
+    .safeParse(rows.map((row) => Object.fromEntries(required.map((name) => [name, row[names.indexOf(name)]]))));
+};
 
 // Une ligne de résultat = un annonceur. Colonnes reconnues (insensibles à la casse) : publisher_id (obligatoire),
 // type, title, description, procedure_url, item_id (clé d'alerte), item_label. Les autres colonnes sont ignorées, les lignes sans publisher_id aussi.
