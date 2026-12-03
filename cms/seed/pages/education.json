@@ -7,10 +7,17 @@
   "ogTitle": "Aide quelqu'un à apprendre",
   "ogDescription": "Soutien scolaire, aide aux devoirs, ateliers numériques, apprentissage du français… Pas besoin d'être prof : quelques heures ou plusieurs mois, tu choisis la mission qui te ressemble.",
   "noindex": true,
+  "ctaLabel": "Trouver ma mission",
   "blocks": [
     {
       "__component": "blocks.hero",
-      "tags": [],
+      "tags": [
+        { "icon": "team-line", "color": "vert", "label": "Rencontrer des nouvelles personnes" },
+        { "icon": "plant-line", "color": "bleu", "label": "Devenir bénévole" },
+        { "icon": "search-line", "color": "jaune", "label": "Découvrir un métier" },
+        { "icon": "heart-line", "color": "rose", "label": "Me rendre utile" },
+        { "icon": "money-euro-circle-line", "color": "caramel", "label": "Trouver une mission indemnisée" }
+      ],
       "badge": "Éducation pour tous",
       "title": "Aide quelqu'un à apprendre",
       "description": "Soutien scolaire, aide aux devoirs, ateliers numériques, apprentissage du français… Pas besoin d'être prof : quelques heures ou plusieurs mois, tu choisis la mission qui te ressemble.",
