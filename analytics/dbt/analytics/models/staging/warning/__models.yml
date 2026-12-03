@@ -43,6 +43,10 @@ models:
         description: Date de création de l'alerte.
       - name: updated_at
         description: Date de dernière mise à jour.
+      - name: item_id
+        description: Identifiant de l'élément concerné, fourni par la source (nullable).
+      - name: item_label
+        description: Libellé de l'élément concerné, mis à jour à chaque réception si fourni (nullable).
 
   - name: stg_warning_occurrence
     description: >

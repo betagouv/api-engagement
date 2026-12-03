@@ -11,5 +11,7 @@ select
   fixed_at::timestamp as resolved_at,
   ignored_at::timestamp as ignored_at,
   created_at::timestamp as created_at,
-  updated_at::timestamp as updated_at
+  updated_at::timestamp as updated_at,
+  item_id,
+  item_label
 from {{ source('analytics_raw', 'warning') }}

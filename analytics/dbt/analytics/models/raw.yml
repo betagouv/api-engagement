@@ -743,6 +743,10 @@ sources:
             description: Date de création de l'alerte (première réception).
           - name: updated_at
             description: Date de dernière mise à jour, utilisée comme curseur d'export incrémental.
+          - name: item_id
+            description: Identifiant de l'élément concerné, fourni par la source (nullable).
+          - name: item_label
+            description: Libellé de l'élément concerné, mis à jour à chaque réception si fourni (nullable).
       - name: warning_occurrence
         description: >-
           Historique des réceptions d'une alerte (`core.warning_occurrence`) : une ligne par envoi de la source, avec ce
