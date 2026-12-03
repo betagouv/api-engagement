@@ -417,15 +417,24 @@ describe("Admin alerts screen endpoints", () => {
     expect((await request(app).get("/warning/unknown-id").set(adminAuth)).status).toBe(404);
   });
 
-  it("changes the status and sets and clears resolvedAt", async () => {
+  it("records the manual resolution and clears it when the alert is reopened", async () => {
     const alert = await warningService.createWarning({ type: TYPE, publisherId });
 
     const resolved = await request(app).put(`/warning/${alert.id}/status`).set(adminAuth).send({ status: "RESOLVED" });
     expect(resolved.status).toBe(200);
-    expect(resolved.body.data).toMatchObject({ status: "RESOLVED" });
+    expect(resolved.body.data).toMatchObject({ status: "RESOLVED", resolutionSource: "manual" });
 
     const reopened = await request(app).put(`/warning/${alert.id}/status`).set(adminAuth).send({ status: "IN_PROGRESS" });
-    expect(reopened.body.data).toMatchObject({ status: "IN_PROGRESS", resolvedAt: null });
+    expect(reopened.body.data).toMatchObject({ status: "IN_PROGRESS", resolvedAt: null, resolutionSource: null });
+  });
+
+  it("does not reclassify an already resolved alert with an unknown resolution source", async () => {
+    const resolvedAt = new Date("2026-11-01T10:00:00Z");
+    const alert = await warningService.createWarning({ type: TYPE, publisherId, status: "RESOLVED", resolvedAt });
+
+    const res = await request(app).put(`/warning/${alert.id}/status`).set(adminAuth).send({ status: "RESOLVED" });
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({ status: "RESOLVED", resolutionSource: null, resolvedAt: resolvedAt.toISOString() });
   });
 
   it("returns 409 when reopening an alert while another one is open for the same publisher and type", async () => {
@@ -536,7 +545,7 @@ describe("Alert email reply", () => {
     expect((await reply([item])).body.data.processed).toBe(0);
 
     const after = await warningService.findWarningById(alert.id);
-    expect(after).toMatchObject({ status: "RESOLVED" });
+    expect(after).toMatchObject({ status: "RESOLVED", resolutionSource: "manual" });
     const comments = await warningCommentService.findComments(alert.id);
     expect(comments).toHaveLength(1);
     expect(comments[0]).toMatchObject({ body: "Tracking rétabli côté partenaire", author: { id: assignee.user.id } });

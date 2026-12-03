@@ -15,7 +15,7 @@ import { warningOccurrenceService } from "@/services/warning-occurrence";
 import { UserRequest } from "@/types/passport";
 import { WARNING_STATUSES } from "@/types/warning";
 import { appendAuditEvent } from "@/utils/audit-log";
-import { isUniqueViolation } from "@/utils/prisma";
+import { isRecordNotFound, isUniqueViolation } from "@/utils/prisma";
 
 const router = Router();
 router.use(ipRateLimiter);
@@ -156,8 +156,12 @@ router.put("/:id/status", passport.authenticate("admin", { session: false }), as
     if (!body.success) {
       return res.status(400).send({ ok: false, code: INVALID_BODY, message: body.error });
     }
-    if (!(await warningService.findWarningById(params.data.id))) {
+    const warning = await warningService.findWarningById(params.data.id);
+    if (!warning) {
       return res.status(404).send({ ok: false, code: NOT_FOUND });
+    }
+    if (body.data.status === "RESOLVED" && warning.status === "RESOLVED") {
+      return res.status(200).send({ ok: true, data: warning });
     }
     try {
       const data = await warningService.setStatus(params.data.id, body.data.status, req.user, body.data.comment);
@@ -167,6 +171,9 @@ router.put("/:id/status", passport.authenticate("admin", { session: false }), as
       // Index unique partiel : une seule alerte ouverte par annonceur et type.
       if (isUniqueViolation(error)) {
         return res.status(409).send({ ok: false, code: RESSOURCE_ALREADY_EXIST, message: "Une alerte ouverte existe déjà pour cet annonceur, ce type et cet élément" });
+      }
+      if (body.data.status === "RESOLVED" && isRecordNotFound(error)) {
+        return res.status(409).send({ ok: false, message: "L’alerte a changé depuis sa lecture." });
       }
       throw error;
     }

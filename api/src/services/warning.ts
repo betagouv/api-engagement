@@ -33,6 +33,7 @@ export const warningService = (() => {
     publisherLogo: "publisher" in warning && warning.publisher ? warning.publisher.logo : null,
     seen: warning.seen,
     resolvedAt: warning.resolvedAt,
+    resolutionSource: warning.resolutionSource,
     ignoredAt: warning.ignoredAt,
     ignoreUntil: ignoreUntil(warning.ignoredAt ?? new Date()),
     occurrences: warning.occurrences,
@@ -103,9 +104,11 @@ export const warningService = (() => {
       updateData.seen = patch.seen;
     }
     const status = patch.status;
+    const resolutionSource = status === "RESOLVED" ? patch.resolutionSource : undefined;
     if (status !== undefined) {
       updateData.status = status;
       updateData.resolvedAt = status === "RESOLVED" ? (patch.resolvedAt ?? new Date()) : null;
+      updateData.resolutionSource = status === "RESOLVED" ? resolutionSource : null;
       updateData.ignoredAt = status === "IGNORED" ? new Date() : null;
     } else if (patch.resolvedAt !== undefined) {
       updateData.resolvedAt = patch.resolvedAt;
@@ -131,11 +134,10 @@ export const warningService = (() => {
     }
 
     const updated = await warningRepository.update({
-      where: { id },
+      where: { id, ...(resolutionSource ? { status: { not: "RESOLVED" } } : {}) },
       data: updateData,
       include: warningInclude,
     });
-
     return toWarningRecord(updated);
   };
 
@@ -194,7 +196,12 @@ export const warningService = (() => {
   const transitionStatus = async (id: string, from: WarningStatus[], to: WarningStatus): Promise<boolean> => {
     const { count } = await warningRepository.updateMany({
       where: { id, status: { in: from } },
-      data: { status: to, resolvedAt: to === "RESOLVED" ? new Date() : null, ignoredAt: to === "IGNORED" ? new Date() : null },
+      data: {
+        status: to,
+        resolvedAt: to === "RESOLVED" ? new Date() : null,
+        resolutionSource: to === "RESOLVED" ? "manual" : null,
+        ignoredAt: to === "IGNORED" ? new Date() : null,
+      },
     });
     return count === 1;
   };
@@ -203,7 +210,11 @@ export const warningService = (() => {
   const setStatus = (id: string, status: WarningStatus, author: { id: string }, comment?: string): Promise<WarningRecord> => {
     const label = TRACE_LABELS[status];
     const body = label ? [`L'alerte a été passée en statut "${label}"`, comment].filter(Boolean).join("\n") : null;
-    return updateWarning(id, { status, ...(body ? { comment: { authorId: author.id, body } } : {}) });
+    return updateWarning(id, {
+      status,
+      ...(status === "RESOLVED" ? { resolutionSource: "manual" } : {}),
+      ...(body ? { comment: { authorId: author.id, body } } : {}),
+    });
   };
 
   // Réserve la notification (null -> now) : un seul appelant l'obtient, même en concurrence.

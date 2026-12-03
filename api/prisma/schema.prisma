@@ -31,6 +31,11 @@ enum WarningStatus {
   IGNORED
 }
 
+enum WarningResolutionSource {
+  manual
+  automatic
+}
+
 enum EmailStatus {
   PENDING
   PROCESSED
@@ -520,28 +525,29 @@ model MissionDiffusion {
 }
 
 model Warning {
-  id             String        @id @default(uuid())
-  type           String
-  title          String?
-  description    String?
-  publisherId    String        @map("publisher_id")
-  seen           Boolean       @default(false)
-  resolvedAt     DateTime?     @map("fixed_at")
+  id               String                   @id @default(uuid())
+  type             String
+  title            String?
+  description      String?
+  publisherId      String                   @map("publisher_id")
+  seen             Boolean                  @default(false)
+  resolvedAt       DateTime?                @map("fixed_at")
+  resolutionSource WarningResolutionSource? @map("resolution_source")
   // Date de passage en « Ignorée » (null sinon) : aucune nouvelle alerte ni notification pendant WARNING_IGNORE_DELAY_DAYS
-  ignoredAt      DateTime?     @map("ignored_at")
-  occurrences    Int           @default(1)
-  status         WarningStatus @default(TODO)
-  procedureUrl   String?       @map("procedure_url")
+  ignoredAt        DateTime?                @map("ignored_at")
+  occurrences      Int                      @default(1)
+  status           WarningStatus            @default(TODO)
+  procedureUrl     String?                  @map("procedure_url")
   // Clé d'alerte fournie par la source (id du lien tracké, du widget...) : une alerte ouverte par (annonceur, type, clé). Pas une FK (cible variable selon le type)
-  itemId         String?       @map("item_id")
+  itemId           String?                  @map("item_id")
   // Libellé lisible de l'élément (mails, Slack, back-office), mis à jour à chaque réception
-  itemLabel      String?       @map("item_label")
+  itemLabel        String?                  @map("item_label")
   // Date du mail d'alerte aux assignés (null = pas encore notifiée)
-  notifiedAt     DateTime?     @map("notified_at")
-  slackChannelId String?       @map("slack_channel_id")
-  slackMessageTs String?       @map("slack_message_ts")
-  createdAt      DateTime      @default(now()) @map("created_at")
-  updatedAt      DateTime      @updatedAt @map("updated_at")
+  notifiedAt       DateTime?                @map("notified_at")
+  slackChannelId   String?                  @map("slack_channel_id")
+  slackMessageTs   String?                  @map("slack_message_ts")
+  createdAt        DateTime                 @default(now()) @map("created_at")
+  updatedAt        DateTime                 @updatedAt @map("updated_at")
 
   publisher  Publisher           @relation("WarningPublisherRelation", fields: [publisherId], references: [id], onDelete: Cascade)
   assignees  WarningAssignee[]
