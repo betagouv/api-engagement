@@ -32,7 +32,7 @@ export default function HeroActions({
 }) {
   return (
     // Mobile : bouton puis pastilles (maquette) ; à partir de la tablette : pastilles puis bouton.
-    <div className="flex flex-col md:max-w-[378px] lg:max-w-[549px]">
+    <div className="flex flex-col md:max-w-[378px] lg:max-w-[619px]">
       {tags.length > 0 && (
         <ul role="list" className="order-2 m-0! mt-4! flex list-none! flex-wrap gap-2 p-0! md:order-1 md:mt-0! md:mb-6!">
           {tags.map((tag) => (
