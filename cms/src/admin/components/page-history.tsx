@@ -3,7 +3,7 @@ import { ClockCounterClockwise } from "@strapi/icons";
 import { useFetchClient, useNotification } from "@strapi/strapi/admin";
 import { useCallback, useEffect, useState } from "react";
 
-const PAGE_UID = "api::page.page";
+const HISTORY_UIDS = ["api::page.page", "api::article.article"];
 const VERSION_UID = "api::page-version.page-version";
 
 type Version = { documentId: string; action: string; author: string | null; createdAt: string; snapshot: Record<string, unknown> };
@@ -51,7 +51,7 @@ const Row = ({ version, current, restoring, onRestore }: { version: Version; cur
   );
 };
 
-const History = ({ documentId }: { documentId: string }) => {
+const History = ({ model, documentId }: { model: string; documentId: string }) => {
   const { get, put } = useFetchClient();
   const { toggleNotification } = useNotification();
   const [versions, setVersions] = useState<Version[] | null>(null);
@@ -74,7 +74,7 @@ const History = ({ documentId }: { documentId: string }) => {
     }
     setRestoring(version.documentId);
     try {
-      await put(`/content-manager/collection-types/${PAGE_UID}/${documentId}`, version.snapshot);
+      await put(`/content-manager/collection-types/${model}/${documentId}`, version.snapshot);
       window.location.reload();
     } catch {
       toggleNotification({ type: "danger", message: "La restauration a échoué." });
@@ -122,7 +122,7 @@ const History = ({ documentId }: { documentId: string }) => {
 
 // Panneau latéral de la page : un bouton « Historique » ouvre la liste des versions dans une modale (sans toucher au formulaire ni au block builder).
 export const PageHistoryPanel = ({ model, documentId }: { model: string; documentId?: string }) => {
-  if (model !== PAGE_UID || !documentId) {
+  if (!HISTORY_UIDS.includes(model) || !documentId) {
     return null;
   }
   return {
@@ -139,7 +139,7 @@ export const PageHistoryPanel = ({ model, documentId }: { model: string; documen
             <Modal.Title>Historique des versions</Modal.Title>
           </Modal.Header>
           <Modal.Body>
-            <History documentId={documentId} />
+            <History model={model} documentId={documentId} />
           </Modal.Body>
         </Modal.Content>
       </Modal.Root>

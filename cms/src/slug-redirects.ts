@@ -1,5 +1,6 @@
 import type { Core } from "@strapi/strapi";
-import { errors } from "@strapi/utils";
+
+import { rejection } from "./rejection";
 
 const PAGE_UID = "api::page.page";
 const REDIRECT_UID = "api::page-redirect.page-redirect";
@@ -13,7 +14,7 @@ const assertNotRedirected = async (strapi: Core.Strapi, slug: string | undefined
   }
   const [taken] = await strapi.documents(REDIRECT_UID).findMany({ filters: { fromSlug: slug }, limit: 1 });
   if (taken && taken.pageDocumentId !== documentId) {
-    throw new errors.ApplicationError(`« ${slug} » est l'ancienne adresse d'une autre page (redirigée) : choisir un autre slug.`);
+    throw rejection(`« ${slug} » est l'ancienne adresse d'une autre page (redirigée) : choisir un autre slug.`);
   }
 };
 

@@ -1,0 +1,104 @@
+{
+  "kind": "collectionType",
+  "collectionName": "articles",
+  "info": {
+    "singularName": "article",
+    "pluralName": "articles",
+    "displayName": "Article",
+    "description": "Article de blog, rendu par plateform sur /blog/article/<slug>. Mêmes blocs que les pages, sauf le hero : le titre de l'article est l'unique titre de niveau 1."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true,
+      "maxLength": 120,
+      "description": "Titre de niveau 1 de la page."
+    },
+    "slug": {
+      "type": "uid",
+      "targetField": "title",
+      "required": true,
+      "maxLength": 80,
+      "regex": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Dans l'URL /blog/article/<slug> : le modifier change l'adresse de l'article."
+    },
+    "chapeau": {
+      "type": "text",
+      "required": true,
+      "maxLength": 500,
+      "description": "Texte d'introduction affiché avant les blocs et dans la liste. Texte brut."
+    },
+    "cover": {
+      "type": "media",
+      "multiple": false,
+      "required": true,
+      "allowedTypes": ["images"],
+      "description": "Image d'illustration (décorative, sans texte alternatif) en haut de l'article et en vignette de la liste ; sa légende est affichée sous l'image."
+    },
+    "publicationDate": {
+      "type": "date",
+      "required": true,
+      "description": "Date de première publication : trie la liste. « Mis à jour le » est calculé automatiquement."
+    },
+    "tags": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::tag.tag",
+      "inversedBy": "articles"
+    },
+    "seoTitle": {
+      "type": "string",
+      "description": "Par défaut, le titre de l'article."
+    },
+    "seoDescription": {
+      "type": "text",
+      "description": "Par défaut, le chapeau."
+    },
+    "ogTitle": {
+      "type": "string"
+    },
+    "ogDescription": {
+      "type": "text"
+    },
+    "noindex": {
+      "type": "boolean",
+      "default": false
+    },
+    "ctaLabel": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "Libellé des boutons « quiz » de la page (ex. : Trouvez votre mission). Vide : libellés par défaut (tutoiement)."
+    },
+    "listesNewsletter": {
+      "type": "enumeration",
+      "enum": ["newsletter", "newsletter_et_recommandations"],
+      "default": "newsletter",
+      "description": "Listes alimentées par les inscriptions faites sur la page : newsletter seule, ou newsletter et recommandations futures."
+    },
+    "blocks": {
+      "type": "dynamiczone",
+      "required": true,
+      "components": [
+        "blocks.mission-detail",
+        "blocks.rich-text",
+        "blocks.image",
+        "blocks.missions",
+        "blocks.etapes",
+        "blocks.benefits",
+        "blocks.cards",
+        "blocks.stories",
+        "blocks.testimonials",
+        "blocks.faq",
+        "blocks.accordion",
+        "blocks.partners",
+        "blocks.newsletter",
+        "blocks.missions-browser",
+        "blocks.quote-wall"
+      ]
+    }
+  }
+}
