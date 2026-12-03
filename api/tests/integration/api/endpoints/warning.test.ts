@@ -5,13 +5,17 @@ const sendTemplate = vi.hoisted(() => {
   process.env.ALERTS_WEBHOOK_TOKEN = "test-alerts-token";
   process.env.SLACK_SIGNING_SECRET = "test-signing-secret";
   process.env.INBOUND_EMAIL_DOMAIN = "api-engagement.example.com";
+  process.env.RATE_LIMIT_DISABLED = "true";
   return vi.fn().mockResolvedValue({ ok: true });
 });
 const postMessage = vi.hoisted(() => vi.fn().mockResolvedValue({ ok: true }));
 const captureMessage = vi.hoisted(() => vi.fn());
 vi.mock("@/error", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/error")>()), captureMessage }));
 vi.mock("@/services/slack", () => ({ postMessage, updateMessage: vi.fn().mockResolvedValue({ ok: true }), respondEphemeral: vi.fn() }));
-vi.mock("@/services/brevo/email", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/services/brevo/email")>()), sendTemplate }));
+vi.mock("@/services/brevo/email", async (importOriginal) => {
+  const original = await importOriginal<typeof import("@/services/brevo/email")>();
+  return { ...original, sendTemplate, TEMPLATE_IDS: { ...original.TEMPLATE_IDS, WARNING_RESOLUTION: 999 } };
+});
 
 import { prisma } from "@/db/postgres";
 import { alertReplyAddress } from "@/services/alerts/reply";
@@ -110,6 +114,28 @@ describe("Warning alerting", () => {
     const res = await post(metabasePayload(["publisher_id", "type"], [[publisherId, TYPE]], 6916));
     expect(res.status).toBe(400);
     expect(await warningService.findWarnings({ publisherId })).toEqual([]);
+  });
+
+  it.each([true, false])("attempts the closure email only once even on replay (Brevo ok: %s)", async (ok) => {
+    const alert = await warningService.createWarning({ type: TYPE, publisherId, source: "metabase", assigneeIds: [deploymentUser.user.id] });
+    const lastOccurrenceAt = new Date(Date.now() - 4 * 24 * 60 * 60 * 1000);
+    await prisma.warningOccurrence.updateMany({ where: { warningId: alert.id }, data: { createdAt: lastOccurrenceAt } });
+    const payload = metabasePayload(
+      ["warning_id", "publisher_id", "type", "item_id", "last_occurrence_at"],
+      [[alert.id, publisherId, TYPE, null, lastOccurrenceAt.toISOString()]],
+      6916
+    );
+
+    sendTemplate.mockResolvedValueOnce({ ok });
+    expect((await post(payload)).body.data).toMatchObject({ resolved: 1 });
+    expect(sendTemplate).toHaveBeenCalledExactlyOnceWith(
+      TEMPLATE_IDS.WARNING_RESOLUTION,
+      expect.objectContaining({ emailTo: [deploymentUser.user.email], subject: expect.stringContaining("Alerte résolue") })
+    );
+    expect((await post(payload)).body.data).toMatchObject({ resolved: 0 });
+    expect(sendTemplate).toHaveBeenCalledTimes(1);
+
+    expect(await warningService.findWarningById(alert.id)).toMatchObject({ status: "RESOLVED", resolutionSource: "automatic" });
   });
 
   it("creates a fresh alert when the previous one is resolved during ingestion", async () => {

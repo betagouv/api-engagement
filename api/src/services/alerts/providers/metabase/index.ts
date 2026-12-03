@@ -12,6 +12,7 @@ const RESOLUTION_QUESTION_ID = 6916;
 const payloadSchema = zod.object({
   type: zod.literal("alert"),
   data: zod.object({
+    question_id: zod.unknown().optional(),
     raw_data: zod.object({ cols: zod.array(zod.unknown()), rows: zod.array(zod.array(zod.unknown())) }),
   }),
 });
@@ -29,26 +30,30 @@ const resolutionRowSchema = zod.object({
   last_occurrence_at: zod.iso.datetime({ offset: true }).transform((value) => new Date(value)),
 });
 
-export const isMetabaseResolution = (payload: unknown): boolean => {
-  const parsed = zod.object({ data: zod.object({ question_id: zod.union([zod.number(), zod.string()]) }) }).safeParse(payload);
-  return parsed.success && Number(parsed.data.data.question_id) === RESOLUTION_QUESTION_ID;
-};
-
-export const parseMetabaseResolutions = (payload: unknown) => {
-  const parsed = payloadSchema.safeParse(payload);
-  if (!parsed.success) {
-    return parsed;
-  }
-  const { cols, rows } = parsed.data.data.raw_data;
+const parseResolutions = (cols: unknown[], rows: unknown[][]): AlertParseResult => {
   const names = cols.map(columnName);
   const required = Object.keys(resolutionRowSchema.shape);
   if (required.some((name) => names.indexOf(name) === -1 || names.indexOf(name) !== names.lastIndexOf(name))) {
     return { success: false as const, error: "Colonnes de clôture manquantes ou en double." };
   }
-  return zod
+  const parsed = zod
     .array(resolutionRowSchema)
     .max(MAX_ALERTS)
     .safeParse(rows.map((row) => Object.fromEntries(required.map((name) => [name, row[names.indexOf(name)]]))));
+  if (!parsed.success) {
+    return parsed;
+  }
+  if (!Array.isArray(parsed.data)) {
+    return { success: false, error: "Les lignes de clôture doivent former un tableau." };
+  }
+  const alerts = parsed.data.map(({ warning_id, publisher_id, type, item_id, last_occurrence_at }) => ({
+    id: warning_id,
+    publisherId: publisher_id,
+    type,
+    itemId: item_id,
+    lastOccurrenceAt: last_occurrence_at,
+  }));
+  return { success: true, data: { action: "resolve", alerts, received: alerts.length } };
 };
 
 // Une ligne de résultat = un annonceur. Colonnes reconnues (insensibles à la casse) : publisher_id (obligatoire),
@@ -85,8 +90,14 @@ export class MetabaseAlertProvider implements AlertProvider {
     if (!body.success) {
       return body;
     }
-    const { cols, rows } = body.data.data.raw_data;
+    const {
+      question_id: questionId,
+      raw_data: { cols, rows },
+    } = body.data.data;
+    if ((typeof questionId === "number" || typeof questionId === "string") && Number(questionId) === RESOLUTION_QUESTION_ID) {
+      return parseResolutions(cols, rows);
+    }
     const alerts = zod.array(alertInputSchema).max(MAX_ALERTS).safeParse(alertsFromRows(cols, rows));
-    return alerts.success ? { success: true, data: { alerts: alerts.data, received: rows.length } } : alerts;
+    return alerts.success ? { success: true, data: { action: "ingest", alerts: alerts.data, received: rows.length } } : alerts;
   }
 }
