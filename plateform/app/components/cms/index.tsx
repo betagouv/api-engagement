@@ -1,12 +1,12 @@
-import type { MissionBrowse, MissionDetailResponse } from "@engagement/dto";
+import type { MissionBrowse, MissionDetailResponse, NewsletterListChoice } from "@engagement/dto";
 
-import HeroVisual from "~/components/landings/chacun-pour-tous/hero-visual";
 import Histoires from "~/components/landings/defis-engagement/histoires";
 import Etapes from "~/components/landings/etapes";
 import Hero from "~/components/landings/hero";
 import LocationFilter, { type Location } from "~/components/landings/location-filter";
 import Missions from "~/components/landings/missions";
 import Newsletter from "~/components/layout/newsletter";
+import { CMS_PARTNERS } from "~/config/cms-partners";
 import Partners from "~/components/layout/partners";
 import MissionsBrowser from "~/components/missions/missions-browser";
 import { getLandingMissionsConfig } from "~/utils/landing-missions";
@@ -44,10 +44,12 @@ export type CmsBlocksContext = {
   hasMissionsBrowser: boolean;
   // Libellé des boutons « quiz » choisi dans le CMS pour la page ; null : libellés par défaut.
   ctaLabel: string | null;
+  // Listes alimentées par les inscriptions à la newsletter, choisies sur la page.
+  newsletterLists?: NewsletterListChoice;
   onStartQuiz: (section: QuizEntrySection) => void;
   // Recherche par adresse du hero : ouvre la mission du dispositif la plus proche, sur son adresse la plus proche.
   onLocationSearch: (dispositif: string, location: Location) => Promise<void>;
-  missionsCta: (section: CtaSection) => LandingCta;
+  missionsCta: (section: CtaSection, custom?: { label?: string | null; url?: string | null }) => LandingCta;
 };
 
 // Registre des blocs du CMS (`__component`) → composants de plateform. Un bloc inconnu est ignoré :
@@ -57,10 +59,11 @@ export default function CmsBlocks({ blocks, context }: { blocks: CmsBlock[]; con
 }
 
 function Block({ block, index, context }: { block: CmsBlock; index: number; context: CmsBlocksContext }) {
+  // Source des inscriptions à la newsletter, déduite du slug de la page (`landing_<slug>` → `cms_<slug>`).
+  const signupSource = `cms_${context.landing.slice("landing_".length)}` as const;
   switch (block.__component) {
     case "blocks.hero": {
-      const campaignVisual = block.visual === "chacun_pour_tous";
-      const image = campaignVisual ? null : block.image;
+      const { image } = block;
       const mobileImage = block.imageMobile ?? image;
       const primary = block.primaryLabel && block.primaryUrl ? { label: block.primaryLabel, url: block.primaryUrl } : null;
       const secondary = block.secondaryLabel && block.secondaryUrl ? { label: block.secondaryLabel, url: block.secondaryUrl } : null;
@@ -73,8 +76,9 @@ function Block({ block, index, context }: { block: CmsBlock; index: number; cont
       const hero = (
         <Hero
           badge={block.badge ?? undefined}
+          kicker={block.kicker ?? undefined}
           title={block.title}
-          titleClassName={campaignVisual ? "lg:w-184 lg:text-[80px]! lg:leading-22!" : "lg:text-[72px]! lg:leading-20!"}
+          titleClassName="lg:text-[72px]! lg:leading-20!"
           description={<InlineText text={block.description} />}
           hint={withQuiz ? (block.hint ?? undefined) : undefined}
           onStartQuiz={withQuiz ? () => context.onStartQuiz("hero") : undefined}
@@ -102,9 +106,8 @@ function Block({ block, index, context }: { block: CmsBlock; index: number; cont
               {!searchDispositif && context.hasMissionsBrowser && <LocationFilter id="hero-localisation" className="mb-8 lg:hidden" />}
             </>
           }
-          className={`${BACKGROUNDS.creme} ${searchDispositif ? "overflow-visible! rounded-none! md:max-lg:pb-14" : ""} ${campaignVisual ? "md:min-h-130 lg:min-h-[max(664px,51.6vw)]" : image ? "md:min-h-130 lg:min-h-187" : "pb-8 md:pb-11"}`}
+          className={`${BACKGROUNDS[block.background ?? "creme"]} ${searchDispositif ? "overflow-visible! rounded-none! md:max-lg:pb-14" : ""} ${image ? "md:min-h-130 lg:min-h-187" : "pb-8 md:pb-11"}`}
         >
-          {campaignVisual && <HeroVisual />}
           {/* Visuel du CMS : sous le texte, en pleine largeur et collé au bas du hero sur mobile (image mobile si
               renseignée), calé en bas à droite à partir de la tablette (48em, point de rupture `md` du DSFR). */}
           {image && (
@@ -113,6 +116,7 @@ function Block({ block, index, context }: { block: CmsBlock; index: number; cont
               <img
                 src={mobileImage?.url}
                 alt={image.alternativeText ?? ""}
+                fetchPriority="high"
                 width={mobileImage?.width ?? undefined}
                 height={mobileImage?.height ?? undefined}
                 className="mt-8 block h-auto w-full md:absolute md:right-0 md:bottom-0 md:mt-0 md:w-[46%] lg:w-[56%] lg:max-w-[812px]"
@@ -168,7 +172,7 @@ function Block({ block, index, context }: { block: CmsBlock; index: number; cont
       return (
         <Missions
           missions={context.missionsByBlock[index] ?? []}
-          cta={context.missionsCta("missions")}
+          cta={context.missionsCta("missions", { label: block.ctaLabel, url: block.ctaUrl })}
           title={<InlineText text={block.title} highlightClassName={HIGHLIGHT_GREEN} />}
           description={block.description}
           landing={context.landing}
@@ -189,11 +193,15 @@ function Block({ block, index, context }: { block: CmsBlock; index: number; cont
     case "blocks.benefits":
       return (
         <Benefits
+          newsletterEmailPlaceholder={block.newsletterEmailPlaceholder}
+          newsletterHint={block.newsletterHint}
+          newsletterSuccess={block.newsletterSuccess}
+          signupSource={signupSource}
+          newsletterLists={context.newsletterLists}
           title={<InlineText text={block.title} />}
           intro={block.intro ?? undefined}
           benefices={block.benefits}
-          newsletterTitle={<InlineText text={block.newsletterTitle} />}
-          newsletterText={block.newsletterText}
+          newsletter={block.newsletterTitle ? { title: <InlineText text={block.newsletterTitle} />, text: block.newsletterText } : undefined}
         />
       );
     case "blocks.cards":
@@ -240,20 +248,37 @@ function Block({ block, index, context }: { block: CmsBlock; index: number; cont
           style="compact"
           title={block.title}
           description={null}
-          partners={block.partners.map((partner) => ({ name: partner.name, description: partner.description, url: partner.url ?? undefined, logo: partner.logo.url }))}
+          partners={block.partners.flatMap(({ partner, description }) => {
+            const known = CMS_PARTNERS[partner];
+            return known ? [{ name: known.name, description: description || known.description, logo: known.logo }] : [];
+          })}
         />
       );
     case "blocks.newsletter":
-      return <Newsletter title={block.title} subtitle={block.subtitle} ctaText={block.ctaText} hintText={block.hintText} signupSource="cms_newsletter" />;
+      return (
+        <Newsletter
+          title={block.title}
+          subtitle={block.subtitle}
+          ctaText={block.ctaText}
+          hintText={block.hintText}
+          signupSource={signupSource}
+          newsletterLists={context.newsletterLists}
+        />
+      );
     case "blocks.missions-browser": {
       const results = context.browsersByBlock[index];
       if (!results) return null;
+      const { filters, include, alertCard } = getLandingMissionsConfig(block);
       return (
         <MissionsBrowser
           missions={results.missions}
           total={results.total}
           page={results.page}
-          filters={getLandingMissionsConfig(block).filters}
+          filters={filters}
+          include={include}
+          alertCard={alertCard}
+          signupSource={signupSource}
+          newsletterLists={context.newsletterLists}
           pageName={context.landing}
           backTo={context.path}
           overlapHero={false}
@@ -263,7 +288,7 @@ function Block({ block, index, context }: { block: CmsBlock; index: number; cont
     case "blocks.quote-wall":
       return (
         <Histoires
-          cta={context.missionsCta("histoires")}
+          cta={context.missionsCta("histoires", { label: block.ctaLabel, url: block.ctaUrl })}
           title={<InlineText text={block.title} highlightClassName={HIGHLIGHT_YELLOW} />}
           temoignages={block.quotes}
           images={block.quotes.map((quote) => quote.image.url)}

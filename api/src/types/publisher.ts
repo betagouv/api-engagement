@@ -9,6 +9,7 @@ export enum PublisherMissionType {
   BENEVOLAT = "benevolat",
   VOLONTARIAT_SAPEURS_POMPIERS = "volontariat_sapeurs_pompiers",
   VOLONTARIAT_RESERVE_OPERATIONNELLE = "volontariat_reserve_operationnelle",
+  APPELE_SERVICE_NATIONAL = "appele_service_national",
 }
 
 export interface PublisherDiffusionInput {

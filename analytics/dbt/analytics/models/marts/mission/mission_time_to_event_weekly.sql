@@ -74,8 +74,9 @@ base as (
   where
     first_click_at is not null
     {% if is_incremental() %}
-      and date_trunc('week', first_click_at)::date in (
-        select aw.week_start from affected_weeks as aw
+      -- Filtre les cohortes avant le tri de l'agrégat.
+      and date_trunc('week', first_click_at)::date = any(
+        array(select aw.week_start from affected_weeks as aw)
       )
     {% endif %}
 ),

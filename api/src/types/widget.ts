@@ -1,5 +1,5 @@
 export type WidgetStyle = "carousel" | "page";
-export type WidgetType = "benevolat" | "volontariat" | "volontariat_sapeurs_pompiers" | "volontariat_reserve_operationnelle";
+export type WidgetType = "benevolat" | "volontariat" | "volontariat_sapeurs_pompiers" | "volontariat_reserve_operationnelle" | "appele_service_national";
 export type WidgetRuleCombinator = "and" | "or";
 
 export type WidgetLocation = {

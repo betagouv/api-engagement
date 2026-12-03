@@ -47,7 +47,6 @@ export const CMS_COMPONENT_EXAMPLES: { label: string; block: CmsBlock }[] = [
       hint: "2 minutes pour trouver ta mission.",
       image: null,
       imageMobile: null,
-      visual: "none",
     },
   },
   {
@@ -70,7 +69,6 @@ export const CMS_COMPONENT_EXAMPLES: { label: string; block: CmsBlock }[] = [
       hint: "À un clic de ton engagement.",
       image: media(heroEngagementSecurite),
       imageMobile: null,
-      visual: "none",
     },
   },
   {
@@ -88,7 +86,24 @@ export const CMS_COMPONENT_EXAMPLES: { label: string; block: CmsBlock }[] = [
       searchDispositif: "sapeurs_pompiers",
       image: null,
       imageMobile: null,
-      visual: "none",
+    },
+  },
+  {
+    label: "Avec accroche, fond galet",
+    block: {
+      __component: "blocks.hero",
+      kicker: "Tu veux te rendre utile ?",
+      background: "galet",
+      title: "À chacun sa façon d'agir",
+      description: "Des missions d'engagement dès 16 ans pour changer les choses.",
+      tags: [],
+      primaryLabel: null,
+      primaryUrl: null,
+      secondaryLabel: null,
+      secondaryUrl: null,
+      hint: "Réponds en quelques clics.",
+      image: null,
+      imageMobile: null,
     },
   },
   {
@@ -106,24 +121,6 @@ export const CMS_COMPONENT_EXAMPLES: { label: string; block: CmsBlock }[] = [
       hint: null,
       image: null,
       imageMobile: null,
-      visual: "none",
-    },
-  },
-  {
-    label: "Habillage de campagne « chacun_pour_tous »",
-    block: {
-      __component: "blocks.hero",
-      title: "Chacun pour tous",
-      description: "Une campagne d'engagement ouverte à ==tous les publics==.",
-      tags: [],
-      primaryLabel: null,
-      primaryUrl: null,
-      secondaryLabel: null,
-      secondaryUrl: null,
-      hint: null,
-      image: null,
-      imageMobile: null,
-      visual: "chacun_pour_tous",
     },
   },
   {
@@ -176,6 +173,21 @@ export const CMS_COMPONENT_EXAMPLES: { label: string; block: CmsBlock }[] = [
     },
   },
   {
+    label: "Moins de 18 ans, bouton personnalisé",
+    block: {
+      __component: "blocks.missions",
+      title: "Des missions à ==ne pas louper== !",
+      description: "Découvre les missions ouvertes aux moins de 18 ans.",
+      slots: [],
+      fillWithRandom: true,
+      examples: false,
+      background: "galet",
+      trancheAge: "moins_18_ans",
+      ctaLabel: "Voir toutes les missions",
+      ctaUrl: "/missions?tranche_age=moins_18_ans",
+    },
+  },
+  {
     label: "Exemple (3 étapes maximum)",
     block: {
       __component: "blocks.etapes",
@@ -200,7 +212,7 @@ export const CMS_COMPONENT_EXAMPLES: { label: string; block: CmsBlock }[] = [
     },
   },
   {
-    label: "Exemple",
+    label: "Textes du formulaire par défaut",
     block: {
       __component: "blocks.benefits",
       title: "Ce que l'engagement\nt'apporte",
@@ -212,6 +224,39 @@ export const CMS_COMPONENT_EXAMPLES: { label: string; block: CmsBlock }[] = [
       ],
       newsletterTitle: "Reste informé",
       newsletterText: "Reçois les nouvelles missions par email.",
+    },
+  },
+  {
+    label: "Sans newsletter",
+    block: {
+      __component: "blocks.benefits",
+      title: "Choisis ton terrain de jeu",
+      intro: "Des missions basées sur tes envies, ton lieu et ta disponibilité.",
+      benefits: [
+        { emoji: "🗓️", label: "À ton rythme" },
+        { emoji: "💸", label: "Avec ou sans indemnité" },
+        { emoji: "📍", label: "Près de chez toi ou à distance" },
+      ],
+      newsletterTitle: null,
+      newsletterText: null,
+    },
+  },
+  {
+    label: "Textes du formulaire personnalisés",
+    block: {
+      __component: "blocks.benefits",
+      title: "Ce que l'engagement\nvous apporte",
+      intro: "Une mission peut vous apporter\u00a0:",
+      benefits: [
+        { emoji: "🤝", label: "Des rencontres" },
+        { emoji: "💪", label: "De nouvelles compétences" },
+        { emoji: "🌱", label: "Un impact concret" },
+      ],
+      newsletterTitle: "Restez informé",
+      newsletterText: "Recevez les nouvelles missions par e-mail.",
+      newsletterEmailPlaceholder: "Votre adresse e-mail",
+      newsletterHint: "1 e-mail par mois. Vous pouvez vous désinscrire en un clic depuis chaque e-mail.",
+      newsletterSuccess: "Votre inscription est bien prise en compte. À très vite dans votre boîte mail !",
     },
   },
   {
@@ -295,8 +340,8 @@ export const CMS_COMPONENT_EXAMPLES: { label: string; block: CmsBlock }[] = [
       __component: "blocks.partners",
       title: "Nos partenaires",
       partners: [
-        { name: "JeVeuxAider.gouv.fr", description: "La plateforme publique du bénévolat.", url: "https://www.jeveuxaider.gouv.fr", logo: media(jvaLogo) },
-        { name: "Service Civique", description: "L'engagement volontaire de 16 à 25 ans.", url: null, logo: media(ascLogo) },
+        { partner: "jeveuxaider", description: null },
+        { partner: "service_civique", description: "Texte propre à cette page." },
       ],
     },
   },
@@ -311,8 +356,38 @@ export const CMS_COMPONENT_EXAMPLES: { label: string; block: CmsBlock }[] = [
     },
   },
   {
+    label: "Priorité des premiers résultats et carte d'alertes",
+    block: {
+      __component: "blocks.missions-browser",
+      dispositifs: null,
+      domainesEngagement: null,
+      departements: null,
+      prioriteActivites: ["secourir_proteger"],
+      prioriteDomaines: ["securite_secours"],
+      alertCard: true,
+    },
+  },
+  {
+    label: "Limitée à des départements (filtre de localisation masqué)",
+    block: { __component: "blocks.missions-browser", dispositifs: null, domainesEngagement: null, departements: ["29", "56"] },
+  },
+  {
     label: "Limitée à un domaine (filtre Domaines masqué)",
-    block: { __component: "blocks.missions-browser", dispositif: null, domaineEngagement: "environnement_animaux" },
+    block: { __component: "blocks.missions-browser", dispositifs: null, domainesEngagement: ["environnement_animaux"], departements: null },
+  },
+  {
+    label: "Bouton personnalisé",
+    block: {
+      __component: "blocks.quote-wall",
+      title: "Des histoires vraies\nqui donnent ==envie d'agir==",
+      quotes: [
+        { quote: "J'ai découvert un collectif et un vrai sens à mes week-ends.", name: "Camille", role: "Bénévole depuis 2024", image: media(histoire1) },
+        { quote: "Mon service civique m'a aidé à choisir mon orientation.", name: "Yanis", role: "Volontaire en service civique", image: media(testimonialSolidarity) },
+        { quote: "On apprend autant qu'on donne.", name: "Inès", role: "Réserviste depuis 2023", image: media(histoire2) },
+      ],
+      ctaLabel: "Voir toutes les missions",
+      ctaUrl: "/missions?tranche_age=moins_18_ans",
+    },
   },
   {
     label: "Exemple",

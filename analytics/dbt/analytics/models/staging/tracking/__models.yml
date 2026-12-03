@@ -10,10 +10,9 @@ models:
       le staging reste exhaustif, l'exclusion est appliquée à partir des intermediate.
     columns:
       - name: event_uuid
-        description: Identifiant unique de l'événement (PostHog).
+        description: UUID fourni par PostHog, pouvant être partagé par plusieurs événements.
         tests:
           - not_null
-          - unique
       - name: event_name
         description: Nom de l'événement métier (ex. `quiz.started`).
         tests:
@@ -89,7 +88,6 @@ models:
       - name: event_uuid
         tests:
           - not_null
-          - unique
       - name: quiz_attempt_id
         description: UUID de la tentative, généré à cet événement.
         tests:
@@ -109,7 +107,6 @@ models:
       - name: event_uuid
         tests:
           - not_null
-          - unique
       - name: quiz_attempt_id
         tests:
           - not_null
@@ -136,7 +133,6 @@ models:
       - name: event_uuid
         tests:
           - not_null
-          - unique
       - name: quiz_attempt_id
         tests:
           - not_null
@@ -152,6 +148,12 @@ models:
                 where: "quiz_attempt_id_source = 'property'"
       - name: quiz_attempt_id_source
         description: Origine de `quiz_attempt_id` (`property` avec cookies, `session` sans), voir `stg_tracking__event`.
+      - name: quiz_duration_ms
+        description: >
+          Durée de la tentative en millisecondes, du début du quiz à l'envoi de `quiz.completed` (étape email
+          comprise depuis q4). L'heure de début est gardée dans le navigateur : une tentative reprise plus tard
+          peut durer des jours ou des semaines, d'où le type bigint. Filtrer les durées aberrantes dans les
+          analyses.
       - name: completion_type
         description: Type de complétion.
         tests:
@@ -176,7 +178,6 @@ models:
       - name: event_uuid
         tests:
           - not_null
-          - unique
       - name: quiz_session_id
         tests:
           - not_null
@@ -202,7 +203,6 @@ models:
       - name: event_uuid
         tests:
           - not_null
-          - unique
       - name: mission_id
         tests:
           - not_null
@@ -245,7 +245,6 @@ models:
       - name: event_uuid
         tests:
           - not_null
-          - unique
       - name: mission_id
         tests:
           - not_null
@@ -261,7 +260,6 @@ models:
       - name: event_uuid
         tests:
           - not_null
-          - unique
       - name: page_name
         description: Page visitée (discriminant).
         tests:
@@ -278,7 +276,6 @@ models:
       - name: event_uuid
         tests:
           - not_null
-          - unique
       - name: event_name
         tests:
           - accepted_values:
@@ -288,7 +285,7 @@ models:
         tests:
           - not_null
           - accepted_values:
-              values: ["quiz", "result_list", "save_mission"]
+              values: ["quiz", "result_list", "save_mission", "mission_detail", "landing_accompagnateurs"]
       - name: completion_type
         description: >
           Source `quiz` uniquement. Recopié sur l'événement car sans cookies `quiz_attempt_id` est retiré :

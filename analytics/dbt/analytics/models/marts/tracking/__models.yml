@@ -105,7 +105,6 @@ models:
       - name: event_uuid
         tests:
           - not_null
-          - unique
       - name: page_number
         description: >
           Numéro de la page de la liste de résultats d'où provient le clic (depuis la refonte du 17/09/2026).
@@ -541,7 +540,6 @@ models:
       - name: event_uuid
         tests:
           - not_null
-          - unique
       - name: event_name
         description: Nom de l'événement (ex. `quiz.started`, `results_filter.applied`).
       - name: event_date

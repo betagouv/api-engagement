@@ -1,4 +1,4 @@
-import type { SignupSource } from "@engagement/dto";
+import type { NewsletterListChoice, NewsletterSignupSource } from "@engagement/dto";
 import MailSendSvg from "@gouvfr/dsfr/dist/artwork/pictograms/digital/mail-send.svg?url";
 import { type SubmitEvent, useId, useState } from "react";
 
@@ -11,7 +11,7 @@ import { INVALID_EMAIL_FORMAT_ERROR, isValidEmail } from "~/utils/string";
 // (missions et actualités sur l'engagement). Contenu calibré pour tenir dans la hauteur fixe d'une carte mission (h-89.75) : côte à côte, les deux
 // cartes s'alignent. Pas de quiz sur ces parcours, donc pas de réponses à rattacher (contrairement au bandeau des résultats).
 // `signupSource` : listes Brevo propres à la landing (ex. réengagement Police) ; sans source, liste par défaut.
-export default function MissionAlertCard({ signupSource }: { signupSource?: SignupSource }) {
+export default function MissionAlertCard({ signupSource, newsletterLists }: { signupSource?: NewsletterSignupSource; newsletterLists?: NewsletterListChoice }) {
   const distinctId = useQuizStore((s) => s.distinctId);
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
@@ -31,7 +31,7 @@ export default function MissionAlertCard({ signupSource }: { signupSource?: Sign
     setError(null);
 
     try {
-      await subscribeNewsletter({ email: trimmedEmail, distinctId, signupSource });
+      await subscribeNewsletter({ email: trimmedEmail, distinctId, signupSource, newsletterLists });
       setSuccess(true);
     } catch {
       setError("Une erreur est survenue. Merci de réessayer.");
@@ -43,8 +43,8 @@ export default function MissionAlertCard({ signupSource }: { signupSource?: Sign
   return (
     <div className="border-border-default-grey bg-blue-france-975 relative flex h-full flex-col gap-2 overflow-hidden border p-5">
       {/* Décor illisible sur fond sombre (traits clairs, pictogramme bleu foncé) : masqué en thème sombre. */}
-      <img src={TraceSvg} alt="" aria-hidden="true" className="pointer-events-none absolute top-1.5 right-16 dark:hidden" />
-      <img src={MailSendSvg} alt="" aria-hidden="true" className="pointer-events-none absolute top-2 right-4 w-14 rotate-[-11deg] dark:hidden" />
+      <img loading="lazy" src={TraceSvg} alt="" aria-hidden="true" className="pointer-events-none absolute top-1.5 right-16 dark:hidden" />
+      <img loading="lazy" src={MailSendSvg} alt="" aria-hidden="true" className="pointer-events-none absolute top-2 right-4 w-14 rotate-[-11deg] dark:hidden" />
 
       <h3 className="fr-text--lg text-title-grey relative mb-0! pr-16 font-bold">Recevez de nouvelles missions par e-mail</h3>
       <p className="fr-text--sm relative mb-1!">1 e-mail par mois avec de nouvelles missions et des actualités sur l'engagement.</p>

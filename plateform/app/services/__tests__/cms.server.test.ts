@@ -95,3 +95,69 @@ describe("canonicalCmsPath", () => {
     }
   });
 });
+
+describe("getCmsRedirect", () => {
+  const table = { ok: true, json: async () => ({ data: [{ fromSlug: "ancien", toSlug: "nouveau" }] }) };
+
+  beforeEach(() => fetchMock.mockReset());
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("résout un ancien slug et lit la table une seule fois (cache)", async () => {
+    const { getCmsRedirect } = await load();
+    fetchMock.mockResolvedValue(table);
+    expect(await getCmsRedirect("ancien")).toBe("nouveau");
+    expect(await getCmsRedirect("inconnu")).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("ne redirige pas (sans erreur) quand le CMS est indisponible", async () => {
+    const { getCmsRedirect } = await load();
+    fetchMock.mockRejectedValueOnce(new Error("down"));
+    expect(await getCmsRedirect("ancien")).toBeNull();
+  });
+});
+
+describe("articles du blog", () => {
+  beforeEach(() => fetchMock.mockReset());
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("n'accepte qu'un slug à un seul segment", async () => {
+    const { getCmsArticle } = await load();
+    for (const slug of ["a/b", "../etc", "A", "-a", "a".repeat(81)]) {
+      expect(await getCmsArticle(slug)).toBeNull();
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("interroge /api/articles sans peupler le hero, et garde le cache séparé de celui des pages", async () => {
+    const { getCmsArticle, getCmsPage } = await load();
+    fetchMock.mockResolvedValue(published("a"));
+    await getCmsArticle("a");
+    await getCmsArticle("a");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][0]).toContain("/api/articles?");
+    expect(fetchMock.mock.calls[0][0]).not.toContain("blocks.hero");
+    expect(fetchMock.mock.calls[0][0]).toContain("populate[cover]=true");
+
+    await getCmsPage("a"); // même slug, autre type : pas de collision de cache
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls[1][0]).toContain("/api/pages?");
+  });
+
+  it("liste les derniers articles sans l'article courant, et sans erreur quand le CMS est indisponible", async () => {
+    const { getCmsLatestArticles } = await load();
+    fetchMock.mockResolvedValueOnce({ ok: true, json: async () => ({ data: ["a", "b", "c"].map((slug) => ({ slug })) }) });
+    expect((await getCmsLatestArticles("b")).map((article) => article.slug)).toEqual(["a", "c"]);
+
+    vi.resetModules();
+    const fresh = await load();
+    fetchMock.mockRejectedValueOnce(new Error("down"));
+    expect(await fresh.getCmsLatestArticles("b")).toEqual([]);
+  });
+});

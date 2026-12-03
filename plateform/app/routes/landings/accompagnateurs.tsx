@@ -8,7 +8,7 @@ import SignupForm from "~/components/landings/accompagnateurs/signup-form";
 import Valeur from "~/components/landings/accompagnateurs/valeur";
 import Hero from "~/components/landings/hero";
 import { registerLandingOrigin } from "~/services/tracking";
-import { trackPageViewed } from "~/services/tracking/events";
+import { trackCtaClicked, trackPageViewed } from "~/services/tracking/events";
 import { pageMeta } from "~/utils/seo";
 
 import type { Route } from "./+types/accompagnateurs";
@@ -99,7 +99,19 @@ export default function Accompagnateurs() {
           <p className="text-default-grey mb-0! max-w-225 text-lg! leading-normal!">
             Laissez votre adresse e-mail : nous vous prévenons dès l'ouverture et vous proposons un échange de 30 minutes.
           </p>
-          <a href="#hero" className="fr-btn fr-btn--lg">
+          <a
+            href="#hero"
+            className="fr-btn fr-btn--lg"
+            onClick={() =>
+              trackCtaClicked({
+                pageName: "landing_accompagnateurs",
+                ctaSection: "cta_bas",
+                ctaLabel: "S'enregistrer pour tester l'outil",
+                ctaDestination: "signup_form",
+                destinationPath: "#hero",
+              })
+            }
+          >
             S'enregistrer pour tester l'outil
           </a>
         </div>

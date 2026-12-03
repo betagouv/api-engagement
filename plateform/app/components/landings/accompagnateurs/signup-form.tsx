@@ -1,6 +1,7 @@
 import { type SubmitEvent, useState } from "react";
 
 import { subscribeNewsletter } from "~/services/newsletter";
+import { trackEmailCaptureFailed, trackEmailCaptureSubmitted } from "~/services/tracking/events";
 import { useQuizStore } from "~/stores/quiz";
 
 const SIGNUP_EMAIL_ID = "accompagnateurs-email";
@@ -21,16 +22,21 @@ export default function SignupForm() {
     event.preventDefault();
     const email = (event.currentTarget.elements.namedItem("email") as HTMLInputElement).value.trim();
 
-    if (!email) return setError(MESSAGE_EMPTY);
-    if (!EMAIL_PATTERN.test(email)) return setError(MESSAGE_INVALID);
+    if (!email || !EMAIL_PATTERN.test(email)) {
+      trackEmailCaptureFailed({ signupSource: "landing_accompagnateurs", errorType: "invalid_format" });
+      return setError(email ? MESSAGE_INVALID : MESSAGE_EMPTY);
+    }
 
     setLoading(true);
     setError(null);
     try {
       await subscribeNewsletter({ email, distinctId, signupSource: "landing_accompagnateurs" });
       setSuccess(true);
+      trackEmailCaptureSubmitted({ signupSource: "landing_accompagnateurs" });
     } catch (err) {
-      setError(err instanceof Error && err.message === "INVALID_BODY" ? MESSAGE_INVALID : "Une erreur est survenue. Merci de réessayer.");
+      const invalid = err instanceof Error && err.message === "INVALID_BODY";
+      trackEmailCaptureFailed({ signupSource: "landing_accompagnateurs", errorType: invalid ? "invalid_format" : "api_error" });
+      setError(invalid ? MESSAGE_INVALID : "Une erreur est survenue. Merci de réessayer.");
     } finally {
       setLoading(false);
     }

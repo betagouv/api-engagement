@@ -1,7 +1,7 @@
 import type { Core } from "@strapi/strapi";
 import { isDeepStrictEqual } from "node:util";
 
-const PAGE_UID = "api::page.page";
+const HISTORY_UIDS = ["api::page.page", "api::article.article"];
 const VERSION_UID = "api::page-version.page-version";
 const ACTIONS = ["create", "update", "publish", "discardDraft"];
 // Versions conservées par page.
@@ -25,17 +25,17 @@ const clean = (value: unknown): unknown => {
   return value;
 };
 
-// Historise le brouillon de chaque page à chaque création, enregistrement, publication ou abandon de brouillon (middleware du Document Service).
+// Historise le brouillon de chaque page ou article à chaque création, enregistrement, publication ou abandon de brouillon (middleware du Document Service).
 export const registerPageHistory = (strapi: Core.Strapi) => {
   strapi.documents.use(async (context, next) => {
     const result = await next();
-    if (context.uid !== PAGE_UID || !ACTIONS.includes(context.action)) {
+    if (!HISTORY_UIDS.includes(context.uid) || !ACTIONS.includes(context.action)) {
       return result;
     }
     try {
       const documentId = (result as { documentId?: string } | undefined)?.documentId ?? (context.params as { documentId?: string }).documentId;
       if (documentId) {
-        await saveVersion(strapi, documentId, context.action);
+        await saveVersion(strapi, context.uid, documentId, context.action);
       }
     } catch (error) {
       // L'historique ne doit jamais faire échouer une sauvegarde.
@@ -45,14 +45,28 @@ export const registerPageHistory = (strapi: Core.Strapi) => {
   });
 };
 
-const saveVersion = async (strapi: Core.Strapi, documentId: string, action: string) => {
+const saveVersion = async (strapi: Core.Strapi, uid: string, documentId: string, action: string) => {
   const populateBuilder = strapi.plugin("content-manager").service("populate-builder") as unknown as PopulateBuilder;
-  const populate = await populateBuilder(PAGE_UID).populateDeep(Infinity).build();
-  const page = await strapi.documents(PAGE_UID).findOne({ documentId, status: "draft", populate: populate as never });
+  const populate = await populateBuilder(uid).populateDeep(Infinity).build();
+  const page = await strapi.documents(uid as never).findOne({ documentId, status: "draft", populate: populate as never });
   if (!page) {
     return;
   }
-  const { id, documentId: _documentId, createdAt, updatedAt, publishedAt, createdBy, updatedBy, locale, localizations, ...content } = page as Record<string, unknown>;
+  const {
+    id,
+    documentId: _documentId,
+    createdAt,
+    updatedAt,
+    publishedAt,
+    createdBy,
+    updatedBy,
+    locale,
+    localizations,
+    collection,
+    tags,
+    ...content
+  } = page as Record<string, unknown>;
+  // `collection` et `tags` sont des classements, pas du contenu : hors instantané, une restauration n'y touche pas.
   const snapshot = clean(content) as Record<string, unknown>;
 
   const versions = strapi.documents(VERSION_UID);

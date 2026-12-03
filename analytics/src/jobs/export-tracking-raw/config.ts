@@ -1,3 +1,5 @@
+import { IncrementalSyncParams } from "../../services/process-definition";
+
 /**
  * Définitions d'export des évènements de tracking front → analytics_raw.
  *
@@ -13,11 +15,7 @@ export interface TrackingExportDefinition {
     idField?: string;
   };
   transform?: (row: Record<string, any>) => Record<string, any> | null;
-  destination: {
-    table: string;
-    schema?: string;
-    conflictColumns: string[];
-  };
+  destination: IncrementalSyncParams["destination"];
 }
 
 const stringifyJson = (value: unknown): string | null => {
@@ -33,15 +31,17 @@ export const trackingExportDefinitions: TrackingExportDefinition[] = [
     batchSize: 1000,
     cursor: {
       field: "timestamp",
-      idField: "uuid",
+      idField: "cursor_id",
     },
-    transform: (row) => ({
+    transform: ({ cursor_id: _cursorId, ...row }) => ({
       ...row,
       properties: stringifyJson(row.properties),
     }),
     destination: {
       table: "tracking_event",
-      conflictColumns: ["uuid"],
+      conflictColumns: ["uuid", "event", "distinct_id", "event_date_utc"],
+      deduplicateByConflictKey: true,
+      updateIfNewerBy: "source_created_at",
     },
   },
 ];

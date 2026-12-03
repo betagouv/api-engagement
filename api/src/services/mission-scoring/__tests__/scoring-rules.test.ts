@@ -198,6 +198,13 @@ describe("getMissionScoringRuleKeys — élargissement thématique des dispositi
     expect(keys).toContain("dispositif.reserve_gendarmerie");
   });
 
+  it("déduit le dispositif Service national du type de mission, limité aux 18-25 ans", () => {
+    const keys = getMissionScoringRuleKeys(buildMission({ type: "appele_service_national", openToMinors: false }));
+
+    expect(keys).toEqual(expect.arrayContaining(["dispositif.service_national", "tranche_age.entre_18_25_ans"]));
+    expect(keys.filter((key) => key.startsWith("tranche_age."))).toHaveLength(1);
+  });
+
   it("ajoute les signaux spécifiques à la réserve police", () => {
     const keys = getMissionScoringRuleKeys(buildMission({ publisherId: PUBLISHER_IDS.POLICE, type: "volontariat_reserve_operationnelle" }));
 

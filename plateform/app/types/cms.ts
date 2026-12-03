@@ -1,3 +1,7 @@
+import type { NewsletterListChoice } from "@engagement/dto";
+
+import type { CmsPartnerKey } from "~/config/cms-partners";
+
 // Page composée de blocs (landing, page éditoriale…), éditée dans le CMS (Strapi, `cms/`) et lue par plateform.
 // Types propres à plateform (`cms/` n'en dépend pas). Les schémas Strapi (`cms/src/**`) restent la source de vérité :
 // tout changement de bloc ou de champ doit être répercuté ici.
@@ -6,6 +10,8 @@ export type CmsMedia = {
   alternativeText: string | null;
   width: number | null;
   height: number | null;
+  // Légende saisie dans la médiathèque.
+  caption?: string | null;
 };
 
 // Pastille du hero : `icon` est le nom d'une icône DSFR sans le préfixe `fr-icon-` (ex. `team-line`).
@@ -35,6 +41,8 @@ export type CmsBlock =
   | {
       __component: "blocks.hero";
       badge?: string | null;
+      kicker?: string | null;
+      background?: "creme" | "galet" | null;
       title: string;
       description: string;
       tags: CmsHeroTag[];
@@ -47,7 +55,6 @@ export type CmsBlock =
       searchDispositif?: string | null;
       image: CmsMedia | null;
       imageMobile: CmsMedia | null;
-      visual: "none" | "chacun_pour_tous";
     }
   | {
       __component: "blocks.missions";
@@ -56,13 +63,26 @@ export type CmsBlock =
       slots: CmsMissionSlot[];
       fillWithRandom: boolean;
       examples: boolean;
+      trancheAge?: string | null;
+      ctaLabel?: string | null;
+      ctaUrl?: string | null;
       background: "creme" | "galet";
     }
   | { __component: "blocks.mission-detail"; missionId: string; backUrl: string | null }
   | { __component: "blocks.rich-text"; title: string | null; body: CmsRichTextNode[] }
   | { __component: "blocks.image"; image: CmsMedia; caption: string | null }
   | { __component: "blocks.etapes"; items: { icon: string; title: string; description: string }[]; ctaLabel?: string | null; ctaUrl?: string | null }
-  | { __component: "blocks.benefits"; title: string; intro: string | null; benefits: { emoji: string; label: string }[]; newsletterTitle: string; newsletterText: string }
+  | {
+      __component: "blocks.benefits";
+      title: string;
+      intro: string | null;
+      benefits: { emoji: string; label: string }[];
+      newsletterTitle: string | null;
+      newsletterText: string | null;
+      newsletterEmailPlaceholder?: string | null;
+      newsletterHint?: string | null;
+      newsletterSuccess?: string | null;
+    }
   | { __component: "blocks.cards"; title: string; cards: { icon: string; title: string; points: string }[] }
   | { __component: "blocks.stories"; title: string; intro: string | null; stories: { image: CmsMedia; domain: string; story: string; publisher: string; logo: CmsMedia }[] }
   | { __component: "blocks.testimonials"; testimonials: { image: CmsMedia; quote: string; name: string; role: string }[] }
@@ -76,18 +96,54 @@ export type CmsBlock =
       teamPhotos: CmsMedia[] | null;
     }
   | { __component: "blocks.newsletter"; title: string; subtitle: string; ctaText: string; hintText: string }
-  | { __component: "blocks.missions-browser"; dispositif: string | null; domaineEngagement: string | null }
-  | { __component: "blocks.quote-wall"; title: string; quotes: { quote: string; name: string; role: string; image: CmsMedia }[] }
-  | { __component: "blocks.partners"; title: string; partners: { name: string; description: string; url: string | null; logo: CmsMedia }[] };
+  | {
+      __component: "blocks.missions-browser";
+      dispositifs: string[] | null;
+      domainesEngagement: string[] | null;
+      departements: string[] | null;
+      prioriteActivites?: string[] | null;
+      prioriteDomaines?: string[] | null;
+      alertCard?: boolean | null;
+    }
+  | { __component: "blocks.quote-wall"; title: string; quotes: { quote: string; name: string; role: string; image: CmsMedia }[]; ctaLabel?: string | null; ctaUrl?: string | null }
+  | { __component: "blocks.partners"; title: string; partners: { partner: CmsPartnerKey; description: string | null }[] };
 
 export type CmsPage = {
   title: string;
   slug: string;
+  // Classement dans l'admin, non utilisé au rendu : absent tant que la relation n'est pas peuplée.
+  collection?: { name: string } | null;
   seoTitle: string;
   seoDescription: string | null;
   ogTitle: string | null;
   ogDescription: string | null;
   noindex: boolean;
   ctaLabel: string | null;
+  // Listes alimentées par les inscriptions faites sur la page ; vide : newsletter seule.
+  listesNewsletter?: NewsletterListChoice | null;
+  blocks: CmsBlock[];
+};
+
+// Tag d'article : filtre de /blog et URL /blog/categorie/<slug>.
+export type CmsTag = { name: string; slug: string };
+
+// Article de blog (/blog/article/<slug>) : mêmes blocs que les pages, sans hero (le titre est l'unique h1).
+export type CmsArticle = {
+  title: string;
+  slug: string;
+  chapeau: string;
+  // Obligatoire à la publication seulement : null dans l'aperçu d'un brouillon.
+  cover: CmsMedia | null;
+  // Date de première publication (AAAA-MM-JJ) : trie la liste. « Mis à jour le » vient de `updatedAt`.
+  publicationDate: string;
+  updatedAt: string;
+  tags: CmsTag[];
+  seoTitle: string | null;
+  seoDescription: string | null;
+  ogTitle: string | null;
+  ogDescription: string | null;
+  noindex: boolean;
+  ctaLabel: string | null;
+  listesNewsletter?: NewsletterListChoice | null;
   blocks: CmsBlock[];
 };

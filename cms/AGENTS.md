@@ -14,17 +14,18 @@ En plus des exclusions racine, ne pas éditer/committer `dist/`, `build/`, `.str
 
 - `config/*.ts` : serveur (proxy/URL publique), base (SSL), admin, middlewares (CSP), plugins (médias sur Object Storage quand `CMS_MEDIA_BUCKET` est défini). Secrets via variables d'environnement (valeurs de dev locales dans `docker-compose.yml`).
 - `src/api/page/` : content-type `page` (brouillon/publié) + routes/contrôleur/service par défaut. Une landing est une page qui utilise des blocs de campagne ; les blocs génériques (`rich-text`, `image`) servent aux pages éditoriales.
-- `src/history.ts` + `src/api/page-version/` : historique des pages (instantané à chaque enregistrement) ; `src/admin/components/page-history.tsx` : panneau de restauration dans l'édition d'une page.
+- `src/api/article/`, `src/api/tag/` : blog. `article` (brouillon/publié, URL `/blog/article/<slug>`) a les mêmes blocs que `page` **sauf `blocks.hero`** (le titre de l'article est l'unique h1) ; sa cover est décorative (pas de texte alternatif exigé) ; `tag` (many-to-many, URL de filtre `/blog/categorie/<slug>`). Titre, sous-titre et SEO de la page liste `/blog` sont en dur dans plateform (pas de content-type). Un nouveau bloc ajouté à `page/schema.json` doit l'être aussi à `article/schema.json` (hors `hero`).
+- `src/history.ts` + `src/api/page-version/` : historique des pages et articles (instantané à chaque enregistrement, hors `collection` et `tags`) ; `src/admin/components/page-history.tsx` : panneau de restauration dans l'édition. Les redirections d'anciens slugs (`src/slug-redirects.ts`) ne concernent que les pages.
 - `src/components/blocks/` : les sections qu'un éditeur ajoute à une page (zone dynamique `blocks`) ; `src/components/items/` : les éléments répétables à l'intérieur d'un bloc (carte, étape, partenaire…), jamais ajoutés seuls à une page.
 - `Dockerfile` (dev) et `Dockerfile.production` (image déployée : build, non-root, port 8080).
-- `scripts/seed.ts` : seed de **dev uniquement** (jeton de lecture de plateform, pas de page). Refuse de tourner en production.
+- `scripts/seed.ts` : seed de **dev uniquement** (jeton de lecture de plateform et collections, pas de page). Refuse de tourner en production.
 - `scripts/seed-pages.ts` : seed de **dev uniquement** des pages décrites en JSON dans `seed/pages/` (une par fichier ; médias `{ "upload": "…" }` lus dans `seed/images/`). Refuse de tourner en production.
 
 ## Contrat avec plateform
 
 - Les schémas JSON de `src/**` sont la **source de vérité** du contenu.
 - Les types lus par plateform vivent dans `plateform/app/types/cms.ts` (pas dans `@engagement/dto` : `cms/` n'en dépend pas) : tout changement de bloc ou de champ doit y être répercuté **dans la même PR**.
-- Rendu côté plateform : `plateform/app/routes/cms-page.tsx` (route splat `*`, slug à la racine ; premiers segments réservés dans `src/api/page/reserved-slugs.ts`), `plateform/app/components/cms/index.tsx` (registre bloc → composant), `plateform/app/components/cms/rich-text.tsx` (texte riche) et `plateform/app/services/cms.server.ts` (requête, cache 60 s et `POPULATE` par bloc).
+- Rendu côté plateform : `plateform/app/routes/blog-article.tsx` (route `/blog/article/:slug`, articles) et `plateform/app/routes/cms-page.tsx` (route splat `*`, slug à la racine ; premiers segments réservés dans `src/api/page/reserved-slugs.ts`), `plateform/app/components/cms/index.tsx` (registre bloc → composant), `plateform/app/components/cms/rich-text.tsx` (texte riche) et `plateform/app/services/cms.server.ts` (requête, cache 60 s et `POPULATE` par bloc).
 
 ## Conventions
 
@@ -43,7 +44,7 @@ Depuis `cms/` (ou dans le conteneur : `docker compose exec cms npm run <script>`
 - Typecheck : `npm run typecheck` (génère les types Strapi puis `tsc`)
 - Lint : `npm run lint`
 - Format : `npm run prettier`
-- Seed (dev) : `npm run seed` (jeton de lecture)
+- Seed (dev) : `npm run seed` (jeton de lecture, collections)
 - Seed des pages (dev) : `npm run seed:pages` (toutes les pages de `seed/pages/`) ou `npm run seed:pages -- <slug>` (une seule)
 
 Strapi redémarre à chaque modification de fichier dans `cms/` (mode `develop`).

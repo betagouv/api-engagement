@@ -3,7 +3,6 @@ import { resolveTrancheAgeValues } from "@engagement/taxonomy";
 
 import { QUIZ_FLOW_VERSION, type StepId } from "~/config/quiz-flow";
 import type { QuizAnswers } from "~/types/quiz";
-import type { BetaBannerSource } from "~/utils/beta-banner";
 
 import { track } from "./index";
 import type {
@@ -371,7 +370,7 @@ export function trackMissionsFilterApplied(params: { filterType: MissionsFilterT
 // envoyée (`publisherId` et `rank` absents hors résultats, ex. landings).
 export type EmailCaptureContext =
   | { signupSource: "quiz"; completionType: QuizCompletionType }
-  | { signupSource: "result_list" }
+  | { signupSource: "result_list" | "landing_accompagnateurs" }
   | { signupSource: "save_mission" | "mission_detail"; missionId: string; publisherId?: string; rank?: number; entrySource?: EmailMissionDetailEntrySource };
 
 function emailCaptureProps(context: EmailCaptureContext) {
@@ -379,7 +378,8 @@ function emailCaptureProps(context: EmailCaptureContext) {
     case "quiz":
       return { signup_source: "quiz", quiz_version: QUIZ_FLOW_VERSION, completion_type: context.completionType };
     case "result_list":
-      return { signup_source: "result_list" };
+    case "landing_accompagnateurs":
+      return { signup_source: context.signupSource };
     case "save_mission":
     case "mission_detail":
       return { signup_source: context.signupSource, mission_id: context.missionId, publisher_id: context.publisherId, rank: context.rank, entry_source: context.entrySource };
@@ -434,8 +434,8 @@ export function trackEmailMissionDetailSent(params: { missionId: string; publish
 // beta_banner.clicked
 // ============================================================================
 
-// `beta_banner.clicked` (feature_usage) : clic sur le lien de feedback du bandeau « version bêta ».
-// `source` distingue le bandeau du quiz de celui des résultats (mêmes valeurs que le champ caché Tally).
-export function trackBetaBannerClicked(params: { source: BetaBannerSource }): void {
-  track("beta_banner.clicked", { source: params.source });
+// `beta_banner.clicked` (feature_usage) : clic sur le lien de feedback du bandeau du quiz.
+// `source` reprend la valeur du champ caché Tally.
+export function trackBetaBannerClicked(): void {
+  track("beta_banner.clicked", { source: "quiz" });
 }

@@ -103,6 +103,12 @@ export const SCORING_RULES = [
     values: ["dispositif.sapeurs_pompiers", "tranche_age.entre_18_25_ans", "tranche_age.entre_25_30_ans", "tranche_age.entre_30_45_ans", "tranche_age.entre_46_66_ans"],
   },
   {
+    field: "type",
+    condition: { operator: "equals", value: "appele_service_national" },
+    mode: "replace",
+    values: ["dispositif.service_national", "tranche_age.entre_18_25_ans"],
+  },
+  {
     field: "publisherId",
     condition: { operator: "equals", value: PUBLISHER_IDS.GENDARMERIE },
     mode: "replace",
