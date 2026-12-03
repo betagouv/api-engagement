@@ -23,6 +23,12 @@
       "description": "Soutien scolaire, aide aux devoirs, ateliers numériques, apprentissage du français… Pas besoin d'être prof : quelques heures ou plusieurs mois, tu choisis la mission qui te ressemble.",
       "image": {
         "upload": "landings/education/hero-education.webp"
+      },
+      "imageTablette": {
+        "upload": "landings/education/hero-education-tablette.webp"
+      },
+      "imageMobile": {
+        "upload": "landings/education/hero-education-mobile.webp"
       }
     },
     {

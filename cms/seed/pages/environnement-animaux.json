@@ -23,6 +23,12 @@
       "description": "Nettoyage de berges, jardins partagés, refuges pour animaux, suivi de la biodiversité… Pas besoin d'être expert : quelques heures ou plusieurs mois, tu choisis la mission qui te ressemble.",
       "image": {
         "upload": "landings/environnement-animaux/hero-environnement.webp"
+      },
+      "imageTablette": {
+        "upload": "landings/environnement-animaux/hero-environnement-tablette.webp"
+      },
+      "imageMobile": {
+        "upload": "landings/environnement-animaux/hero-environnement-mobile.webp"
       }
     },
     {

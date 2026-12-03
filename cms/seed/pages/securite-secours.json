@@ -23,6 +23,12 @@
       "description": "Premiers secours, prévention, renfort lors d'événements, réserve… Tu es formé avant d'agir : quelques heures ou plusieurs années, tu choisis l'engagement qui te ressemble.",
       "image": {
         "upload": "landings/securite-secours/hero-securite-secours.webp"
+      },
+      "imageTablette": {
+        "upload": "landings/securite-secours/hero-securite-secours-tablette.webp"
+      },
+      "imageMobile": {
+        "upload": "landings/securite-secours/hero-securite-secours-mobile.webp"
       }
     },
     {
