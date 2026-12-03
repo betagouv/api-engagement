@@ -285,7 +285,7 @@ models:
         tests:
           - not_null
           - accepted_values:
-              values: ["quiz", "result_list", "save_mission"]
+              values: ["quiz", "result_list", "save_mission", "mission_detail", "landing_accompagnateurs"]
       - name: completion_type
         description: >
           Source `quiz` uniquement. Recopié sur l'événement car sans cookies `quiz_attempt_id` est retiré :

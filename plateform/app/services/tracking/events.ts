@@ -370,7 +370,7 @@ export function trackMissionsFilterApplied(params: { filterType: MissionsFilterT
 // envoyée (`publisherId` et `rank` absents hors résultats, ex. landings).
 export type EmailCaptureContext =
   | { signupSource: "quiz"; completionType: QuizCompletionType }
-  | { signupSource: "result_list" }
+  | { signupSource: "result_list" | "landing_accompagnateurs" }
   | { signupSource: "save_mission" | "mission_detail"; missionId: string; publisherId?: string; rank?: number; entrySource?: EmailMissionDetailEntrySource };
 
 function emailCaptureProps(context: EmailCaptureContext) {
@@ -378,7 +378,8 @@ function emailCaptureProps(context: EmailCaptureContext) {
     case "quiz":
       return { signup_source: "quiz", quiz_version: QUIZ_FLOW_VERSION, completion_type: context.completionType };
     case "result_list":
-      return { signup_source: "result_list" };
+    case "landing_accompagnateurs":
+      return { signup_source: context.signupSource };
     case "save_mission":
     case "mission_detail":
       return { signup_source: context.signupSource, mission_id: context.missionId, publisher_id: context.publisherId, rank: context.rank, entry_source: context.entrySource };
