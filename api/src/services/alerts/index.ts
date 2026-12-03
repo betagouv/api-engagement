@@ -23,7 +23,7 @@ export const processAlertBatch = async (batch: AlertBatch, source: string) => {
   for (const { lastOccurrenceAt, ...key } of batch.alerts) {
     if (await warningService.resolveAutomatically(key, lastOccurrenceAt)) {
       resolved++;
-      await Promise.all([sendResolutionNotifications(key.id), refreshSlackMessage(key.id)]);
+      await Promise.all([sendResolutionNotifications(key.id, lastOccurrenceAt), refreshSlackMessage(key.id)]);
     }
   }
   return { received: batch.received, resolved, skipped: batch.received - resolved };

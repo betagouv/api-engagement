@@ -1,11 +1,10 @@
-import { APP_URL } from "@/config";
 import { captureException } from "@/error";
 import { sendTemplate, TEMPLATE_IDS } from "@/services/brevo/email";
 import { userService } from "@/services/user";
 import { warningService } from "@/services/warning";
 import { formatDate } from "@/utils/date";
 
-export const sendResolutionNotifications = async (warningId: string): Promise<void> => {
+export const sendResolutionNotifications = async (warningId: string, lastOccurrenceAt: Date): Promise<void> => {
   const templateId = TEMPLATE_IDS.WARNING_RESOLUTION;
   if (!templateId) {
     return;
@@ -20,7 +19,7 @@ export const sendResolutionNotifications = async (warningId: string): Promise<vo
     const users = await Promise.all(warning.assignees.map(({ id }) => userService.findUserById(id)));
     const title = warning.title ?? warning.type;
     const publisherName = warning.publisherName ?? "Partenaire";
-    const resolvedAtLabel = formatDate(warning.resolvedAt);
+    const days = Math.floor((warning.resolvedAt.getTime() - lastOccurrenceAt.getTime()) / (24 * 60 * 60 * 1000));
     for (const user of users) {
       if (!user) {
         continue;
@@ -32,8 +31,10 @@ export const sendResolutionNotifications = async (warningId: string): Promise<vo
           firstname: user.firstname,
           publisherName,
           title,
-          itemLabel: warning.itemLabel,
-          resolvedAtLabel,
+          itemSuffix: warning.itemLabel ? ` — élément : ${warning.itemLabel}` : "",
+          createdAtLabel: formatDate(warning.createdAt),
+          lastOccurrenceAtLabel: formatDate(lastOccurrenceAt),
+          daysSinceLastOccurrenceLabel: `${days} jour${days === 1 ? "" : "s"}`,
           alertUrl: `${APP_URL}/admin-warning/alerts/${warningId}`,
         },
       });
@@ -42,3 +43,4 @@ export const sendResolutionNotifications = async (warningId: string): Promise<vo
     captureException(error, { extra: { warningId } });
   }
 };
+import { APP_URL } from "@/config";

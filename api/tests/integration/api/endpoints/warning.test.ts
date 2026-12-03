@@ -130,7 +130,16 @@ describe("Warning alerting", () => {
     expect((await post(payload)).body.data).toMatchObject({ resolved: 1 });
     expect(sendTemplate).toHaveBeenCalledExactlyOnceWith(
       TEMPLATE_IDS.WARNING_RESOLUTION,
-      expect.objectContaining({ emailTo: [deploymentUser.user.email], subject: expect.stringContaining("Alerte résolue") })
+      expect.objectContaining({
+        emailTo: [deploymentUser.user.email],
+        subject: expect.stringContaining("Alerte résolue"),
+        params: expect.objectContaining({
+          itemSuffix: "",
+          createdAtLabel: expect.any(String),
+          lastOccurrenceAtLabel: expect.any(String),
+          daysSinceLastOccurrenceLabel: "4 jours",
+        }),
+      })
     );
     expect((await post(payload)).body.data).toMatchObject({ resolved: 0 });
     expect(sendTemplate).toHaveBeenCalledTimes(1);
