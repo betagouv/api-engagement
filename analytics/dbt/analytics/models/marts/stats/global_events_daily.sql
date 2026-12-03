@@ -36,9 +36,8 @@ base as (
     coalesce(updated_at, created_at) as updated_at
   from {{ ref('global_events') }}
   {% if is_incremental() %}
-    where date(created_at) in (
-      select ad.event_date
-      from affected_dates as ad
+    where date(created_at) = any(
+      array(select ad.event_date from affected_dates as ad)
     )
   {% endif %}
 ),

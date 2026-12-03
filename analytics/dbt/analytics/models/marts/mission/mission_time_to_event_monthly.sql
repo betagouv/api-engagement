@@ -74,8 +74,9 @@ base as (
   where
     first_click_at is not null
     {% if is_incremental() %}
-      and date_trunc('month', first_click_at)::date in (
-        select am.month_start from affected_months as am
+      -- Filtre les cohortes avant le tri de l'agrégat.
+      and date_trunc('month', first_click_at)::date = any(
+        array(select am.month_start from affected_months as am)
       )
     {% endif %}
 ),

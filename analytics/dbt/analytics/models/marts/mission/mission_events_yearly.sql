@@ -124,8 +124,8 @@ mission_base as (
     )::date as year_start
   ) as s on true
   {% if is_incremental() %}
-    where extract(year from s.year_start)::int in (
-      select ay.year from affected_years as ay
+    where extract(year from s.year_start)::int = any(
+      array(select ay.year from affected_years as ay)
     )
   {% endif %}
 ),
@@ -148,8 +148,8 @@ mission_base_all as (
     )::date as year_start
   ) as s on true
   {% if is_incremental() %}
-    where extract(year from s.year_start)::int in (
-      select ay.year from affected_years as ay
+    where extract(year from s.year_start)::int = any(
+      array(select ay.year from affected_years as ay)
     )
   {% endif %}
 ),
@@ -228,8 +228,8 @@ events_base as (
     ge.mission_id is not null
     and ge.type in ('click', 'apply')
     {% if is_incremental() %}
-      and extract(year from ge.created_at)::int in (
-        select ay.year from affected_years as ay
+      and extract(year from ge.created_at)::int = any(
+        array(select ay.year from affected_years as ay)
       )
     {% endif %}
 ),
