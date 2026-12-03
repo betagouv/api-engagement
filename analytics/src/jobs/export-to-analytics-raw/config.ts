@@ -841,6 +841,7 @@ export const exportDefinitions: ExportDefinition[] = [
         "updated_at",
         "item_id",
         "item_label",
+        "resolution_source",
       ],
     },
     destination: {

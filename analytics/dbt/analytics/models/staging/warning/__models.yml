@@ -47,6 +47,8 @@ models:
         description: Identifiant de l'élément concerné, fourni par la source (nullable).
       - name: item_label
         description: Libellé de l'élément concerné, mis à jour à chaque réception si fourni (nullable).
+      - name: resolution_source
+        description: Origine de la résolution (`manual`, `automatic` ou null si inconnue ou si l’alerte est ouverte).
 
   - name: stg_warning_occurrence
     description: >
