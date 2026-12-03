@@ -236,10 +236,20 @@ describe("articles de l'accueil", () => {
     expect(fetchMock.mock.calls[1][0]).not.toContain("featured");
   });
 
-  it("renvoie une liste vide, sans erreur, quand le CMS est indisponible", async () => {
+  it("renvoie une liste vide après une seule requête quand le CMS est indisponible", async () => {
     const { getCmsHomeArticles } = await load();
-    // Deux lectures échouent : les articles « à la une », puis le repli sur les derniers articles.
-    fetchMock.mockRejectedValueOnce(new Error("down")).mockRejectedValueOnce(new Error("down"));
+    fetchMock.mockRejectedValueOnce(new Error("down"));
     expect(await getCmsHomeArticles()).toEqual([]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("n'attend pas un CMS qui ne répond pas au-delà de son budget", async () => {
+    vi.useFakeTimers();
+    const { getCmsHomeArticles, HOME_BUDGET_MS } = await load();
+    fetchMock.mockReturnValueOnce(new Promise(() => {}));
+    const result = getCmsHomeArticles();
+    await vi.advanceTimersByTimeAsync(HOME_BUDGET_MS);
+    expect(await result).toEqual([]);
+    vi.useRealTimers();
   });
 });
