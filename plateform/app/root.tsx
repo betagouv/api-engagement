@@ -4,7 +4,7 @@ import "@gouvfr/dsfr/dist/utility/utility.min.css";
 import MarianneBold from "@gouvfr/dsfr/dist/fonts/Marianne-Bold.woff2?url";
 import MarianneMedium from "@gouvfr/dsfr/dist/fonts/Marianne-Medium.woff2?url";
 import MarianneRegular from "@gouvfr/dsfr/dist/fonts/Marianne-Regular.woff2?url";
-import { type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Link, Links, Meta, Outlet, Scripts, ScrollRestoration, isRouteErrorResponse, useLocation, useNavigation, useRouteLoaderData } from "react-router";
 import CookieConsentManager from "~/components/layout/cookie-consent-manager";
 import Footer, { FooterContent } from "~/components/layout/footer";
@@ -63,6 +63,11 @@ export function Layout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   // Absent quand la route racine elle-même échoue : le bandeau cookies retombe alors sur la lecture après montage.
   const rootData = useRouteLoaderData<typeof loader>("root");
+
+  // Le démarrage automatique du DSFR (avant l'hydratation) rate le thème : sans cette relance, `data-fr-theme` n'est jamais posé et le mode sombre ne s'applique pas.
+  useEffect(() => {
+    (window as unknown as { dsfr?: { start: () => void } }).dsfr?.start();
+  }, []);
 
   return (
     <html lang="fr" data-fr-scheme="system" suppressHydrationWarning>

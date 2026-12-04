@@ -208,6 +208,37 @@ export async function getCmsArticleList({ tag, page }: { tag?: string; page: num
   });
 }
 
+export const HOME_ARTICLES = 3;
+// Attente maximale du CMS par la page d'accueil : la section est facultative, elle ne doit pas retarder le reste de la page.
+export const HOME_BUDGET_MS = 1500;
+let lastHome: CmsArticleCard[] = [];
+
+async function readHomeArticles(): Promise<CmsArticleCard[]> {
+  try {
+    const featured = await cachedRead("home-featured", async () => {
+      const query = `status=published&filters[featured][$eq]=true&sort=publicationDate:desc&pagination[pageSize]=${HOME_ARTICLES}&${CARD_QUERY}`;
+      const { body } = await getJson<{ data: CmsArticleCard[] }>(`articles?${query}`);
+      return absolutizeMedia(body?.data ?? []);
+    });
+    return featured.length > 0 ? featured : await getCmsLatestArticles("", HOME_ARTICLES);
+  } catch {
+    // CMS indisponible : inutile de l'interroger une seconde fois.
+    return lastHome;
+  }
+}
+
+// Articles de l'accueil : ceux cochés « À la une » dans le CMS (les plus récents, 3 au plus), sinon les derniers articles publiés pour que
+// la section ne soit jamais vide. CMS lent : on rend la dernière liste connue (vide : section omise) et la lecture se termine en arrière-plan.
+export async function getCmsHomeArticles(): Promise<CmsArticleCard[]> {
+  if (!CMS_API_TOKEN) return [];
+  const read = readHomeArticles().then((articles) => (lastHome = articles));
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const budget = new Promise<CmsArticleCard[]>((resolve) => {
+    timer = setTimeout(() => resolve(lastHome), HOME_BUDGET_MS);
+  });
+  return Promise.race([read, budget]).finally(() => clearTimeout(timer));
+}
+
 type PublishedArticle = { slug: string; updatedAt: string; noindex: boolean; tags: CmsTag[] };
 
 // Tous les articles publiés (slug, date, noindex, tags) : alimente les filtres de /blog et le sitemap. Parcourt les pages de l'API

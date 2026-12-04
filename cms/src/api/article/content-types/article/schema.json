@@ -26,6 +26,11 @@
       "regex": "^[a-z0-9]+(-[a-z0-9]+)*$",
       "description": "Dans l'URL /blog/article/<slug> : le modifier change l'adresse de l'article."
     },
+    "featured": {
+      "type": "boolean",
+      "default": false,
+      "description": "Affiche l'article sur la page d'accueil (« À la une »). Les 3 articles à la une les plus récents y figurent, le premier en grand ; aucun article à la une : les 3 derniers articles publiés."
+    },
     "chapeau": {
       "type": "text",
       "required": true,

@@ -205,3 +205,51 @@ describe("page liste du blog", () => {
     expect(result).toMatchObject({ page: 2, pageCount: 3 });
   });
 });
+
+describe("articles de l'accueil", () => {
+  const list = (slugs: string[]) => ({
+    ok: true,
+    status: 200,
+    json: async () => ({ data: slugs.map((slug) => ({ slug })), meta: { pagination: { pageCount: 1, total: slugs.length } } }),
+  });
+
+  beforeEach(() => fetchMock.mockReset());
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("affiche les articles « à la une », du plus récent au plus ancien, sans compléter avec les autres", async () => {
+    const { getCmsHomeArticles } = await load();
+    fetchMock.mockResolvedValueOnce(list(["a", "b"]));
+    expect((await getCmsHomeArticles()).map((article) => article.slug)).toEqual(["a", "b"]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][0]).toContain("filters[featured][$eq]=true");
+    expect(fetchMock.mock.calls[0][0]).toContain("sort=publicationDate:desc");
+    expect(fetchMock.mock.calls[0][0]).toContain("pagination[pageSize]=3");
+  });
+
+  it("se rabat sur les derniers articles publiés quand aucun n'est à la une", async () => {
+    const { getCmsHomeArticles } = await load();
+    fetchMock.mockResolvedValueOnce(list([])).mockResolvedValueOnce(list(["x", "y", "z"]));
+    expect((await getCmsHomeArticles()).map((article) => article.slug)).toEqual(["x", "y", "z"]);
+    expect(fetchMock.mock.calls[1][0]).not.toContain("featured");
+  });
+
+  it("renvoie une liste vide après une seule requête quand le CMS est indisponible", async () => {
+    const { getCmsHomeArticles } = await load();
+    fetchMock.mockRejectedValueOnce(new Error("down"));
+    expect(await getCmsHomeArticles()).toEqual([]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("n'attend pas un CMS qui ne répond pas au-delà de son budget", async () => {
+    vi.useFakeTimers();
+    const { getCmsHomeArticles, HOME_BUDGET_MS } = await load();
+    fetchMock.mockReturnValueOnce(new Promise(() => {}));
+    const result = getCmsHomeArticles();
+    await vi.advanceTimersByTimeAsync(HOME_BUDGET_MS);
+    expect(await result).toEqual([]);
+    vi.useRealTimers();
+  });
+});
