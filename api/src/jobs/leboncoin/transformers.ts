@@ -15,10 +15,13 @@ const SC_INTRO =
 const SPV_BUSINESS_SECTOR = 7; // Services publics & administrations
 const SPV_OCCUPATION = 6; // Sécurité / Défense / Gardiennage
 const TITLE_MAX_LENGTH = 100;
+const DESCRIPTION_MAX_LENGTH = 9500;
 const COMPANY_NAME_MAX_LENGTH = 50;
 const CLIENT_REFERENCE_MAX_LENGTH = 30;
 const REMOTE_TITLE_PREFIX = "[À distance] ";
 const REMOTE_LOCATION = { city: "Paris", zip_code: "75001", country: "FR" };
+// Métropole (01–95, Corse comprise), Guadeloupe, Martinique, Guyane et La Réunion (971–974).
+const LEBONCOIN_POSTAL_CODE = /^(?:0[1-9]\d{3}|[1-8]\d{4}|9[0-5]\d{3}|97[1-4]\d{2})$/;
 
 /** Mission entièrement à distance (pas de lieu physique). */
 function isRemote(mission: MissionRecord): boolean {
@@ -32,16 +35,16 @@ const DISPOSITIF_CONFIG: Record<Dispositif, { contractType: string; timeType: st
   jva: { contractType: "Bénévolat", timeType: "Temps partiel" },
 };
 
-/** Chef-lieu du département de la mission SPV (via le departmentCode d'une adresse), ou null. */
+/** Chef-lieu d'un département diffusable de la mission SPV, ou null. */
 function spvDepartment(mission: MissionRecord): (DepartmentChefLieu & { code: string }) | null {
-  const address = mission.addresses.find((a) => a.departmentCode && DEPARTMENTS[a.departmentCode]);
+  const address = mission.addresses.find((a) => a.departmentCode && LEBONCOIN_POSTAL_CODE.test(DEPARTMENTS[a.departmentCode]?.zipCode ?? ""));
   const code = address?.departmentCode;
   return code ? { code, ...DEPARTMENTS[code] } : null;
 }
 
 /**
  * SPV : toujours le chef-lieu du département. Mission à distance : Paris 75001.
- * Autres : la première adresse valable (avec code postal ET ville). Null si non localisable.
+ * Autres : la première adresse avec une ville et un code postal dans le périmètre Leboncoin.
  */
 function resolveLocation(mission: MissionRecord, dispositif: Dispositif): LeboncoinOffer["location"] | null {
   if (dispositif === "spv") {
@@ -51,11 +54,14 @@ function resolveLocation(mission: MissionRecord, dispositif: Dispositif): Lebonc
   if (isRemote(mission)) {
     return { ...REMOTE_LOCATION };
   }
-  const address = mission.addresses.find((a) => a.postalCode && a.city);
-  if (!address || !address.postalCode || !address.city) {
-    return null;
+  for (const address of mission.addresses) {
+    const city = address.city?.trim();
+    const postalCode = address.postalCode?.trim();
+    if (city && postalCode && LEBONCOIN_POSTAL_CODE.test(postalCode)) {
+      return { city, zip_code: postalCode, country: "FR" };
+    }
   }
-  return { city: address.city, zip_code: address.postalCode, country: "FR" };
+  return null;
 }
 
 function baseTitle(mission: MissionRecord, dispositif: Dispositif): string {
@@ -81,7 +87,7 @@ function resolveDescription(mission: MissionRecord, dispositif: Dispositif): str
     return `${SC_INTRO}\n\n${mission.description ?? ""}`.trim();
   }
   // `description` peut être aplati (sans \n) : on repart de `descriptionHtml` (vide pour certains imports XML).
-  return stripHtml(mission.descriptionHtml || mission.description);
+  return stripHtml(mission.descriptionHtml) || stripHtml(mission.description);
 }
 
 function resolveBusinessSector(mission: MissionRecord, dispositif: Dispositif): number {
@@ -106,8 +112,7 @@ function resolveOccupation(mission: MissionRecord, dispositif: Dispositif): numb
 
 /**
  * Transforme une mission en offre leboncoin selon le dispositif (Service Civique / SPV / JVA).
- * Retourne null si la mission ne peut pas être localisée (SPV : département inconnu ;
- * autres : première adresse sans code postal ou ville).
+ * Retourne null si la mission n'a pas de localisation diffusable ou de description.
  */
 export function missionToOffer(mission: MissionRecord, dispositif: Dispositif): LeboncoinOffer | null {
   const location = resolveLocation(mission, dispositif);
@@ -115,12 +120,20 @@ export function missionToOffer(mission: MissionRecord, dispositif: Dispositif): 
     return null;
   }
 
+  const description = resolveDescription(mission, dispositif);
+  if (!description) {
+    return null;
+  }
+  // Réserve une place pour l'ellipse et évite de couper un caractère Unicode en deux.
+  const boundedDescription =
+    description.length > DESCRIPTION_MAX_LENGTH ? `${truncate(description, DESCRIPTION_MAX_LENGTH - 1).replace(/[\uD800-\uDBFF]$/u, "").trimEnd()}…` : description;
+
   const config = DISPOSITIF_CONFIG[dispositif];
   return {
     user_id: LEBONCOIN_USER_IDS[dispositif],
     partner_unique_reference: mission.id,
     title: resolveTitle(mission, dispositif),
-    description: resolveDescription(mission, dispositif),
+    description: boundedDescription,
     contract_type: config.contractType,
     application: { mode: "URL", contact: getMissionTrackedApplicationUrl(mission, PUBLISHER_IDS.LEBONCOIN) },
     location,
