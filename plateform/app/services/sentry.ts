@@ -1,4 +1,3 @@
-import * as Sentry from "@sentry/react";
 import { isRouteErrorResponse, type ClientOnErrorFunction } from "react-router";
 import { ENV, SENTRY_DSN } from "~/services/config";
 import { isCmsPreviewLocation } from "~/utils/cms-preview";
@@ -7,6 +6,11 @@ import { isCmsPreviewLocation } from "~/utils/cms-preview";
 const isSentryEnabled = ENV !== "development" && Boolean(SENTRY_DSN) && !isCmsPreviewLocation();
 
 let isSentryInitialized = false;
+
+// Le SDK (~30 Ko gzip) est chargé après l'évènement `load` pour ne pas retarder le premier affichage.
+// Les erreurs survenues avant son arrivée sont mises en file et envoyées dès qu'il est prêt.
+let sentry: typeof import("@sentry/react") | null = null;
+const pendingCaptures: ((sentry: typeof import("@sentry/react")) => void)[] = [];
 
 const isAbortError = (error: unknown) => {
   return error instanceof Error && (error.name === "AbortError" || error.message.includes("signal is aborted"));
@@ -30,9 +34,8 @@ const normalizeError = (error: unknown): Error => {
   }
 };
 
-export const initSentry = () => {
-  if (!isSentryEnabled || isSentryInitialized || !SENTRY_DSN) return;
-
+const loadSentry = async () => {
+  const Sentry = await import("@sentry/react");
   Sentry.init({
     dsn: SENTRY_DSN,
     environment: ENV,
@@ -52,8 +55,16 @@ export const initSentry = () => {
       return event;
     },
   });
+  sentry = Sentry;
+  for (const capture of pendingCaptures.splice(0)) capture(Sentry);
+};
 
+export const initSentry = () => {
+  if (!isSentryEnabled || isSentryInitialized || !SENTRY_DSN) return;
   isSentryInitialized = true;
+
+  if (document.readyState === "complete") loadSentry();
+  else window.addEventListener("load", loadSentry, { once: true });
 };
 
 export const captureException = (error: unknown, extra?: Record<string, unknown>) => {
@@ -66,12 +77,12 @@ export const captureException = (error: unknown, extra?: Record<string, unknown>
   if (!isSentryEnabled) return;
 
   const normalizedError = normalizeError(error);
-  if (extra) {
-    Sentry.captureException(normalizedError, { tags: { runtime: "client", service: "plateform" }, extra });
-    return;
-  }
+  const capture = (Sentry: typeof import("@sentry/react")) => {
+    Sentry.captureException(normalizedError, { tags: { runtime: "client", service: "plateform" }, ...(extra ? { extra } : {}) });
+  };
 
-  Sentry.captureException(normalizedError, { tags: { runtime: "client", service: "plateform" } });
+  if (sentry) capture(sentry);
+  else pendingCaptures.push(capture);
 };
 
 // React Router appelle ce callback indépendamment du rendu de l'ErrorBoundary.

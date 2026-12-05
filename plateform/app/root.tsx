@@ -1,9 +1,6 @@
 import "@gouvfr/dsfr/dist/dsfr.main.min.css";
 import DsfrPrintCss from "@gouvfr/dsfr/dist/dsfr.print.min.css?url";
 import "@gouvfr/dsfr/dist/utility/utility.min.css";
-import MarianneBold from "@gouvfr/dsfr/dist/fonts/Marianne-Bold.woff2?url";
-import MarianneMedium from "@gouvfr/dsfr/dist/fonts/Marianne-Medium.woff2?url";
-import MarianneRegular from "@gouvfr/dsfr/dist/fonts/Marianne-Regular.woff2?url";
 import { type ReactNode } from "react";
 import { Link, Links, Meta, Outlet, Scripts, ScrollRestoration, isRouteErrorResponse, useLocation, useNavigation, useRouteLoaderData } from "react-router";
 import CookieConsentManager from "~/components/layout/cookie-consent-manager";
@@ -16,6 +13,9 @@ import { PUBLISHER_ID } from "~/services/config";
 import { getCookieConsentPreferences } from "~/services/cookie-consent";
 import { isBetaBannerDismissed } from "~/utils/beta-banner";
 import { serializeForInlineScript } from "~/utils/string";
+import MarianneBold from "~/assets/fonts/Marianne-Bold-latin.woff2?url";
+import MarianneMedium from "~/assets/fonts/Marianne-Medium-latin.woff2?url";
+import MarianneRegular from "~/assets/fonts/Marianne-Regular-latin.woff2?url";
 import type { Route } from "./+types/root";
 import "./main.css";
 
@@ -39,6 +39,7 @@ export function loader({ request }: Route.LoaderArgs) {
 
 // Polices Marianne utilisées dès le premier écran : sans préchargement, le navigateur ne les découvre qu'après
 // avoir lu le CSS, affiche d'abord la police de secours puis décale tout le texte à leur arrivée (CLS mobile).
+// Ce sont les versions réduites au latin déclarées dans main.css, trois fois plus légères que celles du DSFR.
 // dsfr.main.min.css est le bundle DSFR sans la variante legacy (navigateurs anciens) ni les règles d'impression :
 // celles-ci sont chargées à part en media="print" pour ne pas bloquer l'affichage à l'écran.
 export const links: Route.LinksFunction = () => [
