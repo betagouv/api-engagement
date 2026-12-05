@@ -932,11 +932,11 @@ describe("PUT /user-scoring/:userScoringId", () => {
     expect(brevoMock.sendTemplate).not.toHaveBeenCalled();
   });
 
-  it("should return 502 when Brevo contact creation fails", async () => {
+  it("should still send the mission email when Brevo contact creation fails", async () => {
     const userScoringId = await createUserScoring();
     await createStoredMatchingResult(userScoringId);
     const emailPublisher = await createEmailPublisher();
-    brevoMock.createOrUpdateContact.mockResolvedValueOnce({ ok: false, data: { message: "contact failed" } });
+    brevoMock.createOrUpdateContact.mockResolvedValueOnce({ ok: false, data: { code: "internal_server_error" } });
 
     const res = await postMissionEmailRequest().send({
       distinctId,
@@ -945,16 +945,15 @@ describe("PUT /user-scoring/:userScoringId", () => {
       userScoringId,
     });
 
-    expect(res.status).toBe(502);
+    expect(res.status).toBe(200);
     expect(res.body).toMatchObject({
-      ok: false,
-      code: "EMAIL_SEND_FAILED",
+      ok: true,
       data: {
         user_scoring_id: userScoringId,
-        email_sent: false,
+        email_sent: true,
       },
     });
-    expect(brevoMock.sendTemplate).not.toHaveBeenCalled();
+    expect(brevoMock.sendTemplate).toHaveBeenCalledTimes(1);
 
     const userScoring = await prisma.userScoring.findUniqueOrThrow({ where: { id: userScoringId } });
     expect(userScoring.distinctId).toBe(distinctId);
