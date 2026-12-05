@@ -41,6 +41,7 @@ COPY packages/taxonomy ./packages/taxonomy
 COPY packages/dto ./packages/dto
 RUN npm ci --workspace=plateform --omit=dev
 COPY --from=builder /workspace/plateform/build ./plateform/build
+COPY plateform/server.js ./plateform/server.js
 ENV NODE_ENV=production
 EXPOSE 8080
 WORKDIR /workspace/plateform
