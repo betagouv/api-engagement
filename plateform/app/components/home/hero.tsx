@@ -1,5 +1,6 @@
 import HeroBackgroundDesktop from "~/assets/images/home/hero-background-desktop.webp";
 import HeroBackgroundMobile from "~/assets/images/home/hero-background-mobile.webp";
+import HeroBackgroundMobileSmall from "~/assets/images/home/hero-background-mobile-780.webp";
 
 const CHIPS = [
   { icon: "fr-icon-team-line", className: "bg-green-bourgeon-975 text-[#4b9f6c]", label: "Rencontrer des nouvelles personnes" },
@@ -49,7 +50,18 @@ export default function Hero({ onStartQuiz }: HeroProps) {
 
       <picture className="-mt-20 block w-full lg:col-start-1 lg:row-start-1 lg:mt-0 lg:w-[61.1%] lg:max-w-220 lg:justify-self-end">
         <source media="(min-width: 64rem)" srcSet={HeroBackgroundDesktop} width={1760} height={1518} />
-        <img src={HeroBackgroundMobile} alt="" aria-hidden="true" width={1170} height={645} fetchPriority="high" className="h-auto w-full" />
+        {/* Version 780 px (31 Ko) pour les téléphones, 1 170 px (62 Ko) pour les tablettes : l'image occupe toute la largeur sous `lg`. */}
+        <img
+          src={HeroBackgroundMobileSmall}
+          srcSet={`${HeroBackgroundMobileSmall} 780w, ${HeroBackgroundMobile} 1170w`}
+          sizes="100vw"
+          alt=""
+          aria-hidden="true"
+          width={780}
+          height={430}
+          fetchPriority="high"
+          className="h-auto w-full"
+        />
       </picture>
     </section>
   );
