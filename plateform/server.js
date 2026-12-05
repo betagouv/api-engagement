@@ -14,15 +14,22 @@ const build = await import("./build/server/index.js");
 const app = express();
 app.disable("x-powered-by");
 
-// Les assets Vite sont à plat dans build/client/assets : un nom sans « / » ne peut pas sortir du dossier.
+// Les .br (~800 Ko au total) sont lus une fois au démarrage : une requête ne fait qu'une recherche dans cette table,
+// sans accès disque ni chemin construit à partir de l'URL.
+const BROTLI_ASSETS = new Map(
+  fs
+    .readdirSync(ASSETS_DIRECTORY)
+    .filter((file) => file.endsWith(".br"))
+    .map((file) => [`/${file.slice(0, -".br".length)}`, fs.readFileSync(path.join(ASSETS_DIRECTORY, file))]),
+);
+
 app.use("/assets", (req, res, next) => {
-  if (!/^\/[\w.-]+\.(css|js)$/.test(req.path) || req.acceptsEncodings("br") !== "br") return next();
-  const brotliFile = path.join(ASSETS_DIRECTORY, `${req.path}.br`);
-  if (!fs.existsSync(brotliFile)) return next();
+  const brotliContent = BROTLI_ASSETS.get(req.path);
+  if (!brotliContent || req.acceptsEncodings("br") !== "br") return next();
 
   res.type(path.extname(req.path));
-  res.set({ "Content-Encoding": "br", Vary: "Accept-Encoding" });
-  res.sendFile(brotliFile, { immutable: true, maxAge: "1y" });
+  res.set({ "Content-Encoding": "br", Vary: "Accept-Encoding", "Cache-Control": "public, max-age=31536000, immutable" });
+  res.send(brotliContent);
 });
 
 app.use(compression());
