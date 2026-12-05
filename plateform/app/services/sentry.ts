@@ -40,9 +40,10 @@ export const initSentry = () => {
     initialScope: { tags: { runtime: "client", service: "plateform" } },
     tracesSampleRate: ENV === "production" ? 0.1 : 1,
     // Erreurs injectées par les navigateurs intégrés des applis (Facebook, Instagram, WeChat…) et des extensions : pas notre code.
-    ignoreErrors: ["WebViewJavascriptBridge is not defined", "Java object is gone", "xbrowser is not defined"],
-    // Script de tracking API Engagement servi par app/ : sessionStorage interdit quand le navigateur bloque le stockage.
-    denyUrls: [/\/jstag\.js/],
+    ignoreErrors: ["WebViewJavascriptBridge is not defined", "Java object is gone", "xbrowser is not defined", "swbrowser is not defined"],
+    // Scripts tiers : tracking API Engagement servi par app/ (sessionStorage interdit quand le navigateur bloque le stockage)
+    // et chat Crisp (localStorage null en WebView, script tronqué sur réseau mobile).
+    denyUrls: [/\/jstag\.js/, /client\.crisp\.chat/],
     beforeSend(event, hint) {
       if (isAbortError(hint.originalException) || isAbortError(hint.syntheticException)) {
         return null;
