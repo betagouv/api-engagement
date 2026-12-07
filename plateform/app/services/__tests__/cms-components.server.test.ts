@@ -2,7 +2,8 @@ import { readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { CMS_COMPONENT_EXAMPLES } from "~/config/cms-components";
-import { dropIncomplete, getBlockSchema } from "~/services/cms-components.server";
+import { CMS_PAGE_TEMPLATES } from "~/config/cms-page-templates";
+import { dropIncomplete, getBlockSchema, getContentTypeSchema } from "~/services/cms-components.server";
 
 describe("composants du CMS", () => {
   it("donne un exemple à chaque bloc déclaré dans Strapi", () => {
@@ -18,6 +19,17 @@ describe("composants du CMS", () => {
     expect(background).toMatchObject({ required: true, options: ["creme", "galet"], defaultValue: "galet" });
     const slots = schema?.fields.find((field) => field.name === "slots");
     expect(slots?.children.map((field) => field.name)).toEqual(["dispositif", "domaineEngagement"]);
+  });
+});
+
+describe("modèles de page", () => {
+  // Les zones automatiques peuvent citer les champs d'un autre content-type (ex. cartes de la Page Dispositifs).
+  it("ne cite dans les zones saisies que des champs du content-type", () => {
+    for (const template of CMS_PAGE_TEMPLATES.filter(({ contentType }) => contentType)) {
+      const names = getContentTypeSchema(template.contentType!)?.fields.map((field) => field.name) ?? [];
+      const own = template.zones.filter(({ source }) => source !== "auto").flatMap(({ fields }) => fields ?? []);
+      expect({ template: template.id, missing: own.filter((field) => !names.includes(field)) }).toEqual({ template: template.id, missing: [] });
+    }
   });
 });
 

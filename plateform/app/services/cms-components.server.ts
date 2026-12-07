@@ -10,10 +10,13 @@ type StrapiAttribute = {
   min?: number;
   max?: number;
   description?: string;
+  target?: string;
 };
 type StrapiComponent = { info: { displayName: string; description?: string }; attributes: Record<string, StrapiAttribute> };
 
 const SCHEMAS = import.meta.glob<StrapiComponent>("../../../cms/src/components/*/*.json", { eager: true, import: "default" });
+// Content-types (page, article, dispositif…) : même forme que les composants (`info` + `attributes`).
+const CONTENT_TYPES = import.meta.glob<StrapiComponent>("../../../cms/src/api/*/content-types/*/schema.json", { eager: true, import: "default" });
 
 export type CmsComponentField = {
   name: string;
@@ -53,6 +56,11 @@ const describeType = (attribute: StrapiAttribute) => {
   if (attribute.type === "string") return "Texte court";
   if (attribute.type === "boolean") return "Oui / non";
   if (attribute.type === "enumeration") return "Liste de choix";
+  if (attribute.type === "uid") return "Identifiant d'URL";
+  if (attribute.type === "date") return "Date";
+  if (attribute.type === "integer") return "Nombre";
+  if (attribute.type === "relation") return `Lien vers des contenus « ${attribute.target?.split(".").pop()} »`;
+  if (attribute.type === "dynamiczone") return "Zone de blocs (voir l'onglet « Blocs »)";
   return attribute.type;
 };
 
@@ -75,6 +83,12 @@ const toFields = (schema: StrapiComponent): CmsComponentField[] =>
 
 export const getBlockSchema = (uid: string): CmsComponentSchema | null => {
   const schema = getSchema(uid);
+  if (!schema) return null;
+  return { displayName: schema.info.displayName, description: schema.info.description ?? null, fields: toFields(schema) };
+};
+
+export const getContentTypeSchema = (name: string): CmsComponentSchema | null => {
+  const schema = CONTENT_TYPES[`../../../cms/src/api/${name}/content-types/${name}/schema.json`];
   if (!schema) return null;
   return { displayName: schema.info.displayName, description: schema.info.description ?? null, fields: toFields(schema) };
 };
