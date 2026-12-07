@@ -14,19 +14,22 @@ export default function Accordion({
   linkLabel,
   linkUrl,
   teamPhotos,
+  left = false,
 }: {
   title: ReactNode;
   questions: AccordionQuestion[];
   linkLabel: string | null;
   linkUrl: string | null;
   teamPhotos: CmsMedia[];
+  // Aligné à gauche (pages dispositif) : équipe sur une ligne.
+  left?: boolean;
 }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const id = useId();
 
   return (
-    <section className="fr-container flex flex-col items-center gap-10 md:gap-14">
-      <h2 className="fr-h2 mb-0! text-center">{title}</h2>
+    <section className={`fr-container flex flex-col ${left ? "items-start gap-8" : "items-center gap-10 md:gap-14"}`}>
+      <h2 className={`fr-h2 mb-0! ${left ? "" : "text-center"}`}>{title}</h2>
 
       <div className="fr-accordions-group w-full lg:max-w-5xl">
         {questions.map((item, index) => {
@@ -54,7 +57,7 @@ export default function Accordion({
       )}
 
       {teamPhotos.length > 0 && (
-        <div className="flex flex-col items-center gap-4 text-center">
+        <div className={`flex gap-4 ${left ? "flex-col items-start md:flex-row md:items-center" : "flex-col items-center text-center"}`}>
           <div className="flex">
             {teamPhotos.map((photo) => (
               <img key={photo.url} src={photo.url} alt="" loading="lazy" className="bg-beige-gris-galet-850 -mr-2 size-14 rounded-full object-cover last:mr-0" />

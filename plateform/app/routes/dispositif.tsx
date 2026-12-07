@@ -5,6 +5,7 @@ import { PICTOGRAMS } from "~/components/cms/pictograms";
 import { useCmsBlocksContext } from "~/components/cms/use-cms-blocks-context";
 import TableOfContents from "~/components/dispositifs/table-of-contents";
 import Breadcrumb from "~/components/ui/breadcrumb";
+import Carousel from "~/components/ui/carousel";
 import { loadCmsBlocksData } from "~/services/cms-blocks.server";
 import { getCmsDispositif, getCmsDispositifList, isCmsPreview } from "~/services/cms.server";
 import { dispositifPath } from "~/utils/dispositifs";
@@ -54,15 +55,22 @@ export default function Dispositif() {
 
   return (
     <main id="contenu" tabIndex={-1}>
-      <header className="flow-root bg-brown-cafe-creme-975 pb-8 md:pb-12">
-        <div className="fr-container lg:flex lg:items-center lg:gap-12">
-          <div className="lg:max-w-200 lg:flex-1">
+      {/* Sous le desktop, l'image du hero est collée en bas du bandeau (mobile : sous le texte ; tablette : à droite). */}
+      <header className={`flow-root bg-brown-cafe-creme-975 ${heroImage ? "lg:pb-12" : "pb-8 md:pb-12"}`}>
+        <div className="fr-container md:flex md:items-end md:gap-8 lg:items-center lg:gap-12">
+          <div className={`md:flex-1 lg:max-w-200 ${heroImage ? "pb-8 md:pb-12 lg:pb-0" : ""}`}>
             <Breadcrumb items={[{ label: "Accueil", to: "/" }, { label: "Les dispositifs", to: "/dispositifs" }, { label: dispositif.name }]} />
             <h1 className="fr-mb-2w">{dispositif.title}</h1>
             <p className="fr-text--lead fr-mb-0">{dispositif.chapeau}</p>
           </div>
           {heroImage && (
-            <img src={heroImage.url} alt="" width={heroImage.width ?? undefined} height={heroImage.height ?? undefined} className="hidden h-auto w-full max-w-116 lg:block" />
+            <img
+              src={heroImage.url}
+              alt=""
+              width={heroImage.width ?? undefined}
+              height={heroImage.height ?? undefined}
+              className="hidden h-auto w-1/2 max-w-116 md:block lg:w-full"
+            />
           )}
           {heroImageMobile && (
             <img
@@ -70,25 +78,32 @@ export default function Dispositif() {
               alt=""
               width={heroImageMobile.width ?? undefined}
               height={heroImageMobile.height ?? undefined}
-              className="mx-auto mt-6 block h-auto w-full max-w-116 lg:hidden"
+              className="mx-auto block h-auto w-full max-w-116 md:hidden"
             />
           )}
         </div>
       </header>
 
       {keyFigures.length > 0 && (
-        <div className="fr-container pt-8 md:pt-15">
-          <ul className="fr-raw-list grid gap-4 md:grid-cols-3">
+        <div className="fr-container pt-2 md:pt-15">
+          {/* Carrousel sur mobile, grille de 3 à partir de la tablette. */}
+          <Carousel
+            label="Chiffres clés"
+            previousLabel="Chiffres clés précédents"
+            nextLabel="Chiffres clés suivants"
+            listClassName="md:grid md:grid-cols-3 md:gap-4! md:mx-0! md:px-0! md:py-0!"
+            itemClassName="w-70.5 md:w-auto"
+          >
             {keyFigures.map((figure) => (
-              <li key={figure.value} className="flex flex-col items-start gap-1 border border-border-default-grey px-5 py-4">
+              <div key={figure.value} className="flex h-full flex-col items-start gap-1 border border-border-default-grey px-5 py-4">
                 <span className="flex size-9 items-center justify-center rounded-full bg-blue-ecume-975">
                   <img src={PICTOGRAMS[figure.icon]} alt="" className="size-6" />
                 </span>
                 <p className="fr-h6 mb-0!">{figure.value}</p>
                 {figure.detail && <p className="fr-text--xs mb-0! text-mention-grey">{figure.detail}</p>}
-              </li>
+              </div>
             ))}
-          </ul>
+          </Carousel>
         </div>
       )}
 
@@ -139,7 +154,7 @@ export default function Dispositif() {
               event.preventDefault();
               context.onStartQuiz("bottom_cta");
             }}
-            className="fr-btn fr-btn--secondary fr-btn--lg"
+            className="fr-btn fr-btn--secondary fr-btn--lg w-full! justify-center md:w-auto!"
           >
             {context.ctaLabel ?? "Trouver ma mission"}
           </Link>
