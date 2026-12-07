@@ -19,7 +19,7 @@ export default function Quotes({ quotes }: { quotes: Quote[] }) {
         label="Témoignages"
         previousLabel="Témoignages précédents"
         nextLabel="Témoignages suivants"
-        listClassName="lg:grid lg:grid-cols-2 lg:mx-0! lg:px-0!"
+        listClassName="py-1! lg:grid lg:grid-cols-2 lg:mx-0! lg:px-0!"
         itemClassName="w-79.5 md:w-110.5 lg:w-auto"
       >
         {quotes.map((quote) => (
