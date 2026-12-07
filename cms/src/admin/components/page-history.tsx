@@ -3,7 +3,7 @@ import { ClockCounterClockwise } from "@strapi/icons";
 import { useFetchClient, useNotification } from "@strapi/strapi/admin";
 import { useCallback, useEffect, useState } from "react";
 
-const HISTORY_UIDS = ["api::page.page", "api::article.article"];
+const HISTORY_UIDS = ["api::page.page", "api::article.article", "api::dispositif.dispositif"];
 const VERSION_UID = "api::page-version.page-version";
 
 type Version = { documentId: string; action: string; author: string | null; createdAt: string; snapshot: Record<string, unknown> };

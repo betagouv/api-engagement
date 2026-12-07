@@ -1,0 +1,1166 @@
+{
+  "name": "Service Civique",
+  "slug": "service-civique",
+  "order": 1,
+  "cardImage": {
+    "upload": "dispositifs/service-civique-carte.png"
+  },
+  "cardDescription": "Une mission utile à temps plein, sans diplôme ni expérience requis.",
+  "cardTags": "16 – 25 ans\n6 à 12 mois\n24 h min. / sem.\nAvec indemnisation",
+  "logo": {
+    "upload": "dispositifs/service-civique-logo.png"
+  },
+  "title": "Le Service Civique, 6 à 12 mois sur une mission utile et indemnisée",
+  "chapeau": "Une mission d'intérêt général dans une association, une collectivité ou un service public, en France ou à l'étranger. Pas besoin de diplôme, ta motivation suffit.",
+  "heroImage": {
+    "upload": "dispositifs/service-civique-hero.png"
+  },
+  "keyFigures": [
+    {
+      "icon": "calendar",
+      "value": "6 à 12 mois",
+      "detail": "selon la mission"
+    },
+    {
+      "icon": "self_training",
+      "value": "24 h min. / semaine",
+      "detail": "compatible avec des études"
+    },
+    {
+      "icon": "money",
+      "value": "619,83 € net / mois",
+      "detail": "jusqu'à 734,68 € selon ta situation"
+    }
+  ],
+  "seoTitle": "Service Civique : conditions, indemnité, durée | TrouveTaMission.gouv.fr",
+  "seoDescription": "Le Service Civique, c'est 6 à 12 mois sur une mission d'intérêt général indemnisée, de 16 à 25 ans, sans diplôme. Conditions, indemnité, durée, candidature : on t'explique tout.",
+  "blocks": [
+    {
+      "__component": "blocks.rich-text",
+      "title": "Est-ce que c'est pour moi ?",
+      "body": [
+        {
+          "type": "list",
+          "format": "unordered",
+          "children": [
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Tu as entre 16 et 25 ans",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " : jusqu'à 30 ans si tu es en situation de handicap."
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Pas besoin de diplôme ni d'expérience",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " : ta motivation suffit."
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Tu es de nationalité française, ressortissant de l'Union européenne",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " ou tu résides en France de façon régulière."
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Tu peux étudier ou travailler à côté",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": ", si ton emploi du temps le permet."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Le Service Civique est un engagement volontaire de 6 à 12 mois, ouvert à tous les jeunes de 16 à 25 ans (jusqu'à 30 ans pour les jeunes en situation de handicap), sans condition de diplôme ni d'expérience. Les volontaires réalisent une mission d'intérêt général indemnisée d'au moins 24 h par semaine dans une association, une collectivité ou un service public, en France ou à l'étranger."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "__component": "blocks.rich-text",
+      "title": "C'est quoi un volontaire en Service Civique ?",
+      "body": [
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Un volontaire en Service Civique est un jeune de 16 à 25 ans (jusqu'à 30 ans pour les personnes en situation de handicap) qui donne 6 à 12 mois de son temps à une mission d'intérêt général (dans une association, une collectivité ou un service public) et qui touche une indemnité mensuelle pour ça. Aider des élèves à reprendre confiance en eux, animer des ateliers numériques pour des personnes âgées… Le Service Civique, c'est ça et bien plus encore ! On te fait la visite ?"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Uno.",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " Sache que pour faire un Service Civique, tu n'as besoin ni de diplôme, ni d'expérience, ni d'un CV de 4 km. On te demande surtout d'avoir envie d'être utile pendant quelques mois. Tu peux faire ton Service Civique après le bac, pendant une année de césure, à la fin de tes études ou à un moment où tu cherches ta voie, cela ne regarde que toi."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Deuxio.",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " Sache que tu ne te lances pas seul. Dans ta structure, un tuteur t'accompagne du premier au dernier jour : il t'aide à prendre tes marques, fait le point avec toi régulièrement et prépare avec toi la suite de ta mission. Tu travailles aux côtés de l'équipe en place, et souvent avec d'autres volontaires (des jeunes qui font leur Service Civique dans la même organisation ou ailleurs)."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "La preuve que l'engagement nous traverse : chez les 18-28 ans, 51 % ont déjà agi pour une cause de société (baromètre du pouvoir d'agir, Ticket for Change, 2026) : autour de toi, il y a sans doute plein de jeunes qui ont déjà sauté le pas. 😉"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "__component": "blocks.missions",
+      "title": "Quelques missions de Service Civique",
+      "description": "Des missions près de chez toi, dans tous les domaines.",
+      "slots": [
+        {
+          "dispositif": "service_civique",
+          "domaineEngagement": "solidarite_inclusion"
+        },
+        {
+          "dispositif": "service_civique",
+          "domaineEngagement": "education"
+        },
+        {
+          "dispositif": "service_civique",
+          "domaineEngagement": "environnement_animaux"
+        }
+      ],
+      "fillWithRandom": false,
+      "ctaLabel": "Voir toutes les missions de Service Civique",
+      "ctaUrl": "/missions?dispositif=service_civique",
+      "background": "creme"
+    },
+    {
+      "__component": "blocks.rich-text",
+      "title": "Qu'est-ce que le Service Civique ?",
+      "body": [
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Le Service Civique est un engagement volontaire en faveur de l'intérêt général. Il est ouvert aux 16-25 ans (et jusqu'à 30 ans pour les jeunes en situation de handicap), sans condition de diplôme, et il est indemnisé par l'État. C'est la loi qui l'encadre (Code du service national). Il est piloté par l'Agence du Service Civique, qui donne un agrément aux organismes qui ont le droit d'accueillir des volontaires."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Concrètement, tu signes un contrat d'engagement de Service Civique avec un organisme d'accueil agréé : une association, une mairie, un établissement public, un service de l'État… Tu as un statut qui n'existe que pour le Service Civique : tu n'es ni salarié, ni stagiaire, ni bénévole, tu es volontaire. Tu es affilié à la Sécurité sociale. Et un tuteur t'accompagne du début à la fin de ta mission."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Les missions touchent neuf grands domaines : solidarité, santé, éducation pour tous, culture et loisirs, sport, environnement, mémoire et citoyenneté, développement international et action humanitaire, intervention d'urgence en cas de crise."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "__component": "blocks.rich-text",
+      "title": "Service Civique, bénévolat, engagement en uniforme : quelles différences ?",
+      "body": [
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Il existe une dizaine de dispositifs publics d'engagement, et aucune porte d'entrée commune. TrouveTaMission.gouv.fr les réunit au même endroit pour t'aider à y voir clair comme de l'eau de roche."
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "format": "unordered",
+          "children": [
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Bénévolat",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " : à ton rythme, de quelques heures à plusieurs années ; libre, sans contrat, sans hiérarchie ; aucune rémunération."
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Service Civique",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " : 6 à 12 mois, 24 h par semaine minimum ; contrat d'engagement avec un organisme agréé, un tuteur ; indemnité mensuelle de 619,83 € net."
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Sapeur-pompier volontaire",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " : 5 ans renouvelables ; engagement avec le SDIS, formation obligatoire ; indemnités horaires (vacations)."
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Réserves (armées, police, gendarmerie)",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " : quelques jours par an, sur contrat ; statut réglementé, hiérarchie, formation obligatoire ; indemnité, vacation ou solde selon le corps."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "__component": "blocks.rich-text",
+      "title": "Qui peut faire un Service Civique ? Conditions pour devenir volontaire",
+      "body": [
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "Âge et conditions pour faire un Service Civique"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Tu peux faire un Service Civique "
+            },
+            {
+              "type": "text",
+              "text": "de 16 à 25 ans",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": ", jusqu'à la veille de tes 26 ans. Si tu es en situation de handicap reconnue (MDPH, RQTH, AAH, PCH ou pension d'invalidité), tu peux le faire "
+            },
+            {
+              "type": "text",
+              "text": "jusqu'à 30 ans",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " (veille des 31 ans). Les conditions à connaître :"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "format": "unordered",
+          "children": [
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "si tu as moins de 18 ans, il faut l'accord de tes parents ou de ton représentant légal"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "une visite médicale a lieu avant la signature du contrat"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "tu ne peux faire qu'un seul Service Civique dans ta vie"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "un extrait de casier judiciaire est demandé seulement pour les missions auprès d'enfants ou de personnes vulnérables"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "Service Civique : profils, prérequis, nationalité"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Pour faire un Service Civique, aucun diplôme, aucune expérience et aucune compétence particulière ne sont exigés. Les organismes cherchent avant tout ta motivation. Lycéen, étudiant, jeune diplômé, demandeur d'emploi ou en pleine réorientation : tous les profils sont les bienvenus. Si tu as besoin d'aide pour te lancer, ta Mission Locale peut t'accompagner."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Tu peux faire un Service Civique si tu es :"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "format": "unordered",
+          "children": [
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "de nationalité française"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "ressortissant d'un pays de l'Union européenne, de l'Espace économique européen ou de la Suisse"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "d'une autre nationalité, à condition de vivre en France depuis plus d'un an avec un titre de séjour valable"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "__component": "blocks.rich-text",
+      "title": "En quoi consistent les missions de Service Civique ?",
+      "body": [
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Une mission de Service Civique vient en renfort des professionnels de la structure. Elle ne remplace pas un emploi. Tu fais des choses concrètes, sur le terrain, en équipe. Quelques exemples :"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "format": "unordered",
+          "children": [
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Accompagner des élèves dans leurs devoirs et leur redonner confiance"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Aider des personnes âgées à utiliser le numérique (démarches en ligne, visio avec la famille)"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Sensibiliser les habitants d'un quartier au tri et à la réduction des déchets"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Animer des activités sportives pour des enfants en situation de handicap"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Aider à l'accueil et à l'orientation dans une épicerie solidaire"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Faire connaître les gestes de premiers secours et la prévention des risques"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Participer à l'organisation d'un festival ou à la médiation dans un musée"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Faire vivre la mémoire locale auprès des jeunes générations"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Tu choisis ta mission selon ce qui te plaît, ce qui te questionne ou le métier que tu as envie de découvrir."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "__component": "blocks.rich-text",
+      "title": "Quelle indemnité pour un Service Civique ?",
+      "body": [
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "En 2026, un volontaire en Service Civique touche "
+            },
+            {
+              "type": "text",
+              "text": "619,83 € net par mois",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": ". Cette somme est composée de deux parts :"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "format": "unordered",
+          "children": [
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "504,98 €",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " versés par l'État"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "114,85 €",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " versés par l'organisme d'accueil, en argent ou en nature (tickets repas, titre de transport…)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Tu peux toucher "
+            },
+            {
+              "type": "text",
+              "text": "114,95 € de plus par mois",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " si tu es bénéficiaire du RSA (ou si ton foyer l'est) ou si tu es boursier de l'enseignement supérieur (échelons 5 à 7). Dans ce cas, ton indemnité monte jusqu'à "
+            },
+            {
+              "type": "text",
+              "text": "734,68 € net par mois",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": "."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Bon à savoir sur l'indemnité :"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "format": "unordered",
+          "children": [
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "elle "
+                },
+                {
+                  "type": "text",
+                  "text": "n'est pas imposable",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " et n'est pas à déclarer à la CAF (à vérifier sur "
+                },
+                {
+                  "type": "link",
+                  "url": "https://www.caf.fr",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "caf.fr"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " pour les APL)"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "elle "
+                },
+                {
+                  "type": "text",
+                  "text": "se cumule avec tes études",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " et avec une bourse"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "elle "
+                },
+                {
+                  "type": "text",
+                  "text": "se cumule avec l'AAH",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " (Allocation aux adultes handicapés), sauf pour une mission de 3 mois ou plus à l'étranger"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "elle "
+                },
+                {
+                  "type": "text",
+                  "text": "ne se cumule pas avec le RSA",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": ", qui est suspendu pendant la mission puis reprend à la fin"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "ta mission compte pour ta retraite, avec des trimestres validés"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "__component": "blocks.rich-text",
+      "title": "Combien de temps dure un Service Civique ?",
+      "body": [
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Un Service Civique dure "
+            },
+            {
+              "type": "text",
+              "text": "de 6 à 12 mois",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": ", sans interruption, avec "
+            },
+            {
+              "type": "text",
+              "text": "24 heures par semaine au minimum",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": ". Si tu es majeur, ta mission peut aller jusqu'à 48 heures par semaine. Si tu es mineur, elle est limitée à 35 heures par semaine. Tu as aussi droit à 2 jours de congés par mois."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Avec un minimum de 24 heures par semaine, tu peux faire ton Service Civique en même temps que tes études ou un petit boulot. Ton emploi du temps se construit avec ton organisme d'accueil au moment de signer le contrat."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Pendant ta mission, "
+            },
+            {
+              "type": "text",
+              "text": "tu suis une formation civique et citoyenne d'au moins deux jours",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": ", dont la formation aux premiers secours (PSC). Encore des apprentissages utiles toute la vie !"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "__component": "blocks.rich-text",
+      "title": "Peut-on faire un Service Civique à l'étranger ?",
+      "body": [
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Oui, tu peux faire ton Service Civique à l'international. Certains organismes agréés proposent des missions à l'étranger, dans la solidarité internationale, l'éducation, la culture ou l'environnement. En plus de ton indemnité, l'organisme d'accueil peut prendre en charge une partie de tes frais (voyage, logement), selon la mission. Deux exemples :"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "format": "unordered",
+          "children": [
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "En Allemagne, avec l'Office franco-allemand pour la jeunesse (OFAJ)",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " : des missions de 10 à 12 mois dans une école, une université, une association ou une collectivité. Tes frais de voyage sont pris en charge. Un niveau d'allemand intermédiaire est souvent demandé."
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Au Québec et au-delà, avec l'Office franco-québécois pour la jeunesse (OFQJ)",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " : des missions de 6 à 12 mois au Québec, ailleurs au Canada, en Amérique latine ou dans les Caraïbes."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "__component": "blocks.rich-text",
+      "title": "Comment candidater à un Service Civique ?",
+      "body": [
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Pour faire un Service Civique c'est pas sorcier, tu passes par quatre étapes :"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "format": "ordered",
+          "children": [
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Tu trouves une mission",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " qui te plaît, près de chez toi ou ailleurs, sur "
+                },
+                {
+                  "type": "link",
+                  "url": "/",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "TrouveTaMission.gouv.fr"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Tu candidates en ligne",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " sur la fiche de la mission, sur le site "
+                },
+                {
+                  "type": "link",
+                  "url": "https://www.service-civique.gouv.fr",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "service-civique.gouv.fr"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ". Tu n'as besoin ni de CV ni de lettre de motivation"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Tu passes un entretien",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " avec l'organisme d'accueil, qui te répond en général dans le mois"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Tu fais ta visite médicale, tu signes ton contrat",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " et tu commences ta mission avec ton tuteur"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Petit conseil : tu peux candidater à plusieurs missions en même temps pour augmenter tes chances."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "__component": "blocks.rich-text",
+      "title": "Après un Service Civique : ce que ça t'apporte",
+      "body": [
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Un Service Civique t'apporte une vraie expérience à mettre sur ton CV. Tu as tenu un rôle dans une équipe, tu t'es organisé, tu as sans doute accueilli du public et pris des responsabilités. À la fin de ta mission, ton organisme d'accueil te remet "
+            },
+            {
+              "type": "text",
+              "text": "une attestation et un bilan de tes compétences",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": ", que tu remplis avec ton tuteur."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Ce que tu peux faire de ce sésame ensuite :"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "format": "unordered",
+          "children": [
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "ajouter des crédits à tes études",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " : beaucoup d'établissements du supérieur peuvent valider des crédits ECTS pour ton Service Civique, si tu en fais la demande"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "te former",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " : ton Service Civique te donne 240 € sur ton Compte d'engagement citoyen, à utiliser via ton CPF"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "obtenir un diplôme grâce à ton expérience",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " : ton Service Civique peut servir dans un dossier de VAE (validation des acquis de l'expérience)"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "valoriser cette expérience",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " dans tes futurs entretiens et dans ton CV : la base de la base !"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "2/3 des recruteurs",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " estiment que la mention du Service Civique dans un CV peut les inciter à recruter un candidat. (Ipsos/ASC, 2024)"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Beaucoup de volontaires découvrent un métier ou un secteur pendant leur mission. D'autres ressortent surtout avec plus de confiance en eux et une idée plus claire de ce qu'ils veulent (ou ne veulent pas) faire. Les deux comptent autant. Et si tu as envie de continuer, tu peux aussi poursuivre ton engagement avec du bénévolat, devenir sapeur-pompier volontaire ou réserviste."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "__component": "blocks.accordion",
+      "title": "Faire un Service Civique, les questions fréquentes",
+      "questions": [
+        {
+          "question": "Le Service Civique est-il payé ?",
+          "answer": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Oui : tu touches une indemnité de "
+                },
+                {
+                  "type": "text",
+                  "text": "619,83 € net par mois",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": ", versée par l'État et par ton organisme d'accueil. Elle peut monter jusqu'à 734,68 € selon ta situation."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "question": "Peux-tu faire un Service Civique à 16 ans ?",
+          "answer": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Oui, le Service Civique est ouvert dès 16 ans. Si tu as moins de 18 ans, il faut l'accord de tes parents ou de ton représentant légal, et ta mission est limitée à 35 heures par semaine."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "question": "Peux-tu faire un Service Civique pendant tes études ?",
+          "answer": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Oui : avec un minimum de 24 heures par semaine, ton emploi du temps se construit avec ton organisme d'accueil au moment de signer le contrat. L'indemnité se cumule avec tes études et avec une bourse."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "question": "Peux-tu faire plusieurs Services Civiques ?",
+          "answer": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Non, tu ne peux faire qu'un seul Service Civique dans ta vie. Tu peux ensuite poursuivre ton engagement avec du bénévolat, devenir sapeur-pompier volontaire ou réserviste."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "question": "Qui gère le Service Civique ?",
+          "answer": [
+            {
+              "type": "paragraph",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Le Service Civique est encadré par la loi (Code du service national) et piloté par l'Agence du Service Civique, qui donne un agrément aux organismes qui ont le droit d'accueillir des volontaires."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
