@@ -58,6 +58,12 @@
       ]
     },
     {
+      "__component": "blocks.image",
+      "image": {
+        "upload": "dispositifs/service-civique-equipe.webp"
+      }
+    },
+    {
       "__component": "blocks.rich-text",
       "title": null,
       "body": [
@@ -74,14 +80,15 @@
     },
     {
       "__component": "blocks.rich-text",
-      "title": "C'est quoi un volontaire en Service Civique ?",
+      "title": "C'est quoi un volontaire en ==Service Civique== ?",
       "body": [
         {
           "type": "paragraph",
           "children": [
             {
               "type": "text",
-              "text": "Un volontaire en Service Civique est un jeune de 16 à 25 ans (jusqu'à 30 ans pour les personnes en situation de handicap) qui donne 6 à 12 mois de son temps à une mission d'intérêt général (dans une association, une collectivité ou un service public) et qui touche une indemnité mensuelle pour ça. Aider des élèves à reprendre confiance en eux, animer des ateliers numériques pour des personnes âgées… Le Service Civique, c'est ça et bien plus encore ! On te fait la visite ?"
+              "text": "Un volontaire en Service Civique est un jeune de 16 à 25 ans (jusqu'à 30 ans pour les personnes en situation de handicap) qui donne 6 à 12 mois de son temps à une mission d'intérêt général (dans une association, une collectivité ou un service public) et qui touche une indemnité mensuelle pour ça. Aider des élèves à reprendre confiance en eux, animer des ateliers numériques pour des personnes âgées… Le Service Civique, c'est ça et bien plus encore ! On te fait la visite ?",
+              "bold": true
             }
           ]
         },
@@ -122,7 +129,8 @@
             }
           ]
         }
-      ]
+      ],
+      "highlightColor": "vert"
     },
     {
       "__component": "blocks.missions",
@@ -150,7 +158,7 @@
     },
     {
       "__component": "blocks.rich-text",
-      "title": "Qu'est-ce que le Service Civique ?",
+      "title": "Qu'est-ce que le ==Service Civique== ?",
       "body": [
         {
           "type": "paragraph",
@@ -179,7 +187,8 @@
             }
           ]
         }
-      ]
+      ],
+      "highlightColor": "jaune"
     },
     {
       "__component": "blocks.quote",
@@ -198,7 +207,7 @@
     },
     {
       "__component": "blocks.rich-text",
-      "title": "Service Civique, bénévolat, engagement en uniforme : quelles différences ?",
+      "title": "Service Civique, bénévolat, engagement en uniforme : ==quelles différences ?==",
       "body": [
         {
           "type": "paragraph",
@@ -209,7 +218,8 @@
             }
           ]
         }
-      ]
+      ],
+      "highlightColor": "vert"
     },
     {
       "__component": "blocks.table",
@@ -262,7 +272,7 @@
           "children": [
             {
               "type": "text",
-              "text": "Âge et conditions pour faire un Service Civique"
+              "text": "==Âge et conditions== pour faire un Service Civique"
             }
           ]
         },
@@ -334,14 +344,22 @@
               ]
             }
           ]
-        },
+        }
+      ],
+      "highlightColor": "jaune"
+    },
+    {
+      "__component": "blocks.rich-text",
+      "title": null,
+      "highlightColor": "vert",
+      "body": [
         {
           "type": "heading",
           "level": 2,
           "children": [
             {
               "type": "text",
-              "text": "Service Civique : profils, prérequis, nationalité"
+              "text": "Service Civique : ==profils, prérequis, nationalité=="
             }
           ]
         },
@@ -400,7 +418,7 @@
     },
     {
       "__component": "blocks.rich-text",
-      "title": "En quoi consistent les missions de Service Civique ?",
+      "title": "En quoi consistent ==les missions== de Service Civique ?",
       "body": [
         {
           "type": "paragraph",
@@ -498,11 +516,12 @@
             }
           ]
         }
-      ]
+      ],
+      "highlightColor": "jaune"
     },
     {
       "__component": "blocks.rich-text",
-      "title": "Quelle indemnité pour un Service Civique ?",
+      "title": "Quelle ==indemnité== pour un Service Civique ?",
       "body": [
         {
           "type": "paragraph",
@@ -693,11 +712,35 @@
             }
           ]
         }
-      ]
+      ],
+      "highlightColor": "vert"
     },
     {
       "__component": "blocks.rich-text",
-      "title": "Combien de temps dure un Service Civique ?",
+      "title": null,
+      "highlightColor": "jaune",
+      "body": [
+        {
+          "type": "heading",
+          "level": 1,
+          "children": [
+            {
+              "type": "text",
+              "text": "==Combien de temps== dure un Service Civique ?"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "__component": "blocks.image",
+      "image": {
+        "upload": "dispositifs/service-civique-duree.webp"
+      }
+    },
+    {
+      "__component": "blocks.rich-text",
+      "title": null,
       "body": [
         {
           "type": "paragraph",
@@ -735,7 +778,8 @@
             }
           ]
         }
-      ]
+      ],
+      "highlightColor": "jaune"
     },
     {
       "__component": "blocks.callout",
@@ -763,7 +807,7 @@
     },
     {
       "__component": "blocks.rich-text",
-      "title": "Peut-on faire un Service Civique à l'étranger ?",
+      "title": "Peut-on faire un Service Civique ==à l'étranger== ?",
       "body": [
         {
           "type": "paragraph",
@@ -808,11 +852,12 @@
             }
           ]
         }
-      ]
+      ],
+      "highlightColor": "vert"
     },
     {
       "__component": "blocks.rich-text",
-      "title": "Comment candidater à un Service Civique ?",
+      "title": "==Comment candidater== à un Service Civique ?",
       "body": [
         {
           "type": "paragraph",
@@ -918,7 +963,8 @@
             }
           ]
         }
-      ]
+      ],
+      "highlightColor": "jaune"
     },
     {
       "__component": "blocks.cta-banner",
@@ -928,7 +974,7 @@
     },
     {
       "__component": "blocks.rich-text",
-      "title": "Après un Service Civique : ce que ça t'apporte",
+      "title": "Après un Service Civique : ==ce que ça t'apporte==",
       "body": [
         {
           "type": "paragraph",
@@ -1019,7 +1065,8 @@
             }
           ]
         }
-      ]
+      ],
+      "highlightColor": "vert"
     },
     {
       "__component": "blocks.callout",
@@ -1067,7 +1114,7 @@
     },
     {
       "__component": "blocks.accordion",
-      "title": "Faire un Service Civique, les questions fréquentes",
+      "title": "Faire un ==Service Civique==, les questions fréquentes",
       "questions": [
         {
           "question": "Le Service Civique est-il payé ?",
