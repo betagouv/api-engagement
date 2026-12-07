@@ -1,4 +1,4 @@
-import { getCmsBlogSitemapUrls } from "~/services/cms.server";
+import { getCmsBlogSitemapUrls, getCmsDispositifSitemapUrls } from "~/services/cms.server";
 
 const SITE_URL = "https://trouvetamission.gouv.fr";
 
@@ -7,11 +7,13 @@ const SITE_URL = "https://trouvetamission.gouv.fr";
 // Un sitemap ne liste que des pages indexables. Exclus volontairement : quiz, /results/*, /missions (noindex), fiches mission
 // (/missions/:id, sujet SEO à part), pages légales et plan du site (noindex), et toute URL avec filtres (?domaine_engagement=…).
 // Le blog (CMS) s'y ajoute : liste, catégories (première page) et articles, hors articles en noindex ; une catégorie sans article publié est absente.
+// Les dispositifs (CMS) aussi : liste et pages, hors dispositifs en noindex.
 // lastmod : uniquement une vraie date connue, jamais une date bidon commune à toutes les pages.
 const PUBLIC_PAGES: { path: string; lastmod?: string }[] = [{ path: "/" }];
 
 export async function loader() {
-  const urls = [...PUBLIC_PAGES, ...(await getCmsBlogSitemapUrls())]
+  const [blogUrls, dispositifUrls] = await Promise.all([getCmsBlogSitemapUrls(), getCmsDispositifSitemapUrls()]);
+  const urls = [...PUBLIC_PAGES, ...blogUrls, ...dispositifUrls]
     .map(({ path, lastmod }) => `  <url>\n    <loc>${SITE_URL}${path}</loc>${lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ""}\n  </url>`)
     .join("\n");
 

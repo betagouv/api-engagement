@@ -1,7 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 
 import { dropIncomplete } from "~/services/cms-components.server";
-import type { CmsArticle, CmsMedia, CmsPage, CmsTag } from "~/types/cms";
+import type { CmsArticle, CmsDispositif, CmsDispositifsPage, CmsMedia, CmsPage, CmsTag } from "~/types/cms";
 
 // Client serveur du CMS (Strapi) : lit les landings depuis les loaders SSR. Jamais importé côté navigateur (`.server`).
 // Sans CMS_API_TOKEN, le CMS est considéré comme non configuré (ex. environnement sans CMS) : les landings répondent 404.
@@ -25,12 +25,13 @@ export function isCmsPreview(searchParams: URLSearchParams): boolean {
 // pouvoir faire grossir la mémoire du serveur.
 const CACHE_TTL_MS = 60_000;
 export const CMS_CACHE_MAX_ENTRIES = 200;
-// Clé : le slug d'une page, `blog/article/<slug>` pour un article.
-const cache = new Map<string, { page: CmsPage | CmsArticle; at: number }>();
+// Clé : le slug d'une page, `blog/article/<slug>` pour un article, `dispositifs/<slug>` pour un dispositif.
+type CmsEntry = CmsPage | CmsArticle | CmsDispositif;
+const cache = new Map<string, { page: CmsEntry; at: number }>();
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/;
 const SLUG_MAX_LENGTH = 80;
-// Un article n'a qu'un segment : /blog/article/<slug>.
+// Un article ou un dispositif n'a qu'un segment : /blog/article/<slug>, /dispositifs/<slug>.
 const ARTICLE_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 // Strapi 5 ne peuple pas les composants imbriqués par défaut : un `populate` explicite par type de bloc.
@@ -54,7 +55,17 @@ const BLOCK_POPULATE = [
 ];
 const POPULATE = BLOCK_POPULATE.join("&");
 // Un article n'a pas de hero (son titre est l'unique h1) : populer un composant absent de sa zone dynamique ferait échouer la requête.
-const ARTICLE_POPULATE = [...BLOCK_POPULATE.filter((p) => !p.includes("blocks.hero")), "populate[cover]=true", "populate[tags]=true"].join("&");
+const BLOCK_POPULATE_WITHOUT_HERO = BLOCK_POPULATE.filter((p) => !p.includes("blocks.hero"));
+const ARTICLE_POPULATE = [...BLOCK_POPULATE_WITHOUT_HERO, "populate[cover]=true", "populate[tags]=true"].join("&");
+// Un dispositif non plus : son hero est fait de ses propres champs.
+const DISPOSITIF_POPULATE = [
+  ...BLOCK_POPULATE_WITHOUT_HERO,
+  "populate[cardImage]=true",
+  "populate[logo]=true",
+  "populate[heroImage]=true",
+  "populate[heroImageMobile]=true",
+  "populate[keyFigures]=true",
+].join("&");
 
 // URL unique d'une page : sans l'ancien préfixe /pages, sans slash final. Les « / » de tête sont réduits à un seul, sinon
 // « //hote.tld » serait lu comme une URL absolue par le navigateur (redirection ouverte).
@@ -100,7 +111,15 @@ export async function getCmsArticle(slug: string, { draft = false } = {}): Promi
   return getCmsEntry<CmsArticle>("articles", `blog/article/${slug}`, slug, ARTICLE_POPULATE, draft);
 }
 
-async function getCmsEntry<T extends CmsPage | CmsArticle>(endpoint: "pages" | "articles", key: string, slug: string, populate: string, draft: boolean): Promise<T | null> {
+// Dispositif (/dispositifs/<slug>), même règles que les pages.
+export async function getCmsDispositif(slug: string, { draft = false } = {}): Promise<CmsDispositif | null> {
+  if (slug.length > SLUG_MAX_LENGTH || !ARTICLE_SLUG.test(slug)) return null;
+  return getCmsEntry<CmsDispositif>("dispositifs", `dispositifs/${slug}`, slug, DISPOSITIF_POPULATE, draft);
+}
+
+type CmsEndpoint = "pages" | "articles" | "dispositifs";
+
+async function getCmsEntry<T extends CmsEntry>(endpoint: CmsEndpoint, key: string, slug: string, populate: string, draft: boolean): Promise<T | null> {
   if (!CMS_API_TOKEN) return null;
 
   if (draft) {
@@ -123,14 +142,14 @@ async function getCmsEntry<T extends CmsPage | CmsArticle>(endpoint: "pages" | "
   }
 }
 
-function remember(key: string, page: CmsPage | CmsArticle) {
+function remember(key: string, page: CmsEntry) {
   // Réinsertion : l'entrée la plus ancienne est toujours en tête de la Map, et c'est elle qu'on évince au-delà de la borne.
   cache.delete(key);
   cache.set(key, { page, at: Date.now() });
   if (cache.size > CMS_CACHE_MAX_ENTRIES) cache.delete(cache.keys().next().value!);
 }
 
-async function fetchCmsEntry<T>(endpoint: "pages" | "articles", slug: string, populate: string, status: "draft" | "published" = "published"): Promise<T | null> {
+async function fetchCmsEntry<T>(endpoint: CmsEndpoint, slug: string, populate: string, status: "draft" | "published" = "published"): Promise<T | null> {
   const query = `filters[slug][$eq]=${encodeURIComponent(slug)}&status=${status}&${populate}`;
   const response = await fetch(`${CMS_URL}/api/${endpoint}?${query}`, {
     headers: { Authorization: `Bearer ${CMS_API_TOKEN}` },
@@ -251,6 +270,40 @@ export async function getCmsBlogSitemapUrls(): Promise<{ path: string; lastmod: 
       ...[...byTag].map(([slug, list]) => ({ path: `/blog/categorie/${slug}`, lastmod: latest(list) })),
       ...articles.map((article) => ({ path: `/blog/article/${article.slug}`, lastmod: day(article) })),
     ];
+  } catch {
+    return [];
+  }
+}
+
+// Aperçu d'un dispositif pour la liste /dispositifs et « Découvre aussi ». Les listes ne contiennent que du publié : l'image de la carte y est toujours présente.
+export type CmsDispositifCard = Pick<CmsDispositif, "name" | "slug" | "cardDescription" | "cardTags" | "logo" | "updatedAt" | "noindex"> & { cardImage: CmsMedia };
+
+// Tous les dispositifs publiés, dans l'ordre choisi dans le CMS (nom en départage). Peu nombreux : une seule page de l'API.
+export async function getCmsDispositifList(): Promise<CmsDispositifCard[]> {
+  if (!CMS_API_TOKEN) return [];
+  return cachedRead("dispositifs", async () => {
+    const fields = ["name", "slug", "cardDescription", "cardTags", "updatedAt", "noindex"].map((field, i) => `fields[${i}]=${field}`).join("&");
+    const query = `status=published&sort[0]=order:asc&sort[1]=name:asc&pagination[pageSize]=100&populate[cardImage]=true&populate[logo]=true&${fields}`;
+    const { body } = await getJson<{ data: CmsDispositifCard[] }>(`dispositifs?${query}`);
+    return absolutizeMedia(body?.data ?? []);
+  });
+}
+
+// Textes de la liste /dispositifs : publiés (cache de 60 s), ou brouillon en preview (jamais mis en cache). Absents : null.
+export async function getCmsDispositifsPage({ draft = false } = {}): Promise<CmsDispositifsPage | null> {
+  if (!CMS_API_TOKEN) return null;
+  const load = async () => (await getJson<{ data: CmsDispositifsPage }>(`dispositifs-page?status=${draft ? "draft" : "published"}`)).body?.data ?? null;
+  return draft ? load() : cachedRead("dispositifs-page", load);
+}
+
+// Pages des dispositifs pour le sitemap : liste et pages hors noindex, avec leur dernière modification. Panne du CMS : aucune.
+export async function getCmsDispositifSitemapUrls(): Promise<{ path: string; lastmod: string }[]> {
+  if (!CMS_API_TOKEN) return [];
+  try {
+    const dispositifs = (await getCmsDispositifList()).filter((dispositif) => !dispositif.noindex);
+    if (dispositifs.length === 0) return [];
+    const days = dispositifs.map((dispositif) => dispositif.updatedAt.slice(0, 10));
+    return [{ path: "/dispositifs", lastmod: [...days].sort().at(-1)! }, ...dispositifs.map((dispositif, i) => ({ path: `/dispositifs/${dispositif.slug}`, lastmod: days[i] }))];
   } catch {
     return [];
   }

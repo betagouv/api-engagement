@@ -147,3 +147,46 @@ export type CmsArticle = {
   listesNewsletter?: NewsletterListChoice | null;
   blocks: CmsBlock[];
 };
+
+// Chiffre clé d'un dispositif : `icon` est le nom d'un pictogramme DSFR (cf. `PICTOGRAMS`).
+export type CmsKeyFigure = { icon: string; value: string; detail: string | null };
+
+// Dispositif d'engagement : carte de /dispositifs et page /dispositifs/<slug> (hero et chiffres clés en champs, puis les blocs).
+export type CmsDispositif = {
+  name: string;
+  slug: string;
+  order: number;
+  // Obligatoire à la publication seulement : null dans l'aperçu d'un brouillon.
+  cardImage: CmsMedia | null;
+  cardDescription: string;
+  // Une pastille par ligne.
+  cardTags: string | null;
+  logo: CmsMedia | null;
+  title: string;
+  chapeau: string;
+  heroImage: CmsMedia | null;
+  heroImageMobile: CmsMedia | null;
+  keyFigures: CmsKeyFigure[];
+  updatedAt: string;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  ogTitle: string | null;
+  ogDescription: string | null;
+  noindex: boolean;
+  ctaLabel: string | null;
+  listesNewsletter?: NewsletterListChoice | null;
+  blocks: CmsBlock[];
+};
+
+// Textes de la liste /dispositifs (type unique) : les cartes viennent des dispositifs publiés.
+export type CmsDispositifsPage = {
+  title: string;
+  subtitle: string;
+  quizTitle: string;
+  quizText: string;
+  quizCtaLabel: string;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  ogTitle: string | null;
+  ogDescription: string | null;
+};
