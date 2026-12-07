@@ -11,6 +11,7 @@ export interface ReportJobPayload {
   dryRun?: boolean;
   // Optional: restrict generation/sending to a single publisher ID
   publisherId?: string;
+  overrideEmail?: string;
 }
 
 export interface ReportJobResult extends JobResult {}
@@ -25,6 +26,10 @@ export class ReportHandler implements BaseHandler<ReportJobPayload, ReportJobRes
     let jobMessage = "Reports sent successfully";
     console.log(`[Report] Starting at ${start.toISOString()}`);
     try {
+      const overrideEmail = z.string().trim().pipe(z.email()).optional().parse(payload?.overrideEmail);
+      if (overrideEmail && !publisherId?.trim()) {
+        throw new Error("publisherId is required when using overrideEmail");
+      }
       if (!dryRun && !SENDINBLUE_APIKEY) {
         throw new Error("Brevo API key must be configured to send reports");
       }
@@ -49,11 +54,18 @@ export class ReportHandler implements BaseHandler<ReportJobPayload, ReportJobRes
         jobMessage = `Reports generated in dry-run mode (${generationRes.count} processed)`;
       } else {
         console.log(`[Report] Sending report for ${year}-${month}${publisherId ? ` (single publisher: ${publisherId})` : ""}`);
-        const sendingRes = await sendReports(REPORT_BREVO_TEMPLATE_IDS, year, month, publisherId);
+        const sendingRes = await sendReports(REPORT_BREVO_TEMPLATE_IDS, year, month, publisherId, overrideEmail);
         console.log(`[Report] Sent ${sendingRes.count} report, ${sendingRes.skipped.length} skipped and ${sendingRes.errors.length} errors`);
         if (sendingRes.errors.length > 0) {
           console.error(`[Report] Errors`, JSON.stringify(sendingRes.errors, null, 2));
           captureException(`Report sending with failure`, `Errors while sending report`);
+        }
+        if (overrideEmail) {
+          return {
+            success: sendingRes.count === 1,
+            timestamp: new Date(),
+            message: sendingRes.count ? "Report sent to the override recipient" : "No report sent to the override recipient",
+          };
         }
         console.log(`[Report] Sending slack message for ${year}-${month}`);
 
@@ -84,3 +96,4 @@ export class ReportHandler implements BaseHandler<ReportJobPayload, ReportJobRes
     };
   }
 }
+import { z } from "zod";

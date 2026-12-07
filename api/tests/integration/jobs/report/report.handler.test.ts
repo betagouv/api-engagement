@@ -46,6 +46,13 @@ describe("Report job handler (integration)", () => {
     send.mockClear();
     expect(await sendReports(templateIds, 2026, 9, publisher.id)).toMatchObject({ count: 0, errors: [], skipped: [publisher.id] });
     expect(send).not.toHaveBeenCalled();
+
+    expect(await sendReports(templateIds, 2026, 9, publisher.id, "review@example.com")).toMatchObject({ count: 1, errors: [] });
+    expect(send).toHaveBeenCalledExactlyOnceWith(
+      20,
+      expect.objectContaining({ emailTo: ["review@example.com"], tags: ["anonymise", "impact-report-test"] })
+    );
+    expect(await reportService.findOneReportById(report.id)).toMatchObject({ status: "SENT", sentTo: [alice.email, bob.email] });
   });
 
   it("uses the Performance totals and ranks partners by applications for both activities", async () => {
