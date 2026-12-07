@@ -8,7 +8,13 @@
   "attributes": {
     "title": {
       "type": "string",
-      "description": "Titre de section (niveau 2). Laisser vide pour un texte à la suite du bloc précédent."
+      "description": "Titre de section (niveau 2). Laisser vide pour un texte à la suite du bloc précédent. ==mots== pour surligner."
+    },
+    "highlightColor": {
+      "type": "enumeration",
+      "enum": ["jaune", "vert"],
+      "default": "jaune",
+      "description": "Couleur du surlignage (==mots==) du titre."
     },
     "body": {
       "type": "blocks",

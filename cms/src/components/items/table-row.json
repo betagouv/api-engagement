@@ -1,0 +1,51 @@
+{
+  "collectionName": "components_items_table_rows",
+  "info": {
+    "displayName": "Ligne (tableau)",
+    "icon": "layout"
+  },
+  "attributes": {
+    "label": {
+      "type": "string",
+      "required": true,
+      "maxLength": 60,
+      "description": "Première cellule de la ligne (ex. : Service Civique)."
+    },
+    "sublabel": {
+      "type": "string",
+      "maxLength": 60,
+      "description": "Précision sous le libellé, plus petite (ex. : armées, police, gendarmerie)."
+    },
+    "url": {
+      "type": "string",
+      "description": "Lien du libellé (ex. : /dispositifs/benevolat). Vide : pas de lien."
+    },
+    "icon": {
+      "type": "enumeration",
+      "enum": [
+        "heart-line",
+        "compass-3-line",
+        "fire-line",
+        "shield-line",
+        "time-line",
+        "user-line",
+        "star-line",
+        "team-line",
+        "calendar-line",
+        "money-euro-circle-line",
+        "map-pin-2-line",
+        "award-line",
+        "book-2-line",
+        "briefcase-line",
+        "earth-line",
+        "home-4-line"
+      ],
+      "description": "Icône DSFR (facultative)."
+    },
+    "cells": {
+      "type": "text",
+      "required": true,
+      "description": "Une cellule par ligne de texte, dans l'ordre des colonnes."
+    }
+  }
+}

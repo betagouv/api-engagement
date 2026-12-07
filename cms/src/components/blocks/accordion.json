@@ -3,6 +3,7 @@
   "info": { "displayName": "FAQ (accordéon)", "icon": "question" },
   "attributes": {
     "title": { "type": "text", "required": true, "description": "==mots== pour surligner. Retour à la ligne = saut de ligne." },
+    "align": { "type": "enumeration", "enum": ["centre", "gauche"], "default": "centre", "description": "gauche (pages dispositif) : titre, bouton et équipe alignés à gauche, l'équipe sur une ligne." },
     "questions": { "type": "component", "repeatable": true, "component": "items.accordion-item", "min": 1 },
     "linkLabel": { "type": "string", "description": "Bouton sous les questions (ex. : Toutes les réponses à tes questions). Affiché si le lien est renseigné." },
     "linkUrl": { "type": "string" },

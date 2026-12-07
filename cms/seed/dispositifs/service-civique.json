@@ -36,71 +36,31 @@
   "seoDescription": "Le Service Civique, c'est 6 à 12 mois sur une mission d'intérêt général indemnisée, de 16 à 25 ans, sans diplôme. Conditions, indemnité, durée, candidature : on t'explique tout.",
   "blocks": [
     {
-      "__component": "blocks.rich-text",
-      "title": "Est-ce que c'est pour moi ?",
-      "body": [
+      "__component": "blocks.checklist",
+      "title": "Est-ce que c'est ==pour moi== ?",
+      "items": [
         {
-          "type": "list",
-          "format": "unordered",
-          "children": [
-            {
-              "type": "list-item",
-              "children": [
-                {
-                  "type": "text",
-                  "text": "Tu as entre 16 et 25 ans",
-                  "bold": true
-                },
-                {
-                  "type": "text",
-                  "text": " : jusqu'à 30 ans si tu es en situation de handicap."
-                }
-              ]
-            },
-            {
-              "type": "list-item",
-              "children": [
-                {
-                  "type": "text",
-                  "text": "Pas besoin de diplôme ni d'expérience",
-                  "bold": true
-                },
-                {
-                  "type": "text",
-                  "text": " : ta motivation suffit."
-                }
-              ]
-            },
-            {
-              "type": "list-item",
-              "children": [
-                {
-                  "type": "text",
-                  "text": "Tu es de nationalité française, ressortissant de l'Union européenne",
-                  "bold": true
-                },
-                {
-                  "type": "text",
-                  "text": " ou tu résides en France de façon régulière."
-                }
-              ]
-            },
-            {
-              "type": "list-item",
-              "children": [
-                {
-                  "type": "text",
-                  "text": "Tu peux étudier ou travailler à côté",
-                  "bold": true
-                },
-                {
-                  "type": "text",
-                  "text": ", si ton emploi du temps le permet."
-                }
-              ]
-            }
-          ]
+          "label": "Tu as entre 16 et 25 ans",
+          "detail": "Jusqu'à 30 ans si tu es en situation de handicap."
         },
+        {
+          "label": "Pas besoin de diplôme ni d'expérience",
+          "detail": "Ta motivation suffit."
+        },
+        {
+          "label": "Tu es de nationalité française, ressortissant de l'Union européenne",
+          "detail": "Ou tu résides en France de façon régulière."
+        },
+        {
+          "label": "Tu peux étudier ou travailler à côté",
+          "detail": "Si ton emploi du temps le permet."
+        }
+      ]
+    },
+    {
+      "__component": "blocks.rich-text",
+      "title": null,
+      "body": [
         {
           "type": "paragraph",
           "children": [
@@ -167,7 +127,6 @@
     {
       "__component": "blocks.missions",
       "title": "Quelques missions de Service Civique",
-      "description": "Des missions près de chez toi, dans tous les domaines.",
       "slots": [
         {
           "dispositif": "service_civique",
@@ -185,7 +144,9 @@
       "fillWithRandom": false,
       "ctaLabel": "Voir toutes les missions de Service Civique",
       "ctaUrl": "/missions?dispositif=service_civique",
-      "background": "creme"
+      "background": "creme",
+      "layout": "encart",
+      "emailButton": false
     },
     {
       "__component": "blocks.rich-text",
@@ -221,6 +182,21 @@
       ]
     },
     {
+      "__component": "blocks.quote",
+      "quotes": [
+        {
+          "quote": "Ce Service Civique m'a offert la possibilité d'agir concrètement, à ma mesure, pour l'environnement. Il a redonné du sens à mes gestes et à mes valeurs, dans une société où l'individualisme nous étouffe trop souvent.",
+          "author": "Camille",
+          "role": "Volontaire à la LPO en Charente-Maritime"
+        },
+        {
+          "quote": "Je me suis engagée afin de lutter contre l'isolement chez les personnes âgées. J'étais une présence bénéfique et importante pour ces personnes, tout comme elles le sont devenues pour moi.",
+          "author": "Noélie",
+          "role": "Ancienne volontaire en mission intergénérationnelle"
+        }
+      ]
+    },
+    {
       "__component": "blocks.rich-text",
       "title": "Service Civique, bénévolat, engagement en uniforme : quelles différences ?",
       "body": [
@@ -232,68 +208,47 @@
               "text": "Il existe une dizaine de dispositifs publics d'engagement, et aucune porte d'entrée commune. TrouveTaMission.gouv.fr les réunit au même endroit pour t'aider à y voir clair comme de l'eau de roche."
             }
           ]
+        }
+      ]
+    },
+    {
+      "__component": "blocks.table",
+      "caption": "Comparaison des dispositifs d'engagement",
+      "columns": [
+        {
+          "label": "Ton rythme",
+          "icon": "time-line"
         },
         {
-          "type": "list",
-          "format": "unordered",
-          "children": [
-            {
-              "type": "list-item",
-              "children": [
-                {
-                  "type": "text",
-                  "text": "Bénévolat",
-                  "bold": true
-                },
-                {
-                  "type": "text",
-                  "text": " : à ton rythme, de quelques heures à plusieurs années ; libre, sans contrat, sans hiérarchie ; aucune rémunération."
-                }
-              ]
-            },
-            {
-              "type": "list-item",
-              "children": [
-                {
-                  "type": "text",
-                  "text": "Service Civique",
-                  "bold": true
-                },
-                {
-                  "type": "text",
-                  "text": " : 6 à 12 mois, 24 h par semaine minimum ; contrat d'engagement avec un organisme agréé, un tuteur ; indemnité mensuelle de 619,83 € net."
-                }
-              ]
-            },
-            {
-              "type": "list-item",
-              "children": [
-                {
-                  "type": "text",
-                  "text": "Sapeur-pompier volontaire",
-                  "bold": true
-                },
-                {
-                  "type": "text",
-                  "text": " : 5 ans renouvelables ; engagement avec le SDIS, formation obligatoire ; indemnités horaires (vacations)."
-                }
-              ]
-            },
-            {
-              "type": "list-item",
-              "children": [
-                {
-                  "type": "text",
-                  "text": "Réserves (armées, police, gendarmerie)",
-                  "bold": true
-                },
-                {
-                  "type": "text",
-                  "text": " : quelques jours par an, sur contrat ; statut réglementé, hiérarchie, formation obligatoire ; indemnité, vacation ou solde selon le corps."
-                }
-              ]
-            }
-          ]
+          "label": "Comment ça se passe",
+          "icon": "user-line"
+        },
+        {
+          "label": "Ce que tu y gagnes",
+          "icon": "star-line"
+        }
+      ],
+      "rows": [
+        {
+          "label": "Bénévolat",
+          "icon": "heart-line",
+          "cells": "À ton rythme, de quelques heures à plusieurs années\nLibre, sans contrat, sans hiérarchie\nAucune rémunération"
+        },
+        {
+          "label": "Service Civique",
+          "icon": "compass-3-line",
+          "cells": "6 à 12 mois, 24 h par semaine minimum\nContrat d'engagement avec un organisme agréé, un tuteur\nIndemnité mensuelle de 619,83 € net"
+        },
+        {
+          "label": "Sapeur-pompier volontaire",
+          "icon": "fire-line",
+          "cells": "5 ans renouvelables\nEngagement avec le SDIS, formation obligatoire\nIndemnités horaires (vacations)"
+        },
+        {
+          "label": "Réserves",
+          "sublabel": "(armées, police, gendarmerie)",
+          "icon": "shield-line",
+          "cells": "Quelques jours par an, sur contrat\nStatut réglementé, hiérarchie, formation obligatoire\nIndemnité, vacation ou solde selon le corps"
         }
       ]
     },
@@ -779,7 +734,13 @@
               "text": "Avec un minimum de 24 heures par semaine, tu peux faire ton Service Civique en même temps que tes études ou un petit boulot. Ton emploi du temps se construit avec ton organisme d'accueil au moment de signer le contrat."
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "__component": "blocks.callout",
+      "icon": "book",
+      "text": [
         {
           "type": "paragraph",
           "children": [
@@ -960,6 +921,12 @@
       ]
     },
     {
+      "__component": "blocks.cta-banner",
+      "title": "Trouve la mission qui te correspond",
+      "text": "Réponds à quelques questions et on te recommande des missions.",
+      "ctaLabel": "Fais le test"
+    },
+    {
       "__component": "blocks.rich-text",
       "title": "Après un Service Civique : ce que ça t'apporte",
       "body": [
@@ -1051,7 +1018,13 @@
               ]
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "__component": "blocks.callout",
+      "icon": "book",
+      "text": [
         {
           "type": "paragraph",
           "children": [
@@ -1065,7 +1038,22 @@
               "text": " estiment que la mention du Service Civique dans un CV peut les inciter à recruter un candidat. (Ipsos/ASC, 2024)"
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "__component": "blocks.quote",
+      "quotes": [
+        {
+          "quote": "Après le bac, je n'ai pas été retenu dans les formations de psychomotricité que je visais. J'ai choisi de m'engager en Service Civique Solidarité Seniors. Cette expérience m'a permis de présenter un dossier plus solide et d'être retenu un an après.",
+          "author": "Alexandre, 19 ans"
+        }
+      ]
+    },
+    {
+      "__component": "blocks.rich-text",
+      "title": null,
+      "body": [
         {
           "type": "paragraph",
           "children": [
@@ -1160,7 +1148,27 @@
             }
           ]
         }
-      ]
+      ],
+      "linkLabel": "Toutes les réponses à tes questions",
+      "linkUrl": "https://www.service-civique.gouv.fr/",
+      "teamPhotos": [
+        {
+          "upload": "team/membre-1.webp"
+        },
+        {
+          "upload": "team/membre-2.webp"
+        },
+        {
+          "upload": "team/membre-3.webp"
+        },
+        {
+          "upload": "team/membre-4.webp"
+        },
+        {
+          "upload": "team/membre-5.webp"
+        }
+      ],
+      "align": "gauche"
     }
   ]
 }
