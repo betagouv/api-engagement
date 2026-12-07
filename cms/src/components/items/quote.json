@@ -1,31 +1,10 @@
 {
   "collectionName": "components_items_quotes",
-  "info": {
-    "displayName": "Citation",
-    "icon": "quote"
-  },
+  "info": { "displayName": "Témoignage de la mosaïque", "icon": "quote" },
   "attributes": {
-    "quote": {
-      "type": "text",
-      "required": true,
-      "description": "Sans guillemets."
-    },
-    "author": {
-      "type": "string",
-      "required": true,
-      "maxLength": 60,
-      "description": "Ex. : Alexandre, 19 ans"
-    },
-    "role": {
-      "type": "string",
-      "maxLength": 80,
-      "description": "Au-dessus du nom, en gris (ex. : Volontaire à la LPO en Charente-Maritime)."
-    },
-    "photo": {
-      "type": "media",
-      "multiple": false,
-      "allowedTypes": ["images"],
-      "description": "Photo ronde de l'auteur (facultative)."
-    }
+    "quote": { "type": "text", "required": true },
+    "name": { "type": "string", "required": true },
+    "role": { "type": "string", "required": true, "description": "Ex. : Volontaire à la LPO" },
+    "image": { "type": "media", "multiple": false, "allowedTypes": ["images"], "required": true, "description": "Photo de la mosaïque associée à ce témoignage." }
   }
 }

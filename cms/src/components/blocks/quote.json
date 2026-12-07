@@ -9,7 +9,7 @@
     "quotes": {
       "type": "component",
       "repeatable": true,
-      "component": "items.quote",
+      "component": "items.citation",
       "min": 1
     }
   }
