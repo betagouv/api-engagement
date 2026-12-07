@@ -24,6 +24,7 @@ flagged_events as (
 base as (
   select
     uuid as event_uuid,
+    event_date_utc,
     event as event_name,
     timestamp::timestamp as event_at,
     ingested_at::timestamp as ingested_at,
