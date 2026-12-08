@@ -1,18 +1,14 @@
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { MapContainer, Marker, TileLayer } from "react-leaflet";
-import { MAPTILER_API_KEY } from "~/services/config";
 
-export const MAPTILER_TILES_URL = MAPTILER_API_KEY ? `https://api.maptiler.com/maps/streets-v2/256/{z}/{x}/{y}.png?key=${MAPTILER_API_KEY}` : null;
-export const MAPTILER_ATTRIBUTION =
-  '<a href="https://www.maptiler.com/copyright/" target="_blank" title="&copy; MapTiler - nouvelle fenêtre">&copy; MapTiler</a> <a href="https://www.openstreetmap.org/copyright" target="_blank" title="&copy; contributeurs OpenStreetMap - nouvelle fenêtre">&copy; contributeurs OpenStreetMap</a>';
-
+// Plan IGN (Géoplateforme) : service public, sans clé.
 export const TILE_LAYER_PROPS = {
-  attribution: MAPTILER_API_KEY ? MAPTILER_ATTRIBUTION : '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  attribution: '<a href="https://cartes.gouv.fr/" target="_blank" title="&copy; IGN - nouvelle fenêtre">&copy; IGN</a>',
   crossOrigin: true as const,
-  maxZoom: 20,
+  maxZoom: 19,
   minZoom: 1,
-  url: MAPTILER_TILES_URL ?? "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+  url: "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/png&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}",
 };
 
 export const createEmojiIcon = (emoji: string, ariaLabel: string) =>
