@@ -93,7 +93,7 @@ export default function BlogArticle() {
             <div className="fr-content-media__img">
               <img className="fr-responsive-img" src={cover.url} alt="" width={cover.width ?? undefined} height={cover.height ?? undefined} />
             </div>
-            {cover.caption && <figcaption className="fr-content-media__caption">{cover.caption}</figcaption>}
+            {article.coverCaption && <figcaption className="fr-content-media__caption">{article.coverCaption}</figcaption>}
           </figure>
         </div>
       )}
@@ -107,7 +107,8 @@ export default function BlogArticle() {
         </p>
       </div>
 
-      <div>
+      {/* 72 px sous le corps (gap 48/60 + 24/12), puis les sections pleine largeur. */}
+      <div className="mt-6 md:mt-3">
         <LatestArticles articles={latest} />
         <Newsletter signupSource="cms_blog_article" newsletterLists={article.listesNewsletter ?? undefined} />
       </div>

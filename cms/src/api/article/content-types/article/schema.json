@@ -37,7 +37,12 @@
       "multiple": false,
       "required": true,
       "allowedTypes": ["images"],
-      "description": "Image d'illustration (décorative, sans texte alternatif) en haut de l'article et en vignette de la liste ; sa légende est affichée sous l'image."
+      "description": "Image d'illustration (décorative, sans texte alternatif) en haut de l'article et en vignette de la liste ; "
+    },
+    "coverCaption": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "Légende optionnelle affichée sous l'image principale de l'article (pas sur la carte)."
     },
     "publicationDate": {
       "type": "date",
