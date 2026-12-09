@@ -28,7 +28,7 @@ export default function PlanDuSite() {
             </Link>
           </li>
           <li className="py-1">
-            <Link className="fr-link" to="/blog">
+            <Link className="fr-link" to="/actualites">
               Actualités
             </Link>
           </li>
