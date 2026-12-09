@@ -133,7 +133,7 @@ export default function MissionMap({ items, center, onMarkerClick, selectionPadd
             Mobile : en haut à droite (le carrousel de cartes occupe le bas de la map). */}
         <ZoomControl position={isMobile ? "topright" : "bottomright"} zoomInTitle="Zoomer" zoomOutTitle="Dézoomer" />
         {/* Attribution à gauche pour laisser les contrôles zoom + recentrage seuls en bas à droite.
-            Sans préfixe « Leaflet » ; les crédits MapTiler/OSM restent obligatoires (conditions MapTiler + licence ODbL). */}
+            Sans préfixe « Leaflet » ; le crédit IGN reste obligatoire (Licence Ouverte). */}
         <AttributionControl position="bottomleft" prefix={false} />
         <TileLayer {...TILE_LAYER_PROPS} />
         <BoundsFitter positions={boundsPositions} />
