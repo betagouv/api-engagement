@@ -16,6 +16,9 @@
       "image": {
         "upload": "landings/reserve-armees/hero-armees.webp"
       },
+      "imageTablette": {
+        "upload": "landings/reserve-armees/hero-armees-tablette.webp"
+      },
       "imageMobile": {
         "upload": "landings/reserve-armees/hero-armees-mobile.webp"
       }

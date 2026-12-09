@@ -15,7 +15,7 @@ export type CmsMedia = {
 };
 
 // Pastille du hero : `icon` est le nom d'une icône DSFR sans le préfixe `fr-icon-` (ex. `team-line`).
-export type CmsHeroTag = { icon: string; color: "bleu" | "vert" | "caramel" | "rose"; label: string };
+export type CmsHeroTag = { icon: string; color: "bleu" | "vert" | "caramel" | "rose" | "jaune"; label: string };
 
 export type CmsMissionSlot = {
   dispositif: string | null;
@@ -54,6 +54,7 @@ export type CmsBlock =
       // Recherche par adresse à la place des boutons : ouvre la mission de ce dispositif la plus proche de l'adresse choisie.
       searchDispositif?: string | null;
       image: CmsMedia | null;
+      imageTablette?: CmsMedia | null;
       imageMobile: CmsMedia | null;
     }
   | {

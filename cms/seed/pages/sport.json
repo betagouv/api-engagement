@@ -7,15 +7,28 @@
   "ogTitle": "Fais vivre le sport près de chez toi",
   "ogDescription": "Encadrer des jeunes, aider sur une course, rendre le sport accessible à tous… Pas besoin d'être champion : quelques heures ou plusieurs mois, tu choisis la mission qui te ressemble.",
   "noindex": true,
+  "ctaLabel": "Trouver ma mission",
   "blocks": [
     {
       "__component": "blocks.hero",
-      "tags": [],
+      "tags": [
+        { "icon": "team-line", "color": "vert", "label": "Rencontrer des nouvelles personnes" },
+        { "icon": "plant-line", "color": "bleu", "label": "Devenir bénévole" },
+        { "icon": "search-line", "color": "jaune", "label": "Découvrir un métier" },
+        { "icon": "heart-line", "color": "rose", "label": "Me rendre utile" },
+        { "icon": "money-euro-circle-line", "color": "caramel", "label": "Trouver une mission indemnisée" }
+      ],
       "badge": "Sport",
       "title": "Fais vivre le sport près de chez toi",
       "description": "Encadrer des jeunes, aider sur une course, rendre le sport accessible à tous… Pas besoin d'être champion : quelques heures ou plusieurs mois, tu choisis la mission qui te ressemble.",
       "image": {
         "upload": "landings/sport/hero-sport.webp"
+      },
+      "imageTablette": {
+        "upload": "landings/sport/hero-sport-tablette.webp"
+      },
+      "imageMobile": {
+        "upload": "landings/sport/hero-sport-mobile.webp"
       }
     },
     {
