@@ -11,6 +11,7 @@ export const TEMPLATE_IDS = {
   TTM_MISSION_SAVED: 33,
   MFA_CODE: 28,
   WARNING_ALERT: 32,
+  WARNING_RESOLUTION: 40,
 };
 
 const buildEmailBody = (templateId: number, options: EmailOptions): EmailBody => {
