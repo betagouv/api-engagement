@@ -42,8 +42,10 @@ const recordTiming = (observability: RequestObservability, name: string, started
   observability.metrics.push({ name, duration: performance.now() - startedAt });
 };
 
+// Log seulement, sans Sentry : beaucoup d'appelants absorbent l'erreur (ex. carrousels vides sur les pages CMS).
+// Si l'erreur casse la page, handleError ou upstreamErrorResponse l'envoient à Sentry.
 function logUpstreamError(request: Request, error: UpstreamApiError) {
-  if (error.status >= 500) logServerError(request, "upstream_error", error, { status: error.status, upstream: error.diagnostics });
+  if (error.status >= 500) logServerError(request, "upstream_error", error, { status: error.status, upstream: error.diagnostics }, { report: false });
 }
 
 const readJsonEnvelope = async <T>(response: Response): Promise<ApiEnvelope<T>> => {
@@ -74,15 +76,18 @@ async function serverRequest<T>(request: Request, method: string, path: string, 
   const benchToken = request.headers.get("x-bench-token");
   if (benchToken) headers["x-bench-token"] = benchToken;
 
+  const sendRequest = () => fetch(`${serverBaseUrl}${path}`, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined, signal });
+
   let response: Response;
   const upstreamStartedAt = performance.now();
   try {
-    response = await fetch(`${serverBaseUrl}${path}`, {
-      method,
-      headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
-      signal,
-    });
+    try {
+      response = await sendRequest();
+    } catch (firstError) {
+      // Connexion keep-alive fermée par l'API ou le load balancer : un GET peut être rejoué sans risque, une seule fois.
+      if (method !== "GET" || signal.aborted) throw firstError;
+      response = await sendRequest();
+    }
   } catch (cause) {
     recordTiming(observability, "upstream", upstreamStartedAt);
     const error = new UpstreamApiError(502, { ok: false, code: "upstream_error", message: "Upstream API unavailable" }, diagnostics(), { cause });

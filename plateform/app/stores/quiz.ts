@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
 import type { StepId } from "~/config/quiz-flow";
 import type { QuizAnswers, ScreenAnswer } from "~/types/quiz";
 
@@ -52,6 +52,8 @@ export const useQuizStore = create<QuizStore>()(
     {
       name: "quiz-answers",
       version: 7,
+      // Certaines WebViews Android exposent window.localStorage à null : le store reste alors en mémoire au lieu de planter.
+      storage: typeof window !== "undefined" && window.localStorage ? createJSONStorage(() => window.localStorage) : undefined,
       // v7 : q4 ne pose plus `equipe`. Purge ciblée pour conserver distinctId, scoring et autres réponses.
       migrate: (persisted) => {
         const state = persisted as QuizStore;
