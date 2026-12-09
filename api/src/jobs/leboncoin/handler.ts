@@ -19,8 +19,7 @@ import { getMissionsCursor } from "@/utils/mission-cursor";
 const SERVICE_CIVIQUE_MAX_OFFERS = 1000;
 const RECENT_FIRST = { createdAt: Prisma.SortOrder.desc };
 
-// Service Civique est cappé : on ne récupère que des missions réellement localisables (à distance,
-// ou avec une adresse complète), pour que les 1000 missions prises donnent bien 1000 offres.
+// Écarte en base les missions sans adresse complète ; le transformateur vérifie le code postal.
 const SC_LOCATABLE: Prisma.MissionWhereInput = {
   OR: [{ remote: "full" }, { addresses: { some: { postalCode: { not: null }, city: { not: null } } } }],
 };
@@ -73,13 +72,21 @@ export class LeboncoinHandler implements BaseHandler<LeboncoinJobPayload, Lebonc
     };
   }
 
-  /** Parcourt les missions par lots (curseur) et les transforme en offres, en ignorant les non-localisables. */
+  /** Parcourt les missions par lots et applique la limite aux offres retenues. */
   private async collectOffers(filters: Omit<MissionSearchFilters, "limit" | "skip">, dispositif: Dispositif, options?: CursorOptions): Promise<LeboncoinOffer[]> {
+    const { limit, ...cursorOptions } = options ?? {};
     const offers: LeboncoinOffer[] = [];
-    for await (const mission of getMissionsCursor(filters, options)) {
+    if (limit === 0) {
+      return offers;
+    }
+
+    for await (const mission of getMissionsCursor(filters, cursorOptions)) {
       const offer = missionToOffer(mission, dispositif);
       if (offer) {
         offers.push(offer);
+        if (offers.length === limit) {
+          break;
+        }
       }
     }
     return offers;
