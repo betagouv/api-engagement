@@ -1,6 +1,7 @@
 import { data, Link, redirect, useLoaderData } from "react-router";
 
 import ArticleCard from "~/components/blog/article-card";
+import Newsletter from "~/components/layout/newsletter";
 import Breadcrumb from "~/components/ui/breadcrumb";
 import Pagination from "~/components/ui/pagination";
 import { getCmsArticleList, getCmsBlogTags } from "~/services/cms.server";
@@ -46,7 +47,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 export default function Blog() {
   const { tags, tag, list } = useLoaderData<typeof loader>();
   const base = tag ? `/blog/categorie/${tag.slug}` : "/blog";
-  const pill = "fr-tag aria-[current=page]:bg-blue-france-sun! aria-[current=page]:text-white!";
+  const pill = "fr-tag m-0! aria-[current=page]:bg-blue-france-sun! aria-[current=page]:text-white!";
 
   return (
     <main id="contenu" tabIndex={-1}>
@@ -58,10 +59,11 @@ export default function Blog() {
         </div>
       </header>
 
-      <div className="fr-container py-8 md:py-12">
-        {tags.length > 0 && (
-          <nav aria-label="Filtrer les articles par catégorie" className="fr-mb-4w">
-            <ul className="fr-tags-group">
+      {tags.length > 0 && (
+        // Bandeau pleine largeur de la maquette : fond blanc, bordure #EDEDED, 24 px de marge verticale.
+        <nav aria-label="Filtrer les articles par catégorie" className="border-y border-[#EDEDED] bg-background py-6 dark:border-border-default-grey">
+          <div className="fr-container">
+            <ul className="fr-tags-group m-0! gap-2 [&_li]:flex [&_li]:p-0!">
               <li>
                 <Link className={pill} to="/blog" aria-current={tag ? undefined : "page"}>
                   Tous les articles
@@ -75,9 +77,12 @@ export default function Blog() {
                 </li>
               ))}
             </ul>
-          </nav>
-        )}
+          </div>
+        </nav>
+      )}
 
+      {/* Grille 72 px sous le bandeau. */}
+      <div className="fr-container pt-18 pb-8 md:pb-12">
         <h2 className="fr-sr-only">{tag ? `Articles de la catégorie ${tag.name}` : "Tous les articles"}</h2>
         {list.articles.length === 0 ? (
           <p>Aucun article pour le moment.</p>
@@ -95,6 +100,8 @@ export default function Blog() {
           <Pagination page={list.page} totalPages={list.pageCount} getHref={(target) => (target > 1 ? `${base}?page=${target}` : base)} ariaLabel="Pagination des articles" />
         </div>
       </div>
+
+      <Newsletter signupSource="cms_blog" />
     </main>
   );
 }

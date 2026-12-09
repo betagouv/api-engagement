@@ -4,6 +4,7 @@ import LatestArticles from "~/components/blog/latest-articles";
 import ShareButton from "~/components/blog/share-button";
 import CmsBlocks from "~/components/cms";
 import { useCmsBlocksContext } from "~/components/cms/use-cms-blocks-context";
+import Newsletter from "~/components/layout/newsletter";
 import Breadcrumb from "~/components/ui/breadcrumb";
 import { loadCmsBlocksData } from "~/services/cms-blocks.server";
 import { getCmsArticle, getCmsLatestArticles, isCmsPreview } from "~/services/cms.server";
@@ -106,7 +107,10 @@ export default function BlogArticle() {
         </p>
       </div>
 
-      <LatestArticles articles={latest} />
+      <div>
+        <LatestArticles articles={latest} />
+        <Newsletter signupSource="cms_blog_article" newsletterLists={article.listesNewsletter ?? undefined} />
+      </div>
     </main>
   );
 }
