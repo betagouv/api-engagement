@@ -24,14 +24,9 @@ Utilisation :
 import argparse
 import json
 import os
-import sys
-import urllib.error
 import urllib.parse
-import urllib.request
 
-from scw_env import load_env
-
-load_env()
+from scw_http import check_http_status, https_get, request_json, scw_context
 
 _cache = []
 _auth_cache = None
@@ -40,8 +35,6 @@ _last_auth = None
 
 def list_data_sources(force=False):
     """Liste les data sources Cockpit du projet courant."""
-    from scw_http import request_json, scw_context
-
     if _cache and not force:
         return _cache
     # /cockpit est une API Scaleway classique : X-Auth-Token obligatoire.
@@ -112,12 +105,6 @@ def _headers(token, header):
     return {"Accept": "application/json", "X-Auth-Token": token}
 
 
-def _get_json(url, token, header):
-    req = urllib.request.Request(url, headers=_headers(token, header), method="GET")
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return json.loads(resp.read().decode("utf-8"))
-
-
 def try_get_json(url, params=None, token=None, header=None, label="Cockpit"):
     """GET sur une URL Cockpit avec detection automatique du jeton.
 
@@ -142,19 +129,12 @@ def try_get_json(url, params=None, token=None, header=None, label="Cockpit"):
 
     last_code = None
     for name, value, hdr in ordered:
-        try:
-            data = _get_json(url, value, hdr)
-        except urllib.error.HTTPError as err:
-            if err.code in (401, 403):
-                last_code = err.code
-                continue
-            body = err.read().decode("utf-8", errors="replace")
-            print(f"[error] HTTP {err.code} for {url}", file=sys.stderr)
-            if body:
-                print(body, file=sys.stderr)
-            raise SystemExit(1)
-        except urllib.error.URLError as err:
-            raise SystemExit(f"[error] {err}")
+        status, payload = https_get(url, _headers(value, hdr))
+        if status in (401, 403):
+            last_code = status
+            continue
+        check_http_status(status, payload, url)
+        data = json.loads(payload.decode("utf-8"))
 
         _auth_cache = name
         _last_auth = (name, hdr)

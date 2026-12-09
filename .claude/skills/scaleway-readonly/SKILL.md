@@ -150,7 +150,8 @@ c'est simplement le mauvais type de token pour ce proxy. Le mode direct
 
 ## Garde-fous
 
-- GET uniquement ; jamais de POST/PATCH/PUT/DELETE.
+- GET sur HTTPS uniquement. Les URL personnalisées doivent utiliser HTTPS ;
+  les redirections ne sont pas suivies.
 - Ne jamais afficher ni logguer les secrets (le check masque les valeurs).
 - Dans les comptes rendus, privilégier les routes, les statuts et les
   compteurs. Ne pas recopier les corps de requête contenant des données personnelles.

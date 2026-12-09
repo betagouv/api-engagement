@@ -16,13 +16,12 @@ import argparse
 import json
 import os
 import sys
-import urllib.error
 import urllib.parse
-import urllib.request
 from datetime import datetime, timedelta, timezone
 
 import cockpit
 from scw_env import explain_missing, load_env
+from scw_http import get_json
 
 load_env()
 
@@ -40,37 +39,13 @@ def _get_env(name, default=None, required=False):
     return value
 
 
-def _http_get_json(url, headers, hint=None):
-    req = urllib.request.Request(url, headers=headers, method="GET")
-    try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            payload = resp.read().decode("utf-8")
-    except urllib.error.HTTPError as err:
-        body = err.read().decode("utf-8", errors="replace")
-        print(f"[error] HTTP {err.code} for {url}", file=sys.stderr)
-        if body:
-            print(body, file=sys.stderr)
-        if err.code == 401 and hint:
-            print(f"[hint] {hint}", file=sys.stderr)
-        sys.exit(1)
-    except urllib.error.URLError as err:
-        print(f"[error] {err}", file=sys.stderr)
-        sys.exit(1)
-
-    try:
-        return json.loads(payload)
-    except json.JSONDecodeError:
-        print(payload)
-        return None
-
-
 def grafana_request(path, params=None):
     base_url = _get_env("GRAFANA_URL", required=True).rstrip("/")
     token = _get_env("GRAFANA_TOKEN", required=True)
     url = base_url + path
     if params:
         url += "?" + urllib.parse.urlencode(params)
-    return _http_get_json(
+    return get_json(
         url,
         {"Accept": "application/json", "Authorization": f"Bearer {token}"},
         GRAFANA_HINT,

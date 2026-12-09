@@ -4,9 +4,8 @@
 import json
 import os
 import sys
-import urllib.error
 import urllib.parse
-import urllib.request
+from http.client import HTTPException, HTTPSConnection
 
 from scw_env import explain_missing, load_env
 
@@ -52,6 +51,53 @@ def build_url(path, params=None, context=None):
     return url
 
 
+def https_get(url, headers):
+    """Exécute un GET HTTPS direct, sans suivre les redirections."""
+    try:
+        target = urllib.parse.urlsplit(url)
+        if target.scheme != "https" or not target.hostname or target.username is not None:
+            raise ValueError
+        port = target.port
+    except ValueError:
+        raise SystemExit("[error] Une URL HTTPS valide sans identifiants est requise.") from None
+
+    path = target.path or "/"
+    if target.query:
+        path += "?" + target.query
+
+    connection = HTTPSConnection(target.hostname, port=port, timeout=30)
+    try:
+        connection.request("GET", path, headers=headers)
+        with connection.getresponse() as response:
+            return response.status, response.read()
+    except (OSError, HTTPException, ValueError) as err:
+        raise SystemExit(f"[error] Échec du GET HTTPS : {err}") from None
+    finally:
+        connection.close()
+
+
+def check_http_status(status, payload, url, hint=None):
+    if 200 <= status < 300:
+        return
+    print(f"[error] HTTP {status} for {url}", file=sys.stderr)
+    if payload:
+        print(payload.decode("utf-8", errors="replace"), file=sys.stderr)
+    if status == 401 and hint:
+        print(f"[hint] {hint}", file=sys.stderr)
+    raise SystemExit(1)
+
+
+def get_json(url, headers, hint=None):
+    status, payload = https_get(url, headers)
+    check_http_status(status, payload, url, hint)
+    text = payload.decode("utf-8")
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        print(text)
+        return None
+
+
 def request_json(path, params=None, context=None):
     ctx = context or scw_context()
     if "{project_id}" in path and not ctx["project_id"]:
@@ -61,33 +107,14 @@ def request_json(path, params=None, context=None):
         )
         sys.exit(2)
     url = build_url(path, params=params, context=ctx)
-    req = urllib.request.Request(
+    return get_json(
         url,
-        headers={
+        {
             "Accept": "application/json",
             "Content-Type": "application/json",
             "X-Auth-Token": ctx["secret_key"],
         },
-        method="GET",
     )
-    try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            payload = resp.read().decode("utf-8")
-    except urllib.error.HTTPError as err:
-        body = err.read().decode("utf-8", errors="replace")
-        print(f"[error] HTTP {err.code} for {url}", file=sys.stderr)
-        if body:
-            print(body, file=sys.stderr)
-        sys.exit(1)
-    except urllib.error.URLError as err:
-        print(f"[error] {err}", file=sys.stderr)
-        sys.exit(1)
-
-    try:
-        return json.loads(payload)
-    except json.JSONDecodeError:
-        print(payload)
-        return None
 
 
 def print_json(data):
