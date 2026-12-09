@@ -115,7 +115,7 @@ export default function LatestArticles({ articles }: { articles: CmsArticleCard[
             </h2>
             <p className="fr-text--lg mb-0!">Articles et témoignages : découvre celles et ceux qui font vivre l'engagement.</p>
           </div>
-          <Link to="/blog" className="fr-btn fr-btn--lg fr-btn--secondary shrink-0 justify-center">
+          <Link to="/actualites" className="fr-btn fr-btn--lg fr-btn--secondary shrink-0 justify-center">
             Toutes les actualités
           </Link>
         </div>
