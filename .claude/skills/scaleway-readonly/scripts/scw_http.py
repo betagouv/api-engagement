@@ -3,6 +3,7 @@
 
 import json
 import os
+import ssl
 import sys
 import urllib.parse
 from http.client import HTTPException, HTTPSConnection
@@ -65,7 +66,11 @@ def https_get(url, headers):
     if target.query:
         path += "?" + target.query
 
-    connection = HTTPSConnection(target.hostname, port=port, timeout=30)
+    # Vérifie explicitement le certificat serveur et le nom d’hôte.
+    tls_context = ssl.create_default_context()
+    connection = HTTPSConnection(  # nosemgrep: python.lang.security.audit.httpsconnection-detected.httpsconnection-detected
+        target.hostname, port=port, timeout=30, context=tls_context
+    )
     try:
         connection.request("GET", path, headers=headers)
         with connection.getresponse() as response:
