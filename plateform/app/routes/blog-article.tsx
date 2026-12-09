@@ -13,7 +13,7 @@ import { pageMeta, SITE_URL } from "~/utils/seo";
 
 import type { Route } from "./+types/blog-article";
 
-// Article de blog piloté par le CMS (/blog/article/<slug>). Le titre est l'unique h1 : les articles n'ont pas de bloc hero.
+// Article de blog piloté par le CMS (/actualites/<slug>). Le titre est l'unique h1 : les articles n'ont pas de bloc hero.
 export function meta({ loaderData, location }: Route.MetaArgs): Route.MetaDescriptors {
   if (!loaderData) return [{ title: "Article introuvable" }];
   const { article, preview } = loaderData;
@@ -70,9 +70,9 @@ export default function BlogArticle() {
 
   return (
     <main id="contenu" tabIndex={-1} className="flex flex-col gap-12! md:gap-15!">
-      <header className="bg-brown-cafe-creme-975 pb-8 md:pb-12">
+      <header className="flow-root bg-brown-cafe-creme-975 pb-8 md:pb-12">
         <div className="fr-container max-w-3xl">
-          <Breadcrumb items={[{ label: "Accueil", to: "/" }, { label: "Les articles", to: "/blog" }, { label: article.title }]} />
+          <Breadcrumb items={[{ label: "Accueil", to: "/" }, { label: "Les articles", to: "/actualites" }, { label: article.title }]} />
           {article.tags.length > 0 && (
             <ul className="fr-tags-group fr-mb-2w">
               {article.tags.map((tag) => (

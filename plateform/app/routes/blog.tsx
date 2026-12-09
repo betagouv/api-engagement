@@ -10,7 +10,7 @@ import { pageMeta } from "~/utils/seo";
 
 import type { Route } from "./+types/blog";
 
-// Liste des articles (/blog) et d'une catégorie (/blog/categorie/<slug>) : même page, filtrée par le tag de l'URL. Chaque filtre et
+// Liste des articles (/actualites) et d'une catégorie (/actualites/categorie/<slug>) : même page, filtrée par le tag de l'URL. Chaque filtre et
 // chaque page de la pagination a sa propre adresse indexable (canonical vers elle-même).
 export function meta({ loaderData, location }: Route.MetaArgs): Route.MetaDescriptors {
   if (!loaderData) return [{ title: "Page introuvable" }];
@@ -46,14 +46,16 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 
 export default function Blog() {
   const { tags, tag, list } = useLoaderData<typeof loader>();
-  const base = tag ? `/blog/categorie/${tag.slug}` : "/blog";
+  const base = tag ? `/actualites/categorie/${tag.slug}` : "/actualites";
   const pill = "fr-tag m-0! aria-[current=page]:bg-blue-france-sun! aria-[current=page]:text-white!";
 
   return (
     <main id="contenu" tabIndex={-1}>
-      <header className="bg-brown-cafe-creme-975 pb-8 md:pb-12">
+      <header className="flow-root bg-brown-cafe-creme-975 pb-8 md:pb-12 [&_.fr-breadcrumb]:mb-6!">
         <div className="fr-container">
-          <Breadcrumb items={[{ label: "Accueil", to: "/" }, tag ? { label: "Les articles", to: "/blog" } : { label: "Les articles" }, ...(tag ? [{ label: tag.name }] : [])]} />
+          <Breadcrumb
+            items={[{ label: "Accueil", to: "/" }, tag ? { label: "Les articles", to: "/actualites" } : { label: "Les articles" }, ...(tag ? [{ label: tag.name }] : [])]}
+          />
           <h1 className="fr-mb-2w">{BLOG.title}</h1>
           <p className="fr-text--lead fr-mb-0">{BLOG.subtitle}</p>
         </div>
@@ -65,13 +67,13 @@ export default function Blog() {
           <div className="fr-container">
             <ul className="fr-tags-group m-0! gap-2 [&_li]:flex [&_li]:p-0!">
               <li>
-                <Link className={pill} to="/blog" aria-current={tag ? undefined : "page"}>
+                <Link className={pill} to="/actualites" aria-current={tag ? undefined : "page"}>
                   Tous les articles
                 </Link>
               </li>
               {tags.map((candidate) => (
                 <li key={candidate.slug}>
-                  <Link className={pill} to={`/blog/categorie/${candidate.slug}`} aria-current={candidate.slug === tag?.slug ? "page" : undefined}>
+                  <Link className={pill} to={`/actualites/categorie/${candidate.slug}`} aria-current={candidate.slug === tag?.slug ? "page" : undefined}>
                     {candidate.name}
                   </Link>
                 </li>

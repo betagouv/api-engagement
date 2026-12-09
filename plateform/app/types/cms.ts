@@ -124,10 +124,10 @@ export type CmsPage = {
   blocks: CmsBlock[];
 };
 
-// Tag d'article : filtre de /blog et URL /blog/categorie/<slug>.
+// Tag d'article : filtre de /actualites et URL /actualites/categorie/<slug>.
 export type CmsTag = { name: string; slug: string };
 
-// Article de blog (/blog/article/<slug>) : mêmes blocs que les pages, sans hero (le titre est l'unique h1).
+// Article de blog (/actualites/<slug>) : mêmes blocs que les pages, sans hero (le titre est l'unique h1).
 export type CmsArticle = {
   title: string;
   slug: string;

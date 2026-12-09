@@ -187,10 +187,10 @@ describe("page liste du blog", () => {
       .mockResolvedValueOnce(list([article("a", "2026-11-01T10:00:00.000Z", [actus])], 2))
       .mockResolvedValueOnce(list([article("b", "2026-11-05T10:00:00.000Z", [actus], true), article("c", "2026-11-03T10:00:00.000Z", [])], 2));
     expect(await getCmsBlogSitemapUrls()).toEqual([
-      { path: "/blog", lastmod: "2026-11-03" },
-      { path: "/blog/categorie/actualites", lastmod: "2026-11-01" },
-      { path: "/blog/article/a", lastmod: "2026-11-01" },
-      { path: "/blog/article/c", lastmod: "2026-11-03" },
+      { path: "/actualites", lastmod: "2026-11-03" },
+      { path: "/actualites/categorie/actualites", lastmod: "2026-11-01" },
+      { path: "/actualites/a", lastmod: "2026-11-01" },
+      { path: "/actualites/c", lastmod: "2026-11-03" },
     ]);
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
