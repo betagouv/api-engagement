@@ -12,6 +12,11 @@ module.exports = [
   js.configs.recommended,
 
   {
+    files: ["server.js", "precompress-assets.js"],
+    languageOptions: { globals: globals.node },
+  },
+
+  {
     files: ["**/*.ts", "**/*.tsx"],
     languageOptions: {
       parser: tsParser,
