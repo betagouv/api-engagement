@@ -5,7 +5,7 @@
     "singularName": "article",
     "pluralName": "articles",
     "displayName": "Article",
-    "description": "Article de blog, rendu par plateform sur /blog/article/<slug>. Mêmes blocs que les pages, sauf le hero : le titre de l'article est l'unique titre de niveau 1."
+    "description": "Article de blog, rendu par plateform sur /actualites/<slug>. Mêmes blocs que les pages, sauf le hero : le titre de l'article est l'unique titre de niveau 1."
   },
   "options": {
     "draftAndPublish": true
@@ -15,8 +15,8 @@
     "title": {
       "type": "string",
       "required": true,
-      "maxLength": 120,
-      "description": "Titre de niveau 1 de la page."
+      "maxLength": 72,
+      "description": "Titre de niveau 1 de la page et de la carte (72 caractères maximum : au-delà, la carte le tronque)."
     },
     "slug": {
       "type": "uid",
@@ -24,13 +24,18 @@
       "required": true,
       "maxLength": 80,
       "regex": "^[a-z0-9]+(-[a-z0-9]+)*$",
-      "description": "Dans l'URL /blog/article/<slug> : le modifier change l'adresse de l'article."
+      "description": "Dans l'URL /actualites/<slug> : le modifier change l'adresse de l'article."
+    },
+    "featured": {
+      "type": "boolean",
+      "default": false,
+      "description": "Affiche l'article sur la page d'accueil (« À la une »). Les 3 articles à la une les plus récents y figurent, le premier en grand ; aucun article à la une : les 3 derniers articles publiés."
     },
     "chapeau": {
       "type": "text",
       "required": true,
-      "maxLength": 500,
-      "description": "Texte d'introduction affiché avant les blocs et dans la liste. Texte brut."
+      "maxLength": 150,
+      "description": "Texte d'introduction affiché avant les blocs et sur la carte (150 caractères maximum). Texte brut."
     },
     "cover": {
       "type": "media",

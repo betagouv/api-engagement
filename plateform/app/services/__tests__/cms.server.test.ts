@@ -187,10 +187,10 @@ describe("page liste du blog", () => {
       .mockResolvedValueOnce(list([article("a", "2026-11-01T10:00:00.000Z", [actus])], 2))
       .mockResolvedValueOnce(list([article("b", "2026-11-05T10:00:00.000Z", [actus], true), article("c", "2026-11-03T10:00:00.000Z", [])], 2));
     expect(await getCmsBlogSitemapUrls()).toEqual([
-      { path: "/blog", lastmod: "2026-11-03" },
-      { path: "/blog/categorie/actualites", lastmod: "2026-11-01" },
-      { path: "/blog/article/a", lastmod: "2026-11-01" },
-      { path: "/blog/article/c", lastmod: "2026-11-03" },
+      { path: "/actualites", lastmod: "2026-11-03" },
+      { path: "/actualites/categorie/actualites", lastmod: "2026-11-01" },
+      { path: "/actualites/a", lastmod: "2026-11-01" },
+      { path: "/actualites/c", lastmod: "2026-11-03" },
     ]);
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
@@ -203,5 +203,53 @@ describe("page liste du blog", () => {
     expect(fetchMock.mock.calls[0][0]).toContain("pagination[page]=2");
     expect(fetchMock.mock.calls[0][0]).toContain("sort[0]=publicationDate:desc&sort[1]=slug:asc"); // départage stable à date égale
     expect(result).toMatchObject({ page: 2, pageCount: 3 });
+  });
+});
+
+describe("articles de l'accueil", () => {
+  const list = (slugs: string[]) => ({
+    ok: true,
+    status: 200,
+    json: async () => ({ data: slugs.map((slug) => ({ slug })), meta: { pagination: { pageCount: 1, total: slugs.length } } }),
+  });
+
+  beforeEach(() => fetchMock.mockReset());
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("affiche les articles « à la une », du plus récent au plus ancien, sans compléter avec les autres", async () => {
+    const { getCmsHomeArticles } = await load();
+    fetchMock.mockResolvedValueOnce(list(["a", "b"]));
+    expect((await getCmsHomeArticles()).map((article) => article.slug)).toEqual(["a", "b"]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][0]).toContain("filters[featured][$eq]=true");
+    expect(fetchMock.mock.calls[0][0]).toContain("sort=publicationDate:desc");
+    expect(fetchMock.mock.calls[0][0]).toContain("pagination[pageSize]=3");
+  });
+
+  it("se rabat sur les derniers articles publiés quand aucun n'est à la une", async () => {
+    const { getCmsHomeArticles } = await load();
+    fetchMock.mockResolvedValueOnce(list([])).mockResolvedValueOnce(list(["x", "y", "z"]));
+    expect((await getCmsHomeArticles()).map((article) => article.slug)).toEqual(["x", "y", "z"]);
+    expect(fetchMock.mock.calls[1][0]).not.toContain("featured");
+  });
+
+  it("renvoie une liste vide après une seule requête quand le CMS est indisponible", async () => {
+    const { getCmsHomeArticles } = await load();
+    fetchMock.mockRejectedValueOnce(new Error("down"));
+    expect(await getCmsHomeArticles()).toEqual([]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("n'attend pas un CMS qui ne répond pas au-delà de son budget", async () => {
+    vi.useFakeTimers();
+    const { getCmsHomeArticles, HOME_BUDGET_MS } = await load();
+    fetchMock.mockReturnValueOnce(new Promise(() => {}));
+    const result = getCmsHomeArticles();
+    await vi.advanceTimersByTimeAsync(HOME_BUDGET_MS);
+    expect(await result).toEqual([]);
+    vi.useRealTimers();
   });
 });

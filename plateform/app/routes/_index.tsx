@@ -5,8 +5,9 @@ import Hero from "~/components/home/hero";
 import HowItWorks from "~/components/home/how-it-works";
 import MissionExamples from "~/components/home/mission-examples";
 import Partners from "~/components/layout/partners";
-import Testimonials from "~/components/home/testimonials";
+import LatestArticles from "~/components/home/latest-articles";
 import Newsletter from "~/components/layout/newsletter";
+import { getCmsHomeArticles } from "~/services/cms.server";
 import { STATE_PARTNERS, STATE_PARTNERS_TITLE } from "~/config/partners";
 import { trackCtaClicked, trackPageViewed } from "~/services/tracking/events";
 import type { CtaSection } from "~/services/tracking/types";
@@ -48,7 +49,12 @@ export function meta({ location }: Route.MetaArgs): Route.MetaDescriptors {
   ];
 }
 
-export default function Landing() {
+// Articles « à la une » du blog (ou, à défaut, les derniers) pour la section d'actualité ; panne du CMS : liste vide, la section est omise sans faire échouer l'accueil.
+export async function loader() {
+  return { articles: await getCmsHomeArticles() };
+}
+
+export default function Landing({ loaderData }: Route.ComponentProps) {
   const navigate = useNavigate();
   const reset = useQuizStore((s) => s.reset);
   const pageViewedFired = useRef(false);
@@ -72,7 +78,7 @@ export default function Landing() {
       <Hero onStartQuiz={() => handleStartQuiz("hero")} />
       <MissionExamples />
       <HowItWorks onStartQuiz={() => handleStartQuiz("how_it_works")} />
-      <Testimonials onStartQuiz={() => handleStartQuiz("testimonials")} />
+      <LatestArticles articles={loaderData.articles} />
       <About />
       <Newsletter
         title="Inscris-toi à la newsletter"

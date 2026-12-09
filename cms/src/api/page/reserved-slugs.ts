@@ -4,7 +4,7 @@ export const RESERVED_SLUGS = [
   "accessibilite",
   "accompagnateurs",
   "api",
-  "blog",
+  "actualites",
   "mentions-legales",
   "missions",
   "pages",

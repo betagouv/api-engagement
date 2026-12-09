@@ -13,10 +13,10 @@ const SOCIAL_LINKS = [
 ];
 
 interface NewsletterProps {
-  title: string;
-  subtitle: string;
-  ctaText: string;
-  hintText: string;
+  title?: string;
+  subtitle?: string;
+  ctaText?: string;
+  hintText?: string;
   // Origine enregistrée dans Brevo (SIGNUP_SOURCE) : une valeur `…_newsletter` par page qui affiche le bloc.
   signupSource: NewsletterSignupSource;
   newsletterLists?: NewsletterListChoice;

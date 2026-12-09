@@ -10,8 +10,8 @@ const previewConfig = (env: Core.Config.Shared.ConfigParams["env"]): Core.Config
       allowedOrigins: [baseUrl],
       // plateform rend toujours le brouillon : on prend donc le slug du brouillon, quel que soit l'onglet (publié ou non) d'où l'aperçu est ouvert.
       async handler(uid, { documentId }) {
-        // Un article vit sous /blog/article/, une page à la racine.
-        const prefix = uid === "api::article.article" ? "blog/article/" : uid === "api::page.page" ? "" : null;
+        // Un article vit sous /actualites/, une page à la racine.
+        const prefix = uid === "api::article.article" ? "actualites/" : uid === "api::page.page" ? "" : null;
         if (prefix === null) {
           return null;
         }
