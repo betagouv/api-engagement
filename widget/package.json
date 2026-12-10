@@ -32,7 +32,7 @@
     "react-icons": "5.7.0",
     "react-slick": "0.31.0",
     "sharp": "0.35.5",
-    "slick-carousel": "1.8.1",
+    "slick-carousel": "2.0.0",
     "zustand": "5.1.0"
   },
   "devDependencies": {
