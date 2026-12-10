@@ -457,3 +457,30 @@ variable "cms_max_scale" {
   type    = number
   default = 1
 }
+
+variable "enable_snu_redirect" {
+  type        = bool
+  description = "Déployer la fonction de redirection SNU dans le workspace production."
+  default     = false
+}
+
+variable "snu_redirect_urls" {
+  type = object({
+    www       = string
+    moncompte = string
+    admin     = string
+  })
+  description = "Destinations HTTPS des anciens sites SNU, requises si enable_snu_redirect est actif."
+  default     = null
+}
+
+variable "snu_redirect_domains" {
+  type        = set(string)
+  description = "Domaines SNU dont le CNAME pointe déjà vers la fonction de redirection."
+  default     = []
+
+  validation {
+    condition     = alltrue([for domain in var.snu_redirect_domains : contains(["www.snu.gouv.fr", "moncompte.snu.gouv.fr", "admin.snu.gouv.fr"], domain)])
+    error_message = "Seuls www.snu.gouv.fr, moncompte.snu.gouv.fr et admin.snu.gouv.fr peuvent être rattachés."
+  }
+}
