@@ -1,3 +1,4 @@
+import { QUIZ_FLOW } from "~/config/quiz-flow";
 import { getCmsBlogSitemapUrls } from "~/services/cms.server";
 
 const SITE_URL = "https://trouvetamission.gouv.fr";
@@ -8,7 +9,8 @@ const SITE_URL = "https://trouvetamission.gouv.fr";
 // (/missions/:id, sujet SEO à part), pages légales et plan du site (noindex), et toute URL avec filtres (?domaine_engagement=…).
 // Le blog (CMS) s'y ajoute : liste, catégories (première page) et articles, hors articles en noindex ; une catégorie sans article publié est absente.
 // lastmod : uniquement une vraie date connue, jamais une date bidon commune à toutes les pages.
-const PUBLIC_PAGES: { path: string; lastmod?: string }[] = [{ path: "/" }, { path: "/quiz/age", lastmod: "2026-11-26" }];
+// Quiz : on liste directement le premier step du flow actif (pas /quiz, simple redirection), qui suit le flow s'il change.
+const PUBLIC_PAGES: { path: string; lastmod?: string }[] = [{ path: "/" }, { path: QUIZ_FLOW[0].route, lastmod: "2026-11-26" }];
 
 export async function loader() {
   const urls = [...PUBLIC_PAGES, ...(await getCmsBlogSitemapUrls())]

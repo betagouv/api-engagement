@@ -38,7 +38,7 @@ export type QuizOutletContext = {
 export function meta({ location }: Route.MetaArgs): Route.MetaDescriptors {
   if (location.pathname === QUIZ_FLOW[0].route) {
     return pageMeta(location, {
-      title: "Trouver ma mission : le quiz | Trouve Ta Mission",
+      title: "Trouver ma mission : le quiz | TrouveTaMission.gouv.fr",
       description: "En 9 questions sur tes envies, tes disponibilités et ton lieu de vie, le quiz te propose les missions d'engagement faites pour toi.",
     });
   }
