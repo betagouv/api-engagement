@@ -10,6 +10,7 @@ Ce dossier contient les skills Claude pour automatiser les workflows courants du
 - **`/pr`** - Création de PR (titre EN, corps FR, template)
 - **`/changelog`** - Résumé de déploiement accessible (staging → main, ou depuis un commit)
 - **`/lint`** - Linting contextuel (ESLint + SQLFluff)
+- **`/scaleway-readonly`** - Consultation en lecture seule de l’infrastructure Scaleway, des métriques et des logs Cockpit ([configuration et exemples](scaleway-readonly/SKILL.md))
 
 ## 🎨 Philosophie
 
