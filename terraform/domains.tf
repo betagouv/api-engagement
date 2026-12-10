@@ -16,6 +16,12 @@ resource "scaleway_container_domain" "cms" {
   hostname     = var.cms_hostname
 }
 
+resource "scaleway_container_domain" "metabase" {
+  count        = var.enable_metabase && var.metabase_hostname != "" ? 1 : 0
+  container_id = scaleway_container.metabase[0].id
+  hostname     = var.metabase_hostname
+}
+
 resource "scaleway_container_domain" "ttm" {
   count        = var.enable_plateform && var.ttm_hostname != "" ? 1 : 0
   container_id = scaleway_container.plateform[0].id
