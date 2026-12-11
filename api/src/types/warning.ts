@@ -1,5 +1,8 @@
+import type { WarningResolutionSource } from "@/db/core";
+
 export const WARNING_STATUSES = ["TODO", "IN_PROGRESS", "RESOLVED", "IGNORED"] as const;
 export type WarningStatus = (typeof WARNING_STATUSES)[number];
+export const OPEN_WARNING_STATUSES: WarningStatus[] = ["TODO", "IN_PROGRESS", "IGNORED"];
 
 export interface WarningAssignee {
   id: string;
@@ -18,6 +21,7 @@ export interface WarningRecord {
   publisherLogo: string | null;
   seen: boolean;
   resolvedAt: Date | null;
+  resolutionSource: WarningResolutionSource | null;
   ignoredAt: Date | null;
   /** Fin du délai « Ignorée » : `ignoredAt` + délai si l'alerte est ignorée, sinon la fin qu'aurait un passage en « Ignorée » maintenant. */
   ignoreUntil: Date;
@@ -92,6 +96,10 @@ export interface WarningUpdatePatch {
   publisherId?: string;
   seen?: boolean;
   resolvedAt?: Date | null;
+  /** Lors d'une résolution, renseigne l'origine seulement si l'alerte est encore ouverte. */
+  resolutionSource?: WarningResolutionSource;
+  /** Rouvre une alerte ignorée à la date attendue et permet de la notifier à nouveau. */
+  reopenIgnoredAt?: Date;
   occurrences?: number;
   /** Incrémente atomiquement `occurrences` (prioritaire sur `occurrences`). */
   occurrencesIncrement?: number;

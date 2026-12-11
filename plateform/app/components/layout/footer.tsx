@@ -23,7 +23,7 @@ const FOOTER_NAV_CATEGORIES = [
   {
     title: "Liens utiles",
     links: [
-      { to: "/blog", label: "Actualités" },
+      // { to: "/actualites", label: "Actualités" },
       { to: "https://trouvetamission.crisp.help/fr/", label: "Centre d'aide", external: true },
       { to: "/plan-du-site", label: "Plan du site" },
       { to: "/accessibilite", label: "Accessibilité" },

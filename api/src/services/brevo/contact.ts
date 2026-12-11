@@ -37,11 +37,15 @@ const logContactInDev = (params: CreateOrUpdateContactParams, body: ContactBody)
   console.log(`---- BREVO CONTACT ----`);
 };
 
+// Une réponse d'erreur Brevo est un objet, pas une Error : sans conversion, l'issue Sentry s'intitule seulement « captureException ».
 const captureContactError = (error: unknown, body: ContactBody) => {
-  captureException(error, {
+  const brevoCode = typeof error === "object" && error !== null && "code" in error ? String(error.code) : "unknown_error";
+  const reportedError = error instanceof Error ? error : new Error(`Brevo contact request failed: ${brevoCode}`);
+  captureException(reportedError, {
     extra: {
       ...body,
       email: redactEmail(),
+      brevoResponse: error,
     },
   });
 };

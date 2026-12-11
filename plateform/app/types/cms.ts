@@ -15,7 +15,7 @@ export type CmsMedia = {
 };
 
 // Pastille du hero : `icon` est le nom d'une icône DSFR sans le préfixe `fr-icon-` (ex. `team-line`).
-export type CmsHeroTag = { icon: string; color: "bleu" | "vert" | "caramel" | "rose"; label: string };
+export type CmsHeroTag = { icon: string; color: "bleu" | "vert" | "caramel" | "rose" | "jaune"; label: string };
 
 export type CmsMissionSlot = {
   dispositif: string | null;
@@ -56,6 +56,7 @@ export type CmsBlock =
       // Recherche par adresse à la place des boutons : ouvre la mission de ce dispositif la plus proche de l'adresse choisie.
       searchDispositif?: string | null;
       image: CmsMedia | null;
+      imageTablette?: CmsMedia | null;
       imageMobile: CmsMedia | null;
     }
   | {
@@ -139,16 +140,17 @@ export type CmsPage = {
   blocks: CmsBlock[];
 };
 
-// Tag d'article : filtre de /blog et URL /blog/categorie/<slug>.
+// Tag d'article : filtre de /actualites et URL /actualites/categorie/<slug>.
 export type CmsTag = { name: string; slug: string };
 
-// Article de blog (/blog/article/<slug>) : mêmes blocs que les pages, sans hero (le titre est l'unique h1).
+// Article de blog (/actualites/<slug>) : mêmes blocs que les pages, sans hero (le titre est l'unique h1).
 export type CmsArticle = {
   title: string;
   slug: string;
   chapeau: string;
   // Obligatoire à la publication seulement : null dans l'aperçu d'un brouillon.
   cover: CmsMedia | null;
+  coverCaption: string | null;
   // Date de première publication (AAAA-MM-JJ) : trie la liste. « Mis à jour le » vient de `updatedAt`.
   publicationDate: string;
   updatedAt: string;

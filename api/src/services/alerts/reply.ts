@@ -8,6 +8,7 @@ import type { InboundEmail, InboundOutcome } from "@/services/inbound-email/type
 import { userService } from "@/services/user";
 import { warningService } from "@/services/warning";
 import { warningCommentService } from "@/services/warning-comment";
+import { OPEN_WARNING_STATUSES } from "@/types/warning";
 import { isUniqueViolation } from "@/utils/prisma";
 
 export const ALERT_REPLY_PREFIX = "alerte";
@@ -38,8 +39,7 @@ export const processReply = async (mail: InboundEmail, token: string): Promise<I
   }
 
   // Résoudre d'abord (idempotent) : si le commentaire échoue, le rejeu du webhook par Brevo termine le traitement.
-  if (warning.status !== "RESOLVED") {
-    await warningService.updateWarning(warning.id, { status: "RESOLVED" });
+  if (await warningService.transitionStatus(warning.id, OPEN_WARNING_STATUSES, "RESOLVED")) {
     await refreshSlackMessage(warning.id, sender.firstname);
   }
   const body = (mail.ExtractedMarkdownMessage ?? mail.RawTextBody ?? "").trim().slice(0, 5000);

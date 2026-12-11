@@ -14,8 +14,8 @@ const previewConfig = (env: Core.Config.Shared.ConfigParams["env"]): Core.Config
         if (uid === "api::dispositifs-page.dispositifs-page") {
           return `${baseUrl}/dispositifs?preview=${encodeURIComponent(secret!)}`;
         }
-        // Un article vit sous /blog/article/, un dispositif sous /dispositifs/, une page à la racine.
-        const prefixes: Record<string, string> = { "api::article.article": "blog/article/", "api::dispositif.dispositif": "dispositifs/", "api::page.page": "" };
+        // Un article vit sous /actualites/, un dispositif sous /dispositifs/, une page à la racine.
+        const prefixes: Record<string, string> = { "api::article.article": "actualites/", "api::dispositif.dispositif": "dispositifs/", "api::page.page": "" };
         const prefix = prefixes[uid] ?? null;
         if (prefix === null) {
           return null;

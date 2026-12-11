@@ -11,6 +11,7 @@ export const TEMPLATE_IDS = {
   TTM_MISSION_SAVED: 33,
   MFA_CODE: 28,
   WARNING_ALERT: 32,
+  WARNING_RESOLUTION: 40,
 };
 
 const buildEmailBody = (templateId: number, options: EmailOptions): EmailBody => {
@@ -50,8 +51,11 @@ const logEmailInDev = (body: EmailBody) => {
   console.log(`---- EMAIL ----`);
 };
 
+// Une réponse d'erreur Brevo est un objet, pas une Error : sans conversion, l'issue Sentry s'intitule seulement « captureException ».
 const captureEmailError = (error: unknown, templateId: number, options: EmailOptions) => {
-  captureException(error, { extra: { templateId, options: sanitizeEmailOptions(options) } });
+  const brevoCode = typeof error === "object" && error !== null && "code" in error ? String(error.code) : "unknown_error";
+  const reportedError = error instanceof Error ? error : new Error(`Brevo email request failed: ${brevoCode}`);
+  captureException(reportedError, { extra: { templateId, options: sanitizeEmailOptions(options), brevoResponse: error } });
 };
 
 export const sendTemplate = async (templateId: number, options: EmailOptions): Promise<{ ok: boolean; data?: any }> => {

@@ -50,6 +50,11 @@ describe("missionToOffer — service-civique", () => {
     expect(missionToOffer(mission as MissionRecord, "service-civique")).toBeNull();
   });
 
+  it("exclut une mission SC située à Monaco", () => {
+    const mission = { ...scMission, addresses: [{ ...scMission.addresses![0], city: "Monaco", postalCode: "98000" }] };
+    expect(missionToOffer(mission as MissionRecord, "service-civique")).toBeNull();
+  });
+
   it("prend la première adresse valable en ignorant une adresse incomplète", () => {
     const mission = {
       ...scMission,
@@ -125,6 +130,11 @@ describe("missionToOffer — spv", () => {
     const mission = { ...spvMission, addresses: [{ city: "X", departmentCode: null } as any] };
     expect(missionToOffer(mission as MissionRecord, "spv")).toBeNull();
   });
+
+  it("exclut une mission SPV rattachée uniquement à Mayotte", () => {
+    const mission = { ...spvMission, addresses: [{ ...spvMission.addresses![0], departmentCode: "976" }] };
+    expect(missionToOffer(mission as MissionRecord, "spv")).toBeNull();
+  });
 });
 
 const jvaMission: Partial<MissionRecord> = {
@@ -164,5 +174,47 @@ describe("missionToOffer — jva", () => {
   it("exclut une mission JVA sans code postal", () => {
     const mission = { ...jvaMission, addresses: [{ city: "Autun", postalCode: null } as any] };
     expect(missionToOffer(mission as MissionRecord, "jva")).toBeNull();
+  });
+
+  it.each([
+    ["Mamoudzou", "97600"],
+    ["Papeete", "98714"],
+    ["Nouméa", "98800"],
+  ])("exclut une mission JVA uniquement localisée à %s (%s)", (city, postalCode) => {
+    const mission = { ...jvaMission, addresses: [{ ...jvaMission.addresses![0], city, postalCode }] };
+    expect(missionToOffer(mission as MissionRecord, "jva")).toBeNull();
+  });
+
+  it.each([
+    ["Bourg-en-Bresse", "01000"],
+    ["Ajaccio", "20000"],
+    ["Basse-Terre", "97100"],
+    ["Fort-de-France", "97200"],
+    ["Cayenne", "97300"],
+    ["Saint-Denis", "97400"],
+  ])("conserve une mission JVA localisée à %s (%s)", (city, postalCode) => {
+    const mission = { ...jvaMission, addresses: [{ ...jvaMission.addresses![0], city, postalCode }] };
+    expect(missionToOffer(mission as MissionRecord, "jva")?.location).toEqual({ city, zip_code: postalCode, country: "FR" });
+  });
+
+  it("utilise une autre adresse de la mission si la première est rejetée", () => {
+    const address = jvaMission.addresses![0];
+    const mission = { ...jvaMission, addresses: [{ ...address, city: "Mamoudzou", postalCode: "97600" }, { ...address, city: "Saint-Denis", postalCode: "97400" }] };
+    expect(missionToOffer(mission as MissionRecord, "jva")?.location).toEqual({ city: "Saint-Denis", zip_code: "97400", country: "FR" });
+    expect(missionToOffer({ ...mission, remote: "full" } as MissionRecord, "jva")?.location).toEqual({ city: "Paris", zip_code: "75001", country: "FR" });
+  });
+
+  it("plafonne le texte nettoyé à 9500 caractères sans couper un emoji", () => {
+    const prefix = "A".repeat(9498);
+    const description = `${prefix}😊`;
+    const mission = { ...jvaMission, descriptionHtml: `<p>${description}</p>` };
+    expect(missionToOffer(mission as MissionRecord, "jva")?.description).toBe(description);
+    expect(missionToOffer({ ...mission, descriptionHtml: `<p>${description} suite</p>` } as MissionRecord, "jva")?.description).toBe(`${prefix}…`);
+  });
+
+  it("utilise la description texte si le HTML est vide après nettoyage", () => {
+    const mission = { ...jvaMission, descriptionHtml: "<p> </p>", description: "Texte de la mission" };
+    expect(missionToOffer(mission as MissionRecord, "jva")?.description).toBe("Texte de la mission");
+    expect(missionToOffer({ ...mission, description: " " } as MissionRecord, "jva")).toBeNull();
   });
 });

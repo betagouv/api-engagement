@@ -152,7 +152,6 @@ jobs:
           echo "VITE_API_URL=${{ vars.API_URL }}" >> $GITHUB_OUTPUT
           echo "BENEVOLAT_URL=${{ vars.BENEVOLAT_URL }}" >> $GITHUB_OUTPUT
           echo "VOLONTARIAT_URL=${{ vars.VOLONTARIAT_URL }}" >> $GITHUB_OUTPUT
-          echo "VITE_MAPTILER_API_KEY=${{ vars.VITE_MAPTILER_API_KEY }}" >> $GITHUB_OUTPUT
           echo "VITE_PUBLISHER_ID=${{ vars.PLATEFORM_PUBLISHER_ID }}" >> $GITHUB_OUTPUT
           echo "VITE_TRACKING_PROVIDER=${{ vars.TRACKING_PROVIDER }}" >> $GITHUB_OUTPUT
           echo "VITE_POSTHOG_KEY=${{ vars.POSTHOG_KEY }}" >> $GITHUB_OUTPUT
@@ -184,7 +183,6 @@ jobs:
             SENTRY_DSN_APP=${{ steps.app_args.outputs.SENTRY_DSN_APP }}
             SENTRY_DSN_WIDGET=${{ steps.app_args.outputs.SENTRY_DSN_WIDGET }}
             SENTRY_HOST=${{ steps.app_args.outputs.SENTRY_HOST }}
-            VITE_MAPTILER_API_KEY=${{ steps.app_args.outputs.VITE_MAPTILER_API_KEY }}
             VITE_PUBLISHER_ID=${{ steps.app_args.outputs.VITE_PUBLISHER_ID }}
             VITE_TRACKING_PROVIDER=${{ steps.app_args.outputs.VITE_TRACKING_PROVIDER }}
             VITE_POSTHOG_KEY=${{ steps.app_args.outputs.VITE_POSTHOG_KEY }}

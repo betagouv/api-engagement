@@ -2,9 +2,9 @@
 export const formatArticleDate = (value: string): string =>
   new Date(value).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" });
 
-export const articlePath = (slug: string): string => `/blog/article/${slug}`;
+export const articlePath = (slug: string): string => `/actualites/${slug}`;
 
-// Textes de la page liste /blog (en dur : pas administrables pour l'instant).
+// Textes de la page liste /actualites (en dur : pas administrables pour l'instant).
 export const BLOG = {
   title: "L'actualité de l'engagement",
   subtitle: "Toute l'actualité de l'engagement en France",

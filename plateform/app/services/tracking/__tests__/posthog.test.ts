@@ -16,10 +16,14 @@ vi.mock("~/services/config", () => ({ POSTHOG_KEY: "phc_test", POSTHOG_HOST: "ht
 import { createPosthogProvider } from "../providers/posthog";
 
 describe("provider PostHog", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.stubGlobal("document", { readyState: "complete" });
+  });
 
-  it("initialise le mode on_reject avec les collectes automatiques désactivées", () => {
+  it("initialise le mode on_reject avec les collectes automatiques désactivées", async () => {
     createPosthogProvider().init?.();
+    await vi.dynamicImportSettled();
 
     expect(posthog.init).toHaveBeenCalledWith(
       "phc_test",
@@ -36,12 +40,13 @@ describe("provider PostHog", () => {
     );
   });
 
-  it("capture en cookieless pendant l'attente et après refus", () => {
+  it("capture en cookieless pendant l'attente et après refus", async () => {
     const provider = createPosthogProvider();
     provider.init?.();
     provider.setConsentStatus?.("pending");
     provider.track("page.viewed", { page_name: "homepage" });
     provider.identify?.("forbidden-id");
+    await vi.dynamicImportSettled();
 
     expect(posthog.opt_out_capturing).toHaveBeenCalledOnce();
     expect(posthog.capture).toHaveBeenCalledWith("page.viewed", { page_name: "homepage" });
@@ -56,13 +61,36 @@ describe("provider PostHog", () => {
     expect(posthog.identify).not.toHaveBeenCalled();
   });
 
-  it("active la persistance et l'identification après acceptation", () => {
+  it("active la persistance et l'identification après acceptation", async () => {
     const provider = createPosthogProvider();
     provider.init?.();
     provider.setConsentStatus?.("granted");
     provider.identify?.("quiz-distinct-id", { source: "quiz" });
+    await vi.dynamicImportSettled();
 
     expect(posthog.opt_in_capturing).toHaveBeenCalledWith({ captureEventName: false });
     expect(posthog.identify).toHaveBeenCalledWith("quiz-distinct-id", { source: "quiz" });
+  });
+
+  it("attend l'évènement load puis rejoue les appels dans l'ordre", async () => {
+    const listeners: Record<string, () => void> = {};
+    vi.stubGlobal("document", { readyState: "loading" });
+    vi.stubGlobal("window", { addEventListener: (event: string, listener: () => void) => (listeners[event] = listener) });
+
+    const provider = createPosthogProvider();
+    provider.init?.();
+    provider.setConsentStatus?.("granted");
+    provider.track("page.viewed", { page_name: "homepage" });
+    await vi.dynamicImportSettled();
+
+    expect(posthog.init).not.toHaveBeenCalled();
+    expect(posthog.capture).not.toHaveBeenCalled();
+
+    listeners.load();
+    await vi.dynamicImportSettled();
+
+    expect(posthog.init).toHaveBeenCalledOnce();
+    expect(posthog.opt_in_capturing.mock.invocationCallOrder[0]).toBeLessThan(posthog.capture.mock.invocationCallOrder[0]);
+    expect(posthog.capture).toHaveBeenCalledWith("page.viewed", { page_name: "homepage" });
   });
 });

@@ -8,7 +8,7 @@ import { userService } from "@/services/user";
 import { warningService } from "@/services/warning";
 import type { UserRecord } from "@/types/user";
 import type { WarningRecord } from "@/types/warning";
-import { isUniqueViolation } from "@/utils/prisma";
+import { isRecordNotFound, isUniqueViolation } from "@/utils/prisma";
 
 // Mail en premier (il pilote le verrou), puis les canaux best-effort (Slack).
 const NOTIFIERS = [mailNotifier, slackNotifier];
@@ -52,10 +52,11 @@ const ensureNotified = async (warning: WarningRecord, deploymentUserId: string |
   return { warning, notification: "sent" };
 };
 
-const bump = (open: WarningRecord, input: AlertInput, source: string) =>
+const bump = (open: WarningRecord, input: AlertInput, source: string, reopenIgnoredAt: Date | null) =>
   warningService.updateWarning(open.id, {
     occurrencesIncrement: 1,
     source,
+    ...(reopenIgnoredAt ? { status: "TODO", reopenIgnoredAt } : {}),
     ...(input.title ? { title: input.title } : {}),
     ...(input.description ? { description: input.description } : {}),
     ...(input.itemLabel ? { itemLabel: input.itemLabel } : {}),
@@ -72,46 +73,38 @@ const ingest = async (input: AlertInput, source: string): Promise<{ warning: War
   const deploymentUserId = publisher.deploymentUserId ?? null;
   const findOpen = () => warningService.findOneWarning({ publisherId: input.publisherId, type: input.type, itemId: input.itemId ?? null, open: true });
 
-  let warning: WarningRecord;
-  let created = false;
-  const open = await findOpen();
-  if (open) {
-    // « Ignorée » : pendant le délai on enregistre la réception sans notifier ; à l'échéance l'alerte est rouverte (historique conservé) et renotifiée.
-    const ignored = open.status === "IGNORED";
-    const expired = ignored && open.ignoreUntil.getTime() <= Date.now();
-    if (expired) {
-      await warningService.updateWarning(open.id, { status: "TODO" });
-      await warningService.releaseNotification(open.id);
+  for (let attempt = 0; ; attempt++) {
+    const open = await findOpen();
+    const ignored = open?.status === "IGNORED";
+    const reopenIgnoredAt = ignored && open.ignoreUntil.getTime() <= Date.now() ? open.ignoredAt : null;
+    let warning: WarningRecord;
+    try {
+      warning = open
+        ? await bump(open, input, source, reopenIgnoredAt)
+        : await warningService.createWarning({
+            type: input.type,
+            title: input.title,
+            description: input.description,
+            itemId: input.itemId,
+            itemLabel: input.itemLabel,
+            publisherId: input.publisherId,
+            procedureUrl: input.procedureUrl,
+            assigneeIds: deploymentUserId ? [deploymentUserId] : [],
+            source,
+          });
+    } catch (error) {
+      // Une fermeture ou une ouverture concurrente peut avoir changé l'alerte à utiliser.
+      if (attempt < 2 && (open ? isRecordNotFound(error) : isUniqueViolation(error))) {
+        continue;
+      }
+      throw error;
     }
-    warning = await bump(open, input, source);
-    if (ignored && !expired) {
+    if (ignored && !reopenIgnoredAt) {
       return { warning, created: false, notification: "already" };
     }
-  } else {
-    try {
-      warning = await warningService.createWarning({
-        type: input.type,
-        title: input.title,
-        description: input.description,
-        itemId: input.itemId,
-        itemLabel: input.itemLabel,
-        publisherId: input.publisherId,
-        procedureUrl: input.procedureUrl,
-        assigneeIds: deploymentUserId ? [deploymentUserId] : [],
-        source,
-      });
-      created = true;
-    } catch (error) {
-      const raced = isUniqueViolation(error) ? await findOpen() : null;
-      if (!raced) {
-        throw error;
-      }
-      warning = await bump(raced, input, source);
-    }
+    const result = await ensureNotified(warning, deploymentUserId);
+    return { warning: result.warning, created: !open, notification: result.notification };
   }
-
-  const result = await ensureNotified(warning, deploymentUserId);
-  return { warning: result.warning, created, notification: result.notification };
 };
 
 // Ingère un lot d'alertes et résume le résultat. `unassigned` : alertes en attente faute de chargé de déploiement ;

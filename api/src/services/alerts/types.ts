@@ -34,7 +34,17 @@ export const alertInputSchema = zod.object({
 });
 export type AlertInput = zod.infer<typeof alertInputSchema>;
 
-export type AlertParseResult = { success: true; data: { alerts: AlertInput[]; received: number } } | { success: false; error: zod.ZodError };
+export type AlertResolutionInput = {
+  id: string;
+  publisherId: string;
+  type: AlertInput["type"];
+  itemId: string | null;
+  lastOccurrenceAt: Date;
+};
+
+export type AlertBatch = { action: "ingest"; alerts: AlertInput[]; received: number } | { action: "resolve"; alerts: AlertResolutionInput[]; received: number };
+
+export type AlertParseResult = { success: true; data: AlertBatch } | { success: false; error: zod.ZodError | string };
 
 // Une source d'alertes (Metabase, ...) : transforme le payload brut de son webhook en alertes, sans rien savoir de leur traitement.
 export interface AlertProvider {

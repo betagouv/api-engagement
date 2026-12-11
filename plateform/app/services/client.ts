@@ -5,7 +5,8 @@ async function request<T>(method: string, path: string, body?: unknown, signal?:
     body: body !== undefined ? JSON.stringify(body) : undefined,
     signal,
   });
-  const json = (await res.json()) as { ok: boolean; data?: T; code?: string };
+  // Le load balancer peut répondre une page d'erreur en texte (ex. « read tcp … » en 502) : pas une erreur de code, juste une réponse invalide.
+  const json = (await res.json().catch(() => ({ ok: false, code: "invalid_response" }))) as { ok: boolean; data?: T; code?: string };
   if (!res.ok || !json.ok) throw new Error(json.code ?? `fetch error on ${method} ${path}`);
   return json.data as T;
 }

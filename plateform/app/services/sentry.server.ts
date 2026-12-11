@@ -3,7 +3,8 @@ import * as Sentry from "@sentry/node";
 import { ENV, SENTRY_DSN } from "~/services/config";
 
 const requestIds = new WeakMap<Request, string>();
-const loggedErrors = new WeakMap<Request, Set<unknown>>();
+// Pour chaque erreur déjà journalisée : true si elle a aussi été envoyée à Sentry.
+const loggedErrors = new WeakMap<Request, Map<unknown, boolean>>();
 
 export function getRequestId(request: Request): string {
   let id = requestIds.get(request);
@@ -39,6 +40,8 @@ function initServerSentry(): boolean {
       dsn,
       environment,
       sendDefaultPii: false,
+      // Le contexte imbrique error.cause.cause : sans cela, le code réseau d'origine (ECONNRESET…) apparaît comme « [Object] ».
+      normalizeDepth: 6,
       // Seules les erreurs déjà anonymisées par notre logger sont envoyées.
       defaultIntegrations: false,
       skipOpenTelemetrySetup: true,
@@ -68,11 +71,21 @@ function toReportedError(details: Record<string, unknown>, event: string, depth 
   return error;
 }
 
-export function logServerError(request: Request, event: string, error: unknown, details: Record<string, unknown> = {}) {
+// Code de la cause la plus profonde (ex. ECONNRESET derrière « fetch failed »), pour filtrer dans Sentry.
+function getRootCauseCode(details: Record<string, unknown>): string | undefined {
+  const cause = details.cause as Record<string, unknown> | undefined;
+  if (cause) return getRootCauseCode(cause) ?? (typeof cause.code === "string" ? cause.code : undefined);
+  return undefined;
+}
+
+// report: false écrit seulement le log, sans Sentry. Utile quand l'appelant peut encore absorber l'erreur
+// (fallback de loader) : si elle remonte ensuite jusqu'à React Router, elle est envoyée à Sentry à ce moment-là.
+export function logServerError(request: Request, event: string, error: unknown, details: Record<string, unknown> = {}, { report = true } = {}) {
   if (request.signal.aborted) return;
-  const seen = loggedErrors.get(request) ?? new Set<unknown>();
-  if (seen.has(error)) return;
-  seen.add(error);
+  const seen = loggedErrors.get(request) ?? new Map<unknown, boolean>();
+  const alreadyReported = seen.get(error);
+  if (alreadyReported || (alreadyReported === false && !report)) return;
+  seen.set(error, report);
   loggedErrors.set(request, seen);
   const context = {
     timestamp: new Date().toISOString(),
@@ -86,11 +99,12 @@ export function logServerError(request: Request, event: string, error: unknown, 
     ...details,
   };
   const errorDetails = describeError(error);
-  console.error(JSON.stringify({ ...context, error: errorDetails }));
+  if (alreadyReported === undefined) console.error(JSON.stringify({ ...context, error: errorDetails }));
+  if (!report) return;
   try {
     if (!initServerSentry()) return;
     Sentry.captureException(toReportedError(errorDetails, event), {
-      tags: { runtime: "server", service: "plateform", event, request_id: context.request_id },
+      tags: { runtime: "server", service: "plateform", event, request_id: context.request_id, root_cause: getRootCauseCode(errorDetails) },
       extra: { ...context, error: errorDetails },
     });
   } catch {
