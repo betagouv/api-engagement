@@ -17,6 +17,7 @@ import type {
   EventCategory,
   LandingName,
   MissionClickedEntryPage,
+  MissionHeartLocation,
   MissionClickedPayload,
   MissionClickedSection,
   MissionDetailEntrySource,
@@ -55,6 +56,7 @@ export const EVENT_CATALOG = {
   "mission.clicked": "core_value",
   "mission_detail.viewed": "feature_usage",
   "missions_filter.applied": "feature_usage",
+  "mission_heart.clicked": "feature_usage",
   "email_capture.viewed": "feature_usage",
   "email_capture.submitted": "core_value",
   "email_capture.failed": "feature_usage",
@@ -365,13 +367,26 @@ export function trackMissionsFilterApplied(params: { filterType: MissionsFilterT
 // Emails
 // ============================================================================
 
+// `mission_heart.clicked` (feature_usage) : clic sur un cœur, avant l'ouverture de la modale « Reçois cette mission par e-mail ».
+// `publisherId` et `rank` ne sont connus que sur les résultats.
+export function trackMissionHeartClicked(params: { heartLocation: MissionHeartLocation; missionId: string; publisherId?: string; rank?: number }): void {
+  track("mission_heart.clicked", { heart_location: params.heartLocation, mission_id: params.missionId, publisher_id: params.publisherId, rank: params.rank });
+}
+
 // Contexte d'un point de collecte d'email. `quiz` porte `completion_type` (recopié car `quiz_attempt_id` est retiré en
 // cookieless, impossible de joindre `quiz.shortcut_taken`) ; `save_mission` (cœur) et `mission_detail` (fiche) décrivent la mission
-// envoyée (`publisherId` et `rank` absents hors résultats, ex. landings).
+// envoyée (`publisherId` et `rank` absents hors résultats, ex. landings). `heartLocation` : emplacement du cœur, seulement pour `save_mission`.
 export type EmailCaptureContext =
   | { signupSource: "quiz"; completionType: QuizCompletionType }
   | { signupSource: "result_list" | "landing_accompagnateurs" }
-  | { signupSource: "save_mission" | "mission_detail"; missionId: string; publisherId?: string; rank?: number; entrySource?: EmailMissionDetailEntrySource };
+  | {
+      signupSource: "save_mission" | "mission_detail";
+      missionId: string;
+      publisherId?: string;
+      rank?: number;
+      entrySource?: EmailMissionDetailEntrySource;
+      heartLocation?: MissionHeartLocation;
+    };
 
 function emailCaptureProps(context: EmailCaptureContext) {
   switch (context.signupSource) {
@@ -382,7 +397,14 @@ function emailCaptureProps(context: EmailCaptureContext) {
       return { signup_source: context.signupSource };
     case "save_mission":
     case "mission_detail":
-      return { signup_source: context.signupSource, mission_id: context.missionId, publisher_id: context.publisherId, rank: context.rank, entry_source: context.entrySource };
+      return {
+        signup_source: context.signupSource,
+        mission_id: context.missionId,
+        publisher_id: context.publisherId,
+        rank: context.rank,
+        entry_source: context.entrySource,
+        heart_location: context.heartLocation,
+      };
   }
 }
 
@@ -397,9 +419,15 @@ export function trackEmailCaptureSubmitted(context: EmailCaptureContext): void {
   track("email_capture.submitted", emailCaptureProps(context));
 }
 
-// `email_capture.failed` (feature_usage) : soumission refusée (validation locale ou erreur API).
-export function trackEmailCaptureFailed(params: { signupSource: EmailCaptureSignupSource; errorType: EmailCaptureErrorType }): void {
-  track("email_capture.failed", { signup_source: params.signupSource, error_type: params.errorType });
+// `email_capture.failed` (feature_usage) : soumission refusée (validation locale ou erreur API). `missionId` et `heartLocation`
+// seulement depuis la modale d'une mission.
+export function trackEmailCaptureFailed(params: {
+  signupSource: EmailCaptureSignupSource;
+  errorType: EmailCaptureErrorType;
+  missionId?: string;
+  heartLocation?: MissionHeartLocation;
+}): void {
+  track("email_capture.failed", { signup_source: params.signupSource, error_type: params.errorType, mission_id: params.missionId, heart_location: params.heartLocation });
 }
 
 // `email_capture.skipped` (feature_usage) : sortie sans email. Pas de skip pour l'encart des résultats, qui est passif.
@@ -410,7 +438,9 @@ export function trackEmailCaptureSkipped(
   track("email_capture.skipped", {
     signup_source: context.signupSource,
     skip_method: skipMethod,
-    ...(context.signupSource === "quiz" ? { quiz_version: QUIZ_FLOW_VERSION, completion_type: context.completionType } : { mission_id: context.missionId }),
+    ...(context.signupSource === "quiz"
+      ? { quiz_version: QUIZ_FLOW_VERSION, completion_type: context.completionType }
+      : { mission_id: context.missionId, heart_location: context.heartLocation }),
   });
 }
 

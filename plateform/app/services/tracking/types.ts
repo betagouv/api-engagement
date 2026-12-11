@@ -121,6 +121,11 @@ export type EmailMissionDetailEntrySource = "results" | "results_card" | "missio
 // Page d'où part l'envoi de la sélection complète : étape email du quiz, résultats du quiz, ou une carte mission (/missions ou landing).
 export type EmailMissionsEntryPage = "quiz" | "results" | "missions_list" | LandingName;
 
+// --- mission_heart.clicked ---
+// Emplacement du cœur cliqué : carte de la liste de résultats, aperçu de mission sur la carte des résultats,
+// carte de /missions ou d'une landing (nom de la landing).
+export type MissionHeartLocation = "results_list" | "results_map" | "missions_list" | LandingName;
+
 // --- email_capture.* ---
 // Origine d'inscription, alignée sur l'attribut Brevo SIGNUP_SOURCE (cf. SIGNUP_SOURCES dans @engagement/dto) pour croiser les outils.
 // `save_mission` : cœur sur une mission (modale des cartes). `mission_detail` : CTA « Recevoir cette mission par e-mail » de la fiche.

@@ -12,7 +12,7 @@ import EmailMissionsModal from "~/components/results/email-missions-modal";
 import Pagination from "~/components/ui/pagination";
 import { useFocusTrap } from "~/hooks/useFocusTrap";
 import { PUBLISHER_ID } from "~/services/config";
-import { trackMissionClickedFromBrowse, trackMissionsFilterApplied, trackMissionsPageChanged } from "~/services/tracking/events";
+import { trackMissionClickedFromBrowse, trackMissionHeartClicked, trackMissionsFilterApplied, trackMissionsPageChanged } from "~/services/tracking/events";
 import type { LandingName, MissionDetailNavState, MissionsFilterType } from "~/services/tracking/types";
 import { getPageWindow, getSelectedValues, getTotalPages, type LandingFilterKey } from "~/utils/landing-missions";
 import { buildMissionBrowseHref } from "~/utils/mission";
@@ -408,7 +408,10 @@ export default function MissionsBrowser({
                     tags={buildMissionBrowseTags(mission)}
                     publisherName={mission.publisherName}
                     publisherLogo={mission.publisherLogo}
-                    onEmailClick={() => setEmailMissionId(mission.id)}
+                    onEmailClick={() => {
+                      trackMissionHeartClicked({ heartLocation: pageName, missionId: mission.id });
+                      setEmailMissionId(mission.id);
+                    }}
                   />
                 </li>
                 {alertCard && page === 1 && index === alertCardAfterIndex && (
@@ -441,6 +444,7 @@ export default function MissionsBrowser({
         userScoringId={undefined}
         entryPage={pageName}
         missionId={emailMissionId ?? undefined}
+        heartLocation={pageName}
         open={emailMissionId !== null}
         onOpenChange={(open) => !open && setEmailMissionId(null)}
       />
