@@ -56,8 +56,10 @@ type Address = {
   departmentCode: string;
   departmentName: string;
   region: string;
-  location: { lat: number; lon: number };
+  location?: { lat: number; lon: number };
 };
+
+const median = (values: number[]) => values.sort((a, b) => a - b)[Math.floor(values.length / 2)];
 
 /** Adresses des unités de gendarmerie par région, dédoublonnées par ville + code postal. */
 async function loadAddressesByRegion(): Promise<Map<string, Address[]>> {
@@ -80,21 +82,40 @@ async function loadAddressesByRegion(): Promise<Map<string, Address[]>> {
   };
   const [dept, zip, commune, lon, lat] = ["departement", "code_postal", "commune", "geocodage_x_GPS", "geocodage_y_GPS"].map(column);
 
+  // Le CSV contient des coordonnées fausses (0/0, lat et lon inversées…) : on les compare à la médiane du département
+  const centers = new Map<string, { lat: number; lon: number }>();
+  for (const code of new Set(lines.map((cols) => cols[dept]))) {
+    const rows = lines.filter((cols) => cols[dept] === code && Number.isFinite(parseFloat(cols[lat])) && Number.isFinite(parseFloat(cols[lon])));
+    if (rows.length > 0) {
+      centers.set(code, { lat: median(rows.map((cols) => parseFloat(cols[lat]))), lon: median(rows.map((cols) => parseFloat(cols[lon]))) });
+    }
+  }
+  // 20° de marge : la Polynésie française est très étendue
+  const isPlausible = (code: string, point: { lat: number; lon: number }) => {
+    const center = centers.get(code);
+    return !!center && Math.abs(point.lat - center.lat) < 20 && Math.abs(point.lon - center.lon) < 20;
+  };
+
   const regions = new Map<string, Map<string, Address>>();
   for (const cols of lines) {
     const department = DEPARTMENTS[cols[dept] as keyof typeof DEPARTMENTS];
     // "Paris 19", "Paris 1e", "MARSEILLE 02" → "Paris", "Marseille" (le code postal garde l'arrondissement)
     const city = cols[commune]?.replace(/^(paris|lyon|marseille) \d.*$/i, (_, name: string) => name[0].toUpperCase() + name.slice(1).toLowerCase());
-    const location = { lat: parseFloat(cols[lat]), lon: parseFloat(cols[lon]) };
-    if (!department || !city || !cols[zip] || !Number.isFinite(location.lat) || !Number.isFinite(location.lon)) {
+    if (!department || !city || !cols[zip]) {
       console.warn(`⚠️  Ligne ignorée (département "${cols[dept]}", commune "${cols[commune]}")`);
       continue;
     }
     const [departmentName, region] = department;
+    const point = { lat: parseFloat(cols[lat]), lon: parseFloat(cols[lon]) };
+    // Lat/lon inversées : on les remet à l'endroit. Sinon, sans coordonnées, l'API géocode la ville.
+    const location = [point, { lat: point.lon, lon: point.lat }].find((p) => isPlausible(cols[dept], p));
+    if (!location) {
+      console.warn(`⚠️  Coordonnées ignorées pour "${city}" (${cols[zip]}) : lat=${cols[lat]}, lon=${cols[lon]}`);
+    }
     const addresses = regions.get(region) ?? new Map<string, Address>();
     const key = `${city.toLowerCase()}|${cols[zip]}`;
-    if (!addresses.has(key)) {
-      addresses.set(key, { city, postalCode: cols[zip], departmentCode: cols[dept], departmentName, region, location });
+    if (!addresses.get(key)?.location) {
+      addresses.set(key, { city, postalCode: cols[zip], departmentCode: cols[dept], departmentName, region, ...(location ? { location } : {}) });
     }
     regions.set(region, addresses);
   }
