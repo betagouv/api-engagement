@@ -230,7 +230,8 @@ export const sendMissionEmail = async (input: SendMissionEmailRequest): Promise<
       signupSource: input.signupSource,
     });
 
-    if (!contactResult.ok) {
+    // Brevo en panne (brevo_failed) : l'inscription est perdue, déjà remontée dans Sentry, mais l'email part quand même.
+    if (!contactResult.ok && contactResult.reason === "publisher_not_allowed") {
       return { status: "failed" };
     }
   }

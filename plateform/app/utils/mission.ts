@@ -55,9 +55,15 @@ export function buildMissionBrowseHref(mission: MissionBrowse): string {
  */
 export function buildMissionApplicationHref(applicationUrl: string, userScoringId?: string, cookieHeader = typeof document === "undefined" ? "" : document.cookie): string {
   const originClickId = cookieHeader.match(/(?:^|;\s*)apiengagement=([^;]+)/)?.[1];
-  if ((!userScoringId && !originClickId) || !URL.canParse(applicationUrl)) return applicationUrl;
+  if (!userScoringId && !originClickId) return applicationUrl;
 
-  const url = new URL(applicationUrl);
+  let url: URL;
+  try {
+    url = new URL(applicationUrl);
+  } catch {
+    return applicationUrl;
+  }
+
   // Les fiches CMS peuvent aussi contenir des liens directs vers l'annonceur.
   if (url.origin !== new URL(API_URL).origin || !/^\/r\/[^/]+\/[^/]+$/.test(url.pathname)) return applicationUrl;
 

@@ -3,20 +3,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const PROXY_URL = "https://proxy-user:proxy-pass@proxy.example.com:443";
 
-describe("demarches-simplifiees GraphQL client", () => {
-  const fetchMock = vi.fn();
+const fetchMock = vi.hoisted(() => vi.fn());
+vi.mock("undici", async (importOriginal) => ({ ...(await importOriginal<typeof import("undici")>()), fetch: fetchMock }));
 
+describe("demarches-simplifiees GraphQL client", () => {
   beforeEach(() => {
     vi.resetModules();
     fetchMock.mockReset();
     fetchMock.mockResolvedValue(new Response(JSON.stringify({ data: { ok: true } }), { status: 200, headers: { "content-type": "application/json" } }));
-    vi.stubGlobal("fetch", fetchMock);
     vi.spyOn(console, "log").mockImplementation(() => {});
   });
 
   afterEach(() => {
     vi.unstubAllEnvs();
-    vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 

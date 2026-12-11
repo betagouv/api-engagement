@@ -21,7 +21,7 @@ export default function LatestArticles({ articles }: { articles: CmsArticleCard[
           nextLabel="Voir les articles suivants"
           itemClassName="w-[80vw] max-w-84 md:w-84"
           action={
-            <Link to="/blog" className="fr-btn fr-btn--secondary w-full! justify-center md:w-auto!">
+            <Link to="/actualites" className="fr-btn fr-btn--secondary w-full! justify-center md:w-auto!">
               Toutes les actualités de l'engagement
             </Link>
           }

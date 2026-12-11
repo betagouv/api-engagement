@@ -40,6 +40,12 @@ resource "scaleway_function_domain" "sentry_webhook" {
   hostname    = var.sentry_webhook_hostname
 }
 
+resource "scaleway_function_domain" "snu_redirect" {
+  for_each    = var.enable_snu_redirect ? var.snu_redirect_domains : toset([])
+  function_id = scaleway_function.snu_redirect[0].id
+  hostname    = each.value
+}
+
 # Widget is linked to both volontariat and benevolat domains
 resource "scaleway_container_domain" "volontariat" {
   count        = var.enable_widget ? 1 : 0

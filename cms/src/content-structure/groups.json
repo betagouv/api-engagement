@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "sections": {
+    "collectionTypes": {
+      "groups": [
+        {
+          "id": "actualites",
+          "name": "Actualités",
+          "parent": null,
+          "children": [
+            { "type": "contentType", "uid": "api::article.article" },
+            { "type": "contentType", "uid": "api::tag.tag" }
+          ]
+        },
+        {
+          "id": "pages",
+          "name": "Pages",
+          "parent": null,
+          "children": [
+            { "type": "contentType", "uid": "api::page.page" },
+            { "type": "contentType", "uid": "api::collection.collection" }
+          ]
+        },
+        {
+          "id": "dispositifs",
+          "name": "Dispositifs",
+          "parent": null,
+          "children": [{ "type": "contentType", "uid": "api::dispositif.dispositif" }]
+        }
+      ]
+    },
+    "singleTypes": { "groups": [] }
+  }
+}

@@ -7,11 +7,11 @@
   ]
 ) }}
 
--- Attributs spécifiques Plateforme de l'Engagement (Trouve Ta Mission) portés
--- par les `custom_attributes` des `stat_event` de type `click` issus du quiz,
--- d'un email ou d'une navigation avec un clic de campagne. Une ligne par
--- clic (`click_id` = `stat_event_id`). Même patron que `apply_jva_attrs` /
--- `apply_service_civique_attrs`.
+-- Attributs propres à Trouve Ta Mission (TTM) portés par les
+-- `custom_attributes` des `stat_event` de type `click` issus du quiz, de
+-- l'e-mail des missions (avec ou sans quiz) ou d'une navigation avec un clic
+-- de campagne. Une ligne par clic (`click_id` = `stat_event_id`). Même patron
+-- que `apply_jva_attrs` / `apply_service_civique_attrs`.
 with src as (
   select
     stat_event_id,
@@ -21,8 +21,15 @@ with src as (
   from {{ ref('stg_stat_event__click') }}
   {% if is_incremental() %}
     where
-      updated_at
-      > (select coalesce(max(a.updated_at), '1900-01-01') from {{ this }} as a)
+      {% if var('click_pde_attrs_backfill_since', none) is not none %}
+        -- Rattrapage ponctuel : retraite les clics créés depuis cette date
+        -- (upsert sur click_id), par exemple après l'ajout d'une colonne.
+        created_at >= '{{ var("click_pde_attrs_backfill_since") }}'
+      {% else %}
+        updated_at > (
+          select coalesce(max(a.updated_at), '1900-01-01') from {{ this }} as a
+        )
+      {% endif %}
   {% endif %}
 )
 
@@ -31,8 +38,10 @@ select
   s.created_at,
   s.updated_at,
   nullif(s.attrs ->> 'user_scoring_id', '') as user_scoring_id,
-  nullif(s.attrs ->> 'origin_click_id', '') as origin_click_id
+  nullif(s.attrs ->> 'origin_click_id', '') as origin_click_id,
+  nullif(s.attrs ->> 'email_source', '') as email_source
 from src as s
 where
   nullif(s.attrs ->> 'user_scoring_id', '') is not null
   or nullif(s.attrs ->> 'origin_click_id', '') is not null
+  or nullif(s.attrs ->> 'email_source', '') is not null

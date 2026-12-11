@@ -277,9 +277,13 @@ models:
 
   - name: click_pde_attrs
     description: >
-      Extraction des attributs personnalisés portés par les clics de la Plateforme de
-      l'Engagement (Trouve Ta Mission), dérivés du JSON `custom_attributes` des `stat_event`
-      de type `click`. Une ligne par clic porteur d'un `user_scoring_id` ou d'un `origin_click_id`.
+      Extraction des attributs personnalisés portés par les clics de Trouve Ta Mission (TTM),
+      dérivés du JSON `custom_attributes` des `stat_event` de type `click`. Une ligne par clic
+      porteur d'un `user_scoring_id`, d'un `origin_click_id` ou d'un `email_source`.
+      Rattrapage de l'historique : `--vars '{click_pde_attrs_backfill_since: "AAAA-MM-JJ"}'`
+      (mode incrémental, upsert sur `click_id`). Les consommateurs qui veulent le parcours quiz
+      filtrent `user_scoring_id is not null` : la seule présence d'une ligne ne veut pas dire
+      quiz.
     columns:
       - name: click_id
         description: Identifiant du clic (référence à `public."StatEvent"`).
@@ -296,3 +300,25 @@ models:
           des résultats du quiz ou d'un email.
       - name: origin_click_id
         description: Identifiant du dernier clic de campagne API transmis par TTM, avec ou sans session quiz.
+      - name: email_source
+        description: >
+          Source de la saisie d'adresse qui a déclenché l'e-mail des missions d'où vient le clic
+          (`signup_source` de `email_capture.submitted` : quiz, result_list, save_mission,
+          mission_detail…). Renseignée sur les clics `source = 'email'` depuis le 06/10/2026,
+          nulle sinon.
+        tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - quiz
+                  - result_list
+                  - save_mission
+                  - mission_detail
+                  - landing_page_reengagement_police_nationale
+                  - home_newsletter
+                  - missions_newsletter
+                  - cms_newsletter
+                  - chacun_pour_tous_newsletter
+                  - landing_accompagnateurs
+              config:
+                severity: warn

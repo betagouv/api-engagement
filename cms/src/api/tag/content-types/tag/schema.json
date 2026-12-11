@@ -5,7 +5,7 @@
     "singularName": "tag",
     "pluralName": "tags",
     "displayName": "Tag",
-    "description": "Tag d'articles de blog : sert de filtre sur /blog et d'URL /blog/categorie/<slug>. Un tag sans article publié n'est pas affiché."
+    "description": "Tag d'articles de blog : sert de filtre sur /actualites et d'URL /actualites/categorie/<slug>. Un tag sans article publié n'est pas affiché."
   },
   "options": {
     "draftAndPublish": false
@@ -24,7 +24,7 @@
       "required": true,
       "maxLength": 60,
       "regex": "^[a-z0-9]+(-[a-z0-9]+)*$",
-      "description": "Dans l'URL /blog/categorie/<slug> : le modifier casse l'ancienne adresse."
+      "description": "Dans l'URL /actualites/categorie/<slug> : le modifier casse l'ancienne adresse."
     },
     "articles": {
       "type": "relation",

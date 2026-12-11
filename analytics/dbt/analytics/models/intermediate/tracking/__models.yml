@@ -135,9 +135,15 @@ models:
       Réconcilié avec le backend via `quiz_session_id` = `user_scoring_id` et le pont `mission_scoring`
       (`results[i].missionScoringId` = `mission_scoring.id` -> `mission_id`) : expose le rang attribué à la
       mission cliquée par le run de matching actif au moment du clic (dernier `created_at` <= `clicked_at`).
-      `mission_score` reste un placeholder (le score total de classement n'est pas persisté dans `results`).
-      Personnes internes exclues au niveau du `distinct_id`.
+      Table incrémentale : le rang est recalculé quand le clic, son résultat de matching ou les scorings
+      de sa mission changent, y compris si ces données arrivent en retard.
+      Personnes internes exclues au niveau du `distinct_id`, y compris si elles étaient déjà présentes.
     columns:
+      - name: click_key
+        description: Clé du clic construite à partir de la clé PostHog, même quand distinct_id est nul.
+        tests:
+          - not_null
+          - unique
       - name: event_uuid
         tests:
           - not_null

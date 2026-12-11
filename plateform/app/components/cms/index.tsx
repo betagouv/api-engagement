@@ -3,7 +3,7 @@ import { Link } from "react-router";
 
 import Histoires from "~/components/landings/defis-engagement/histoires";
 import Etapes from "~/components/landings/etapes";
-import Hero from "~/components/landings/hero";
+import Hero, { HERO_IMAGE_CLASS, HERO_MIN_HEIGHT } from "~/components/landings/hero";
 import LocationFilter, { type Location } from "~/components/landings/location-filter";
 import Missions from "~/components/landings/missions";
 import Newsletter from "~/components/layout/newsletter";
@@ -70,6 +70,7 @@ function Block({ block, index, context }: { block: CmsBlock; index: number; cont
     case "blocks.hero": {
       const { image } = block;
       const mobileImage = block.imageMobile ?? image;
+      const tabletImage = block.imageTablette;
       const primary = block.primaryLabel && block.primaryUrl ? { label: block.primaryLabel, url: block.primaryUrl } : null;
       const secondary = block.secondaryLabel && block.secondaryUrl ? { label: block.secondaryLabel, url: block.secondaryUrl } : null;
       // Sans pastille ni bouton renseigné : hero historique avec le seul bouton quiz, sauf au-dessus d'une liste de
@@ -78,12 +79,14 @@ function Block({ block, index, context }: { block: CmsBlock; index: number; cont
       const { searchDispositif } = block;
       const withActions = !searchDispositif && (block.tags.length > 0 || primary || secondary);
       const withQuiz = !searchDispositif && !withActions && !context.hasMissionsBrowser;
+      // Recherche par localisation au-dessus d'une liste filtrable : dans le hero sur mobile, sous le hero sur tablette
+      // (maquette), dans la colonne de filtres sur desktop.
+      const browserSearch = !searchDispositif && context.hasMissionsBrowser;
       const hero = (
         <Hero
           badge={block.badge ?? undefined}
           kicker={block.kicker ?? undefined}
           title={block.title}
-          titleClassName="lg:text-[72px]! lg:leading-20!"
           description={<InlineText text={block.description} />}
           hint={withQuiz ? (block.hint ?? undefined) : undefined}
           onStartQuiz={withQuiz ? () => context.onStartQuiz("hero") : undefined}
@@ -108,15 +111,17 @@ function Block({ block, index, context }: { block: CmsBlock; index: number; cont
                   className="mb-16 max-w-149 max-lg:hidden"
                 />
               )}
-              {!searchDispositif && context.hasMissionsBrowser && <LocationFilter id="hero-localisation" className="mb-8 lg:hidden" />}
+              {browserSearch && <LocationFilter id="hero-localisation" className="mb-8 md:hidden" />}
             </>
           }
-          className={`${BACKGROUNDS[block.background ?? "creme"]} ${searchDispositif ? "overflow-visible! rounded-none! md:max-lg:pb-14" : ""} ${image ? "md:min-h-130 lg:min-h-187" : "pb-8 md:pb-11"}`}
+          className={`${BACKGROUNDS[block.background ?? "creme"]} ${searchDispositif ? "overflow-visible! rounded-none! md:max-lg:pb-14" : ""} ${image ? HERO_MIN_HEIGHT : "pb-8 md:pb-11"}`}
         >
           {/* Visuel du CMS : sous le texte, en pleine largeur et collé au bas du hero sur mobile (image mobile si
               renseignée), calé en bas à droite à partir de la tablette (48em, point de rupture `md` du DSFR). */}
           {image && (
             <picture>
+              <source media="(min-width: 62em)" srcSet={image.url} width={image.width ?? undefined} height={image.height ?? undefined} />
+              {tabletImage && <source media="(min-width: 48em)" srcSet={tabletImage.url} width={tabletImage.width ?? undefined} height={tabletImage.height ?? undefined} />}
               <source media="(min-width: 48em)" srcSet={image.url} width={image.width ?? undefined} height={image.height ?? undefined} />
               <img
                 src={mobileImage?.url}
@@ -124,12 +129,22 @@ function Block({ block, index, context }: { block: CmsBlock; index: number; cont
                 fetchPriority="high"
                 width={mobileImage?.width ?? undefined}
                 height={mobileImage?.height ?? undefined}
-                className="mt-8 block h-auto w-full md:absolute md:right-0 md:bottom-0 md:mt-0 md:w-[46%] lg:w-[56%] lg:max-w-[812px]"
+                className={HERO_IMAGE_CLASS}
               />
             </picture>
           )}
         </Hero>
       );
+      if (browserSearch) {
+        return (
+          <div>
+            {hero}
+            <div className="fr-container mt-8 max-md:hidden lg:hidden">
+              <LocationFilter id="hero-localisation-tablette" />
+            </div>
+          </div>
+        );
+      }
       if (!searchDispositif) return hero;
       // Recherche par adresse : sous le texte sur desktop ; sur mobile et tablette, sous le visuel, à cheval sur le bas
       // du hero (cf. maquette). Deux instances, une seule affichée selon la largeur.

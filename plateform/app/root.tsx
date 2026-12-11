@@ -1,9 +1,6 @@
 import "@gouvfr/dsfr/dist/dsfr.main.min.css";
 import DsfrPrintCss from "@gouvfr/dsfr/dist/dsfr.print.min.css?url";
 import "@gouvfr/dsfr/dist/utility/utility.min.css";
-import MarianneBold from "@gouvfr/dsfr/dist/fonts/Marianne-Bold.woff2?url";
-import MarianneMedium from "@gouvfr/dsfr/dist/fonts/Marianne-Medium.woff2?url";
-import MarianneRegular from "@gouvfr/dsfr/dist/fonts/Marianne-Regular.woff2?url";
 import { type ReactNode } from "react";
 import { Link, Links, Meta, Outlet, Scripts, ScrollRestoration, isRouteErrorResponse, useLocation, useNavigation, useRouteLoaderData } from "react-router";
 import CookieConsentManager from "~/components/layout/cookie-consent-manager";
@@ -37,16 +34,12 @@ export function loader({ request }: Route.LoaderArgs) {
   };
 }
 
-// Polices Marianne utilisées dès le premier écran : sans préchargement, le navigateur ne les découvre qu'après
-// avoir lu le CSS, affiche d'abord la police de secours puis décale tout le texte à leur arrivée (CLS mobile).
+// Polices Marianne non préchargées, comme sur les autres sites DSFR : préchargées, elles partageaient la bande
+// passante avec le CSS bloquant et retardaient le premier affichage. Le texte s'affiche d'abord dans une police
+// système ajustée aux dimensions de Marianne (main.css), donc sa bascule sur Marianne ne décale pas la page.
 // dsfr.main.min.css est le bundle DSFR sans la variante legacy (navigateurs anciens) ni les règles d'impression :
 // celles-ci sont chargées à part en media="print" pour ne pas bloquer l'affichage à l'écran.
-export const links: Route.LinksFunction = () => [
-  { rel: "preload", href: MarianneRegular, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
-  { rel: "preload", href: MarianneMedium, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
-  { rel: "preload", href: MarianneBold, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
-  { rel: "stylesheet", href: DsfrPrintCss, media: "print" },
-];
+export const links: Route.LinksFunction = () => [{ rel: "stylesheet", href: DsfrPrintCss, media: "print" }];
 
 // RGAA 8.5 : sert de titre aux pages d'erreur (404 notamment, où seule la route racine matche
 // et où aucun autre meta() ne fournit de <title>) et de secours pour toute route sans meta().

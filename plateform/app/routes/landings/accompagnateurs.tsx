@@ -6,7 +6,7 @@ import Dispositifs from "~/components/landings/accompagnateurs/dispositifs";
 import PourQui from "~/components/landings/accompagnateurs/pour-qui";
 import SignupForm from "~/components/landings/accompagnateurs/signup-form";
 import Valeur from "~/components/landings/accompagnateurs/valeur";
-import Hero from "~/components/landings/hero";
+import Hero, { HERO_IMAGE_CLASS, HERO_MIN_HEIGHT } from "~/components/landings/hero";
 import { registerLandingOrigin } from "~/services/tracking";
 import { trackCtaClicked, trackPageViewed } from "~/services/tracking/events";
 import { pageMeta } from "~/utils/seo";
@@ -45,22 +45,16 @@ export default function Accompagnateurs() {
         id="hero"
         badge={<p className="fr-badge fr-badge--new mb-2!">Bientôt disponible</p>}
         title="Proposez une mission d'engagement, sans être expert des dispositifs"
-        titleClassName="lg:text-[40px]! lg:leading-12!"
-        contentClassName="lg:max-w-155"
         description="Bénévolat, Service Civique, réserves : une mission aide les personnes que vous accompagnez à se développer et à avancer dans leur projet."
         action={
-          <div className="pb-6 md:pb-6 lg:max-w-155 lg:pb-14">
+          <div className="pb-6 md:max-w-[378px] lg:max-w-[549px] lg:pb-14">
             <SignupForm />
           </div>
         }
-        className="bg-brown-cafe-creme-975 lg:min-h-167"
+        className={`bg-brown-cafe-creme-975 ${HERO_MIN_HEIGHT}`}
       >
-        {/* Visuel calé en bas de la section : centré sous le formulaire sur mobile et tablette, à droite à partir du desktop. */}
-        <img
-          src={HeroWebp}
-          alt=""
-          className="mx-auto mb-10 aspect-780/644 w-[calc(100%-2rem)] md:mb-14 md:w-[73%] lg:absolute lg:right-0 lg:bottom-0 lg:mx-0 lg:mb-0 lg:w-[54.2%] lg:max-w-195"
-        />
+        {/* Visuel calé en bas de la section : sous le formulaire sur mobile, en bas à droite à partir de la tablette (mêmes dimensions que les heros CMS). */}
+        <img src={HeroWebp} alt="" className={`aspect-780/644 ${HERO_IMAGE_CLASS}`} />
       </Hero>
 
       <PourQui />

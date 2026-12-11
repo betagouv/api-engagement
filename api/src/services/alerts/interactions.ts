@@ -3,10 +3,10 @@ import { respondEphemeral } from "@/services/slack";
 import type { SlackInteractionHandler } from "@/services/slack/interactions";
 import { userService } from "@/services/user";
 import { warningService } from "@/services/warning";
-import type { WarningStatus } from "@/types/warning";
+import { OPEN_WARNING_STATUSES, type WarningStatus } from "@/types/warning";
 
 // Statuts de départ autorisés pour chaque bouton : on ne rouvre jamais une alerte résolue (message Slack périmé).
-const ALLOWED_FROM: Partial<Record<WarningStatus, WarningStatus[]>> = { IN_PROGRESS: ["TODO"], RESOLVED: ["TODO", "IN_PROGRESS", "IGNORED"] };
+const ALLOWED_FROM: Partial<Record<WarningStatus, WarningStatus[]>> = { IN_PROGRESS: ["TODO"], RESOLVED: OPEN_WARNING_STATUSES };
 
 // Actions des boutons du message Slack d'une alerte (pendant de ./reply.ts pour les réponses mail).
 // Boutons « En cours » / « Résolu » du message d'alerte. Réservé aux assignés et aux admins dont le compte est lié à un ID Slack.

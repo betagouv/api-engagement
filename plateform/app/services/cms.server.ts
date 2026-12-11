@@ -25,13 +25,13 @@ export function isCmsPreview(searchParams: URLSearchParams): boolean {
 // pouvoir faire grossir la mémoire du serveur.
 const CACHE_TTL_MS = 60_000;
 export const CMS_CACHE_MAX_ENTRIES = 200;
-// Clé : le slug d'une page, `blog/article/<slug>` pour un article, `dispositifs/<slug>` pour un dispositif.
+// Clé : le slug d'une page, `actualites/<slug>` pour un article, `dispositifs/<slug>` pour un dispositif.
 type CmsEntry = CmsPage | CmsArticle | CmsDispositif;
 const cache = new Map<string, { page: CmsEntry; at: number }>();
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/;
 const SLUG_MAX_LENGTH = 80;
-// Un article ou un dispositif n'a qu'un segment : /blog/article/<slug>, /dispositifs/<slug>.
+// Un article ou un dispositif n'a qu'un segment : /actualites/<slug>, /dispositifs/<slug>.
 const ARTICLE_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 // Strapi 5 ne peuple pas les composants imbriqués par défaut : un `populate` explicite par type de bloc.
@@ -111,10 +111,10 @@ export async function getCmsPage(slug: string, { draft = false } = {}): Promise<
   return getCmsEntry<CmsPage>("pages", slug, slug, POPULATE, draft);
 }
 
-// Article de blog (/blog/article/<slug>), même règles que les pages.
+// Article de blog (/actualites/<slug>), même règles que les pages.
 export async function getCmsArticle(slug: string, { draft = false } = {}): Promise<CmsArticle | null> {
   if (slug.length > SLUG_MAX_LENGTH || !ARTICLE_SLUG.test(slug)) return null;
-  return getCmsEntry<CmsArticle>("articles", `blog/article/${slug}`, slug, ARTICLE_POPULATE, draft);
+  return getCmsEntry<CmsArticle>("articles", `actualites/${slug}`, slug, ARTICLE_POPULATE, draft);
 }
 
 // Dispositif (/dispositifs/<slug>), même règles que les pages.
@@ -235,7 +235,7 @@ export async function getCmsArticleList({ tag, page }: { tag?: string; page: num
 
 type PublishedArticle = { slug: string; updatedAt: string; noindex: boolean; tags: CmsTag[] };
 
-// Tous les articles publiés (slug, date, noindex, tags) : alimente les filtres de /blog et le sitemap. Parcourt les pages de l'API
+// Tous les articles publiés (slug, date, noindex, tags) : alimente les filtres de /actualites et le sitemap. Parcourt les pages de l'API
 // (plafonnée à 100). ponytail : coût proportionnel au nombre d'articles, amorti par le cache de 60 s ; un point d'accès dédié du CMS si le blog dépasse quelques centaines d'articles.
 async function getPublishedArticles(): Promise<PublishedArticle[]> {
   return cachedRead("published", async () => {
@@ -272,9 +272,9 @@ export async function getCmsBlogSitemapUrls(): Promise<{ path: string; lastmod: 
     const byTag = new Map<string, PublishedArticle[]>();
     for (const article of articles) for (const tag of article.tags) byTag.set(tag.slug, [...(byTag.get(tag.slug) ?? []), article]);
     return [
-      { path: "/blog", lastmod: latest(articles) },
-      ...[...byTag].map(([slug, list]) => ({ path: `/blog/categorie/${slug}`, lastmod: latest(list) })),
-      ...articles.map((article) => ({ path: `/blog/article/${article.slug}`, lastmod: day(article) })),
+      { path: "/actualites", lastmod: latest(articles) },
+      ...[...byTag].map(([slug, list]) => ({ path: `/actualites/categorie/${slug}`, lastmod: latest(list) })),
+      ...articles.map((article) => ({ path: `/actualites/${article.slug}`, lastmod: day(article) })),
     ];
   } catch {
     return [];

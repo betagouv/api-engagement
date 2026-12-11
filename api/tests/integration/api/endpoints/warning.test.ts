@@ -5,13 +5,17 @@ const sendTemplate = vi.hoisted(() => {
   process.env.ALERTS_WEBHOOK_TOKEN = "test-alerts-token";
   process.env.SLACK_SIGNING_SECRET = "test-signing-secret";
   process.env.INBOUND_EMAIL_DOMAIN = "api-engagement.example.com";
+  process.env.RATE_LIMIT_DISABLED = "true";
   return vi.fn().mockResolvedValue({ ok: true });
 });
 const postMessage = vi.hoisted(() => vi.fn().mockResolvedValue({ ok: true }));
 const captureMessage = vi.hoisted(() => vi.fn());
 vi.mock("@/error", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/error")>()), captureMessage }));
 vi.mock("@/services/slack", () => ({ postMessage, updateMessage: vi.fn().mockResolvedValue({ ok: true }), respondEphemeral: vi.fn() }));
-vi.mock("@/services/brevo/email", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/services/brevo/email")>()), sendTemplate }));
+vi.mock("@/services/brevo/email", async (importOriginal) => {
+  const original = await importOriginal<typeof import("@/services/brevo/email")>();
+  return { ...original, sendTemplate, TEMPLATE_IDS: { ...original.TEMPLATE_IDS, WARNING_RESOLUTION: 999 } };
+});
 
 import { prisma } from "@/db/postgres";
 import { alertReplyAddress } from "@/services/alerts/reply";
@@ -27,14 +31,14 @@ const app = createTestApp();
 const TYPE = "TRACKING_WARNING";
 
 // Payload d'un canal webhook d'alerte Metabase (format documenté, graphique `visualization` omis)
-const metabasePayload = (cols: unknown[], rows: unknown[][]) => ({
+const metabasePayload = (cols: unknown[], rows: unknown[][], questionId = 108) => ({
   type: "alert",
   alert_id: 12,
   alert_creator_id: 3,
   alert_creator_name: "Valentin",
   data: {
     type: "question",
-    question_id: 108,
+    question_id: questionId,
     question_name: "Arrêt de tracking des candidatures",
     question_url: "https://metabase.example/question/108",
     raw_data: { cols, rows },
@@ -73,6 +77,92 @@ describe("Warning alerting", () => {
     const res = await webhook([{ type: TYPE, publisherId }], "wrong");
     expect(res.status).toBe(401);
     expect(sendTemplate).not.toHaveBeenCalled();
+  });
+
+  it("resolves only the matching alerts whose last occurrence has not changed", async () => {
+    const lastOccurrenceAt = new Date(Date.now() - 4.5 * 24 * 60 * 60 * 1000);
+    const resolve = (rows: unknown[][]) => post(metabasePayload(["warning_id", "publisher_id", "type", "item_id", "last_occurrence_at"], rows, 6916));
+    const alerts = await Promise.all(
+      (["TODO", "IN_PROGRESS", "IGNORED"] as const).map(async (status, index) => {
+        const alert = await warningService.createWarning({ type: TYPE, publisherId, status, itemId: index ? `item-${index}` : undefined, source: "metabase" });
+        await prisma.warningOccurrence.updateMany({ where: { warningId: alert.id }, data: { createdAt: lastOccurrenceAt } });
+        return alert;
+      })
+    );
+    const rows = alerts.map((alert) => [alert.id, publisherId, TYPE, alert.itemId, lastOccurrenceAt.toISOString()]);
+    expect((await resolve([[...rows[1].slice(0, 3), null, lastOccurrenceAt.toISOString()]])).body.data).toMatchObject({ resolved: 0 });
+
+    await webhook([{ type: TYPE, publisherId, itemId: alerts[1].itemId! }]);
+    sendTemplate.mockClear();
+    expect((await resolve(rows)).body.data).toMatchObject({ received: 3, resolved: 2, skipped: 1 });
+    expect((await resolve(rows)).body.data).toMatchObject({ resolved: 0, skipped: 3 });
+    expect(await warningService.findWarningById(alerts[1].id)).toMatchObject({ status: "IN_PROGRESS" });
+    const closed = await warningService.findWarningById(alerts[0].id);
+    expect(closed).toMatchObject({ status: "RESOLVED", resolutionSource: "automatic", resolvedAt: expect.any(Date) });
+    expect(await warningCommentService.findComments(alerts[0].id)).toMatchObject([{ author: null, body: "Fermée automatiquement : plus détectée depuis 4 jours" }]);
+    expect(await warningService.findWarningById(alerts[2].id)).toMatchObject({ status: "RESOLVED", ignoredAt: null });
+    expect(sendTemplate).not.toHaveBeenCalled();
+
+    expect((await webhook([{ type: TYPE, publisherId }])).body.data).toMatchObject({ created: 1 });
+    expect((await resolve(rows)).body.data).toMatchObject({ resolved: 0 });
+    const reopened = await warningService.findOneWarning({ open: true, publisherId, type: TYPE, itemId: null });
+    expect(reopened).toMatchObject({ status: "TODO", resolutionSource: null });
+    expect(reopened?.id).not.toBe(alerts[0].id);
+  });
+
+  it("rejects invalid rows from the resolution card without ingesting them as alerts", async () => {
+    const res = await post(metabasePayload(["publisher_id", "type"], [[publisherId, TYPE]], 6916));
+    expect(res.status).toBe(400);
+    expect(await warningService.findWarnings({ publisherId })).toEqual([]);
+  });
+
+  it.each([true, false])("attempts the closure email only once even on replay (Brevo ok: %s)", async (ok) => {
+    const alert = await warningService.createWarning({ type: TYPE, publisherId, source: "metabase", assigneeIds: [deploymentUser.user.id] });
+    const lastOccurrenceAt = new Date(Date.now() - 4 * 24 * 60 * 60 * 1000);
+    await prisma.warningOccurrence.updateMany({ where: { warningId: alert.id }, data: { createdAt: lastOccurrenceAt } });
+    const payload = metabasePayload(
+      ["warning_id", "publisher_id", "type", "item_id", "last_occurrence_at"],
+      [[alert.id, publisherId, TYPE, null, lastOccurrenceAt.toISOString()]],
+      6916
+    );
+
+    sendTemplate.mockResolvedValueOnce({ ok });
+    expect((await post(payload)).body.data).toMatchObject({ resolved: 1 });
+    expect(sendTemplate).toHaveBeenCalledExactlyOnceWith(
+      TEMPLATE_IDS.WARNING_RESOLUTION,
+      expect.objectContaining({
+        emailTo: [deploymentUser.user.email],
+        subject: expect.stringContaining("Alerte résolue"),
+        params: expect.objectContaining({
+          itemSuffix: "",
+          createdAtLabel: expect.any(String),
+          lastOccurrenceAtLabel: expect.any(String),
+          daysSinceLastOccurrenceLabel: "4 jours",
+        }),
+      })
+    );
+    expect((await post(payload)).body.data).toMatchObject({ resolved: 0 });
+    expect(sendTemplate).toHaveBeenCalledTimes(1);
+
+    expect(await warningService.findWarningById(alert.id)).toMatchObject({ status: "RESOLVED", resolutionSource: "automatic" });
+  });
+
+  it("creates a fresh alert when the previous one is resolved during ingestion", async () => {
+    const alert = await warningService.createWarning({ type: TYPE, publisherId, source: "metabase" });
+    const lastOccurrenceAt = new Date(Date.now() - 4 * 24 * 60 * 60 * 1000);
+    await prisma.warningOccurrence.updateMany({ where: { warningId: alert.id }, data: { createdAt: lastOccurrenceAt } });
+    const findOneWarning = warningService.findOneWarning;
+    const lookup = vi.spyOn(warningService, "findOneWarning").mockImplementationOnce(async (params) => {
+      const open = await findOneWarning(params);
+      await warningService.resolveAutomatically({ id: alert.id, publisherId, type: TYPE, itemId: null }, lastOccurrenceAt);
+      return open;
+    });
+    try {
+      expect((await webhook([{ type: TYPE, publisherId }])).body.data).toMatchObject({ created: 1, notified: 1 });
+      expect(await warningService.findWarningById(alert.id)).toMatchObject({ status: "RESOLVED", occurrences: 1 });
+    } finally {
+      lookup.mockRestore();
+    }
   });
 
   it("creates the alert, assigns the deployment user and notifies once", async () => {
@@ -417,15 +507,24 @@ describe("Admin alerts screen endpoints", () => {
     expect((await request(app).get("/warning/unknown-id").set(adminAuth)).status).toBe(404);
   });
 
-  it("changes the status and sets and clears resolvedAt", async () => {
+  it("records the manual resolution and clears it when the alert is reopened", async () => {
     const alert = await warningService.createWarning({ type: TYPE, publisherId });
 
     const resolved = await request(app).put(`/warning/${alert.id}/status`).set(adminAuth).send({ status: "RESOLVED" });
     expect(resolved.status).toBe(200);
-    expect(resolved.body.data).toMatchObject({ status: "RESOLVED" });
+    expect(resolved.body.data).toMatchObject({ status: "RESOLVED", resolutionSource: "manual" });
 
     const reopened = await request(app).put(`/warning/${alert.id}/status`).set(adminAuth).send({ status: "IN_PROGRESS" });
-    expect(reopened.body.data).toMatchObject({ status: "IN_PROGRESS", resolvedAt: null });
+    expect(reopened.body.data).toMatchObject({ status: "IN_PROGRESS", resolvedAt: null, resolutionSource: null });
+  });
+
+  it("does not reclassify an already resolved alert with an unknown resolution source", async () => {
+    const resolvedAt = new Date("2026-11-01T10:00:00Z");
+    const alert = await warningService.createWarning({ type: TYPE, publisherId, status: "RESOLVED", resolvedAt });
+
+    const res = await request(app).put(`/warning/${alert.id}/status`).set(adminAuth).send({ status: "RESOLVED" });
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({ status: "RESOLVED", resolutionSource: null, resolvedAt: resolvedAt.toISOString() });
   });
 
   it("returns 409 when reopening an alert while another one is open for the same publisher and type", async () => {
@@ -536,7 +635,7 @@ describe("Alert email reply", () => {
     expect((await reply([item])).body.data.processed).toBe(0);
 
     const after = await warningService.findWarningById(alert.id);
-    expect(after).toMatchObject({ status: "RESOLVED" });
+    expect(after).toMatchObject({ status: "RESOLVED", resolutionSource: "manual" });
     const comments = await warningCommentService.findComments(alert.id);
     expect(comments).toHaveLength(1);
     expect(comments[0]).toMatchObject({ body: "Tracking rétabli côté partenaire", author: { id: assignee.user.id } });

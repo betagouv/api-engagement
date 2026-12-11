@@ -7,7 +7,10 @@ import { userService } from "@/services/user";
 import type { ReportTemplateIds } from "@/jobs/report/config";
 import { MONTHS, type ReportStats } from "@/jobs/report/generate/data";
 
-export const sendReports = async (templateIds: ReportTemplateIds, year: number, month: number, publisherId?: string) => {
+export const sendReports = async (templateIds: ReportTemplateIds, year: number, month: number, publisherId?: string, overrideEmail?: string) => {
+  if (overrideEmail && !publisherId?.trim()) {
+    throw new Error("publisherId is required when using overrideEmail");
+  }
   const templateIdByReportType = {
     RECEIVED: templateIds.ANNONCEUR,
     SENT: templateIds.DIFFUSEUR,
@@ -20,16 +23,7 @@ export const sendReports = async (templateIds: ReportTemplateIds, year: number, 
 
   for (const publisher of publishers) {
     const report = await reportService.findOneReportByPublisherAndPeriod(publisher.id, year, month);
-    if (!report?.dataTemplate || !["GENERATED", "PARTIALLY_SENT"].includes(report.status) || report.sentAt) {
-      skipped.push(publisher.id);
-      continue;
-    }
-
-    const users = publisher.sendReportTo.length ? await userService.findUsers({ ids: publisher.sendReportTo, publisherId: publisher.id }) : [];
-    const recipients = new Set(users.map(({ email }) => email.trim().toLowerCase()).filter(Boolean));
-    const sentTo = new Set(report.status === "PARTIALLY_SENT" ? report.sentTo : []);
-    if (!recipients.size && !sentTo.size) {
-      await reportService.updateReport(report.id, { status: "NOT_SENT_NO_RECIPIENT", sentTo: [] });
+    if (!report?.dataTemplate || (!overrideEmail && (!["GENERATED", "PARTIALLY_SENT"].includes(report.status) || report.sentAt))) {
       skipped.push(publisher.id);
       continue;
     }
@@ -47,6 +41,29 @@ export const sendReports = async (templateIds: ReportTemplateIds, year: number, 
       announce: report.dataTemplate !== "SENT" ? stats.receive : undefined,
       broadcast: report.dataTemplate !== "RECEIVED" ? stats.send : undefined,
     };
+    if (overrideEmail) {
+      const response = await sendTemplate(templateIdByReportType[report.dataTemplate], {
+        emailTo: [overrideEmail],
+        tags: ["anonymise", "impact-report-test"],
+        params,
+      });
+      if (response.ok) {
+        count += 1;
+      } else {
+        errors.push({ id: publisher.id, error: "Brevo could not send the report to the override recipient" });
+      }
+      continue;
+    }
+
+    const users = publisher.sendReportTo.length ? await userService.findUsers({ ids: publisher.sendReportTo, publisherId: publisher.id }) : [];
+    const recipients = new Set(users.map(({ email }) => email.trim().toLowerCase()).filter(Boolean));
+    const sentTo = new Set(report.status === "PARTIALLY_SENT" ? report.sentTo : []);
+    if (!recipients.size && !sentTo.size) {
+      await reportService.updateReport(report.id, { status: "NOT_SENT_NO_RECIPIENT", sentTo: [] });
+      skipped.push(publisher.id);
+      continue;
+    }
+
     let failed = 0;
     for (const email of recipients) {
       if (sentTo.has(email)) {

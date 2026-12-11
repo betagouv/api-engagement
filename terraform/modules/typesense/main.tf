@@ -129,6 +129,12 @@ resource "scaleway_lb_backend" "typesense" {
   health_check_timeout     = "5s"
   health_check_max_retries = 3
 
+  health_check_http {
+    uri    = "/health"
+    method = "GET"
+    code   = 200
+  }
+
   depends_on = [scaleway_instance_private_nic.node]
 }
 

@@ -1,21 +1,34 @@
 {
   "title": "Engage-toi pour la sécurité de tous",
   "slug": "securite-secours",
-  "collection": "Landing thématique domaine d’engagement",
+  "collection": "SEA - Landing thématique domaine d’engagement",
   "seoTitle": "Missions sécurité et secours | Trouve ta mission",
   "seoDescription": "Premiers secours, prévention, renfort lors d'événements, réserve… Tu es formé avant d'agir : quelques heures ou plusieurs années, tu choisis l'engagement qui te ressemble.",
   "ogTitle": "Engage-toi pour la sécurité de tous",
   "ogDescription": "Premiers secours, prévention, renfort lors d'événements, réserve… Tu es formé avant d'agir : quelques heures ou plusieurs années, tu choisis l'engagement qui te ressemble.",
   "noindex": true,
+  "ctaLabel": "Trouver ma mission",
   "blocks": [
     {
       "__component": "blocks.hero",
-      "tags": [],
+      "tags": [
+        { "icon": "team-line", "color": "vert", "label": "Rencontrer des nouvelles personnes" },
+        { "icon": "plant-line", "color": "bleu", "label": "Devenir bénévole" },
+        { "icon": "search-line", "color": "jaune", "label": "Découvrir un métier" },
+        { "icon": "heart-line", "color": "rose", "label": "Me rendre utile" },
+        { "icon": "money-euro-circle-line", "color": "caramel", "label": "Trouver une mission indemnisée" }
+      ],
       "badge": "Sécurité et secours",
       "title": "Engage-toi pour la sécurité de tous",
       "description": "Premiers secours, prévention, renfort lors d'événements, réserve… Tu es formé avant d'agir : quelques heures ou plusieurs années, tu choisis l'engagement qui te ressemble.",
       "image": {
-        "upload": "landings/securite-secours/hero-securite-secours.webp"
+        "upload": "landings/securite-secours/hero-securite-secours-v2.webp"
+      },
+      "imageTablette": {
+        "upload": "landings/securite-secours/hero-securite-secours-tablette.webp"
+      },
+      "imageMobile": {
+        "upload": "landings/securite-secours/hero-securite-secours-mobile.webp"
       }
     },
     {

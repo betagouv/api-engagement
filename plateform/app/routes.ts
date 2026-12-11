@@ -58,10 +58,10 @@ export default [
   route("missions/:missionId", "routes/mission-detail.tsx", { id: "mission-detail-standalone" }),
   route("missions", "routes/missions.tsx"),
 
-  // Blog (Strapi) : liste /blog, catégorie /blog/categorie/<slug> et article /blog/article/<slug>. Avant le splat ci-dessous, qui l'aurait pris pour une page.
-  route("blog", "routes/blog.tsx", { id: "blog-list" }),
-  route("blog/categorie/:slug", "routes/blog.tsx", { id: "blog-category" }),
-  route("blog/article/:slug", "routes/blog-article.tsx"),
+  // Blog (Strapi) : liste /actualites, catégorie /actualites/categorie/<slug> et article /actualites/<slug>. Avant le splat ci-dessous, qui l'aurait pris pour une page.
+  route("actualites", "routes/blog.tsx", { id: "blog-list" }),
+  route("actualites/categorie/:slug", "routes/blog.tsx", { id: "blog-category" }),
+  route("actualites/:slug", "routes/blog-article.tsx"),
 
   // Dispositifs d'engagement (Strapi) : liste /dispositifs et page /dispositifs/<slug>. Avant le splat, comme le blog.
   route("dispositifs", "routes/dispositifs.tsx"),

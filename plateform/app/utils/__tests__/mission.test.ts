@@ -1,5 +1,5 @@
 import type { MissionMatchItem } from "@engagement/dto";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { API_URL } from "~/services/config";
 import { buildMissionApplicationHref, formatMissionType, formatStartDate, matchResultToBrowseMission } from "../mission";
 
@@ -50,6 +50,25 @@ describe("buildMissionApplicationHref", () => {
     expect(url.searchParams.get("user_scoring_id")).toBe(scoringId ?? null);
     expect(url.searchParams.get("tags")).toBe("featured");
     expect(url.hash).toBe("#mission");
+  });
+
+  it("propage le clic d'origine même si URL.canParse est indisponible", () => {
+    const compatibleUrl = Object.defineProperty(class extends URL {}, "canParse", { value: undefined });
+    vi.stubGlobal("URL", compatibleUrl);
+    try {
+      const href = buildMissionApplicationHref(redirectUrl, userScoringId, `apiengagement=${originClickId}`);
+      const params = new URL(href).searchParams;
+
+      expect(params.get("origin_click_id")).toBe(originClickId);
+      expect(params.get("user_scoring_id")).toBe(userScoringId);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("conserve un lien relatif inchangé même avec un contexte de tracking", () => {
+    const relativeUrl = "/missions/mission";
+    expect(buildMissionApplicationHref(relativeUrl, userScoringId, `apiengagement=${originClickId}`)).toBe(relativeUrl);
   });
 
   it.each(["", "apiengagement=", `other_apiengagement=${originClickId}`])("ignore un cookie absent ou vide (%s)", (cookie) => {

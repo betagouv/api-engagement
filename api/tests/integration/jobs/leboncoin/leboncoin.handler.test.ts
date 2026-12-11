@@ -164,6 +164,36 @@ describe("LeboncoinHandler (integration test)", () => {
     expect(scXml).not.toContain(noPostalCode.id);
   });
 
+  it("ne décompte pas les missions Service Civique écartées du quota de 1000 offres", async () => {
+    const rejected = await createTestMission({
+      publisherId: SC_ID,
+      statusCode: "ACCEPTED",
+      remote: "no",
+      addresses: [{ city: "Mamoudzou", postalCode: "97600" }],
+    });
+    const missions = Array.from({ length: 1001 }, (_, index) => ({
+      id: `sc-quota-${index}`,
+      clientId: `sc-quota-${index}`,
+      title: "Mission Service Civique",
+      publisherId: SC_ID,
+      statusCode: "ACCEPTED" as const,
+      remote: "full" as const,
+      createdAt: new Date(Date.UTC(2020, 0, 1, 0, index)),
+    }));
+    await prisma.mission.createMany({ data: missions });
+    await prisma.missionDiffusion.createMany({
+      data: [rejected, ...missions].map(({ id }) => ({ missionId: id, distributionPublisherId: LEBONCOIN_ID })),
+    });
+
+    const result = await handler.handle();
+
+    expect(result.serviceCivique?.sent).toBe(1000);
+    const xml = getStoredXmlForSlug(SC_SLUG);
+    expect(xml).not.toContain(rejected.id);
+    expect(xml).not.toContain(`<![CDATA[${missions[0].id}]]>`);
+    expect(xml).toContain(`<![CDATA[${missions[1].id}]]>`);
+  });
+
   it("isole un flux en échec : les autres flux aboutissent quand même", async () => {
     const spvPublisher = await createSpvPublisher();
     await publisherDiffusionRuleService.findOrCreateScopeRoot(LEBONCOIN_ID, JVA_ID);

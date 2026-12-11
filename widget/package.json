@@ -32,14 +32,14 @@
     "react-icons": "5.7.0",
     "react-slick": "0.31.0",
     "sharp": "0.35.5",
-    "slick-carousel": "1.8.1",
+    "slick-carousel": "2.0.0",
     "zustand": "5.1.0"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@next/eslint-plugin-next": "16.4.6",
     "@playwright/test": "1.65.1",
-    "@testing-library/jest-dom": "7.0.1",
+    "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",
     "@types/node": "^26.6.6",
     "@types/react": "19.3.0",

@@ -1,6 +1,7 @@
 with base as (
   select
     event_uuid,
+    event_date_utc,
     event_at,
     distinct_id,
     quiz_attempt_id,

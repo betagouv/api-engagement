@@ -75,6 +75,25 @@ describe("api.get", () => {
     await expect(createApi(fakeRequest()).get("/missions")).rejects.toMatchObject({ status: 502 });
   });
 
+  it("rejoue une fois un GET dont la connexion a échoué", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError("fetch failed"))
+      .mockResolvedValue(new Response(JSON.stringify({ ok: true, data: { id: 1 } })));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(createApi(fakeRequest()).get("/missions")).resolves.toEqual({ id: 1 });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(console.error).not.toHaveBeenCalled();
+  });
+
+  it("ne rejoue pas un POST dont la connexion a échoué", async () => {
+    vi.stubGlobal("fetch", mockFetchNetworkError());
+
+    await expect(createApi(fakeRequest()).post("/missions", {})).rejects.toMatchObject({ status: 502 });
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
   it("gère un body 401 sans JSON valide (retourne UNAUTHORIZED)", async () => {
     vi.stubGlobal("fetch", {
       ...vi.fn(),

@@ -10,6 +10,73 @@
    la variante `dark:` de Tailwind dessus plutôt que sur `prefers-color-scheme`. */
 @custom-variant dark ([data-fr-theme="dark"] &);
 
+/* Polices de secours ajustées sur Marianne, qui n'est pas préchargée : le texte s'affiche d'abord dans une police
+   système, puis bascule sur Marianne à son arrivée. Redimensionnée, la police système occupe la même place que
+   Marianne, donc la bascule ne décale pas la page (CLS). Arial couvre macOS, Windows et iOS, Roboto couvre Android.
+   Valeurs calculées sur le texte de l'accueil avec les métriques de Marianne (ascent 1100, descent 400, sur 1000). */
+@font-face {
+  font-family: marianne-fallback-arial;
+  font-weight: 400;
+  src: local("Arial"), local("ArialMT");
+  size-adjust: 108.2%;
+  ascent-override: 101.66%;
+  descent-override: 36.97%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: marianne-fallback-arial;
+  font-weight: 500;
+  src: local("Arial"), local("ArialMT");
+  size-adjust: 108.41%;
+  ascent-override: 101.46%;
+  descent-override: 36.9%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: marianne-fallback-arial;
+  font-weight: 700;
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  size-adjust: 101.05%;
+  ascent-override: 108.85%;
+  descent-override: 39.58%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: marianne-fallback-roboto;
+  font-weight: 400;
+  src: local("Roboto"), local("Roboto-Regular");
+  size-adjust: 108.78%;
+  ascent-override: 101.12%;
+  descent-override: 36.77%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: marianne-fallback-roboto;
+  font-weight: 500;
+  src: local("Roboto Medium"), local("Roboto-Medium");
+  size-adjust: 107.83%;
+  ascent-override: 102.01%;
+  descent-override: 37.09%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: marianne-fallback-roboto;
+  font-weight: 700;
+  src: local("Roboto Bold"), local("Roboto-Bold");
+  size-adjust: 107.35%;
+  ascent-override: 102.47%;
+  descent-override: 37.26%;
+  line-gap-override: 0%;
+}
+
+/* Même pile que le DSFR (`Marianne, arial, sans-serif`), avec les polices de secours ajustées avant les autres. */
+body,
+input,
+select,
+textarea {
+  font-family: Marianne, marianne-fallback-arial, marianne-fallback-roboto, arial, sans-serif;
+}
+
 @theme {
   --color-info-950: var(--info-950-100);
   --color-blue-france-sun: var(--blue-france-sun-113-625);

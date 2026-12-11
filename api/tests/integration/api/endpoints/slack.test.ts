@@ -95,7 +95,7 @@ describe("POST /slack/interactions", () => {
 
     await click(assigneeSlackId, warningId, "RESOLVED");
     await vi.waitFor(() => expect(slack.updateMessage).toHaveBeenCalledTimes(2));
-    expect((await warningService.findWarningById(warningId))?.status).toBe("RESOLVED");
+    expect(await warningService.findWarningById(warningId)).toMatchObject({ status: "RESOLVED", resolutionSource: "manual" });
     expect(JSON.stringify(slack.updateMessage.mock.calls[1][0].blocks)).not.toContain('"type":"actions"');
   });
 
