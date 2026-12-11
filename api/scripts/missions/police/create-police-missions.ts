@@ -89,8 +89,9 @@ async function loadAddressesByRegion(): Promise<Map<string, Address[]>> {
     }
     const [departmentName, region] = department;
     const addresses = regions.get(region) ?? new Map<string, Address>();
-    const key = `${city.toLowerCase()}|${cols[zip]}`;
-    if (!addresses.has(key)) {
+    // "Evreux" et "Évreux" sont la même ville : on garde la version accentuée
+    const key = `${slugify(city)}|${cols[zip]}`;
+    if (!addresses.has(key) || /[À-ÿ]/.test(city)) {
       addresses.set(key, { city, postalCode: cols[zip], departmentCode: cols[dept], departmentName, region, country: "FR", location });
     }
     regions.set(region, addresses);
