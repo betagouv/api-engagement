@@ -1,8 +1,7 @@
 /**
- * Crée (ou met à jour) la mission nationale "Réserve de la Gendarmerie nationale" (DGGN).
- *
- * Il s'agit d'UNE seule mission nationale portée par un publisher unique
- * (pas de déclinaison par département).
+ * Crée (ou met à jour) 1 mission "Réserve de la Gendarmerie nationale" (DGGN) par région,
+ * avec pour adresses les villes des unités de gendarmerie (dataset data.gouv.fr).
+ * Toutes les missions sont portées par un publisher unique.
  *
  * Usage :
  *   npx ts-node -r tsconfig-paths/register scripts/missions/gendarmerie/create-gendarmerie-missions.ts --env <prod|sandbox|staging|local> [--dry-run]
@@ -12,7 +11,9 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
+import { DEPARTMENTS } from "@/constants/departments";
 import { prisma } from "@/db/postgres";
+import { slugify } from "@/utils/string";
 import { DESCRIPTION_DGGN } from "./data";
 
 // Publisher "Gendarmerie nationale" — cf. spec
@@ -25,18 +26,88 @@ const API_URLS: Record<string, string> = {
   local: "http://localhost:3002",
 };
 
-const CLIENT_ID = "dggn-reserve-gendarmerie-nationale";
+const CLIENT_ID_PREFIX = "dggn-reserve-gendarmerie-nationale";
+
+// "Liste des unités de gendarmerie accueillant du public" (export-gn.csv) — URL stable, toujours la dernière version
+const UNITES_CSV_URL = "https://www.data.gouv.fr/api/1/datasets/r/061a5736-8fc2-4388-9e55-8cc31be87fa0";
 
 const APPLICATION_URL = "https://minotaur.gendarmerie.interieur.gouv.fr/get/contact";
 const ORGANIZATION_LOGO = "https://upload.wikimedia.org/wikipedia/commons/a/a7/Gendarmerie_nationale_logo.svg";
 const MISSION_IMAGE = "https://www.devenir-gendarme.com/images/Ressourcesimage0/2123-1707207993-1_2/gendarme-reserviste.avif";
 
-function buildMissionPayload() {
+// Régions qui ne prennent pas "en" dans le titre
+const REGION_PREPOSITIONS: Record<string, string> = {
+  "Grand Est": "dans le",
+  "Hauts-de-France": "dans les",
+  "Pays de la Loire": "dans les",
+  "La Réunion": "à",
+  Mayotte: "à",
+  "Saint-Barthélemy": "à",
+  "Saint-Martin": "à",
+  "Saint-Pierre-et-Miquelon": "à",
+  "Wallis-et-Futuna": "à",
+};
+
+const buildTitle = (region: string) => `Je deviens réserviste de la Gendarmerie nationale ${REGION_PREPOSITIONS[region] ?? "en"} ${region}`;
+
+type Address = {
+  city: string;
+  postalCode: string;
+  departmentCode: string;
+  departmentName: string;
+  region: string;
+  location: { lat: number; lon: number };
+};
+
+/** Adresses des unités de gendarmerie par région, dédoublonnées par ville + code postal. */
+async function loadAddressesByRegion(): Promise<Map<string, Address[]>> {
+  const response = await fetch(UNITES_CSV_URL);
+  if (!response.ok) {
+    throw new Error(`Téléchargement du CSV des unités de gendarmerie impossible : HTTP ${response.status}`);
+  }
+  // CSV séparé par ";", toutes les valeurs entre guillemets, sans ";" dans les valeurs
+  const [header, ...lines] = (await response.text())
+    .trim()
+    .split(/\r?\n/)
+    .map((line) => line.split(";").map((v) => v.replace(/^"|"$/g, "").trim()));
+
+  const column = (name: string) => {
+    const index = header.indexOf(name);
+    if (index === -1) {
+      throw new Error(`Colonne "${name}" absente du CSV des unités de gendarmerie`);
+    }
+    return index;
+  };
+  const [dept, zip, commune, lon, lat] = ["departement", "code_postal", "commune", "geocodage_x_GPS", "geocodage_y_GPS"].map(column);
+
+  const regions = new Map<string, Map<string, Address>>();
+  for (const cols of lines) {
+    const department = DEPARTMENTS[cols[dept] as keyof typeof DEPARTMENTS];
+    // "Paris 19", "Paris 1e", "MARSEILLE 02" → "Paris", "Marseille" (le code postal garde l'arrondissement)
+    const city = cols[commune]?.replace(/^(paris|lyon|marseille) \d.*$/i, (_, name: string) => name[0].toUpperCase() + name.slice(1).toLowerCase());
+    const location = { lat: parseFloat(cols[lat]), lon: parseFloat(cols[lon]) };
+    if (!department || !city || !cols[zip] || !Number.isFinite(location.lat) || !Number.isFinite(location.lon)) {
+      console.warn(`⚠️  Ligne ignorée (département "${cols[dept]}", commune "${cols[commune]}")`);
+      continue;
+    }
+    const [departmentName, region] = department;
+    const addresses = regions.get(region) ?? new Map<string, Address>();
+    const key = `${city.toLowerCase()}|${cols[zip]}`;
+    if (!addresses.has(key)) {
+      addresses.set(key, { city, postalCode: cols[zip], departmentCode: cols[dept], departmentName, region, location });
+    }
+    regions.set(region, addresses);
+  }
+  return new Map([...regions].map(([region, addresses]) => [region, [...addresses.values()]]));
+}
+
+function buildMissionPayload(clientId: string, region: string, addresses: Address[]) {
   const now = new Date().toISOString();
 
   return {
-    clientId: CLIENT_ID,
-    title: "Je deviens réserviste de la Gendarmerie nationale près de chez moi",
+    clientId,
+    addresses,
+    title: buildTitle(region),
     description: DESCRIPTION_DGGN,
     type: "volontariat_reserve_operationnelle",
     domain: "service-public-defense-securite",
@@ -47,8 +118,8 @@ function buildMissionPayload() {
     romeSkills: ["300355", "404530", "300149", "300361", "300481", "300478"],
     requirements: ["Nationalité française", "17 à 45 ans", "JDC effectuée", "Apte physiquement"],
     schedule: "Quelques jours par mois",
-    places: 1,
-    remote: "local",
+    places: 100,
+    remote: "no",
     openToMinors: true,
     reducedMobilityAccessible: false,
     closeToTransport: true,
@@ -82,7 +153,7 @@ async function run() {
   }
 
   const apiBaseUrl = API_URLS[env];
-  console.log(`\n👮  Création de la mission Réserve Gendarmerie nationale — env: ${env}${isDryRun ? " [DRY RUN]" : ""}`);
+  console.log(`\n👮  Création des missions Réserve Gendarmerie nationale — env: ${env}${isDryRun ? " [DRY RUN]" : ""}`);
   console.log(`📡  API : ${apiBaseUrl}\n`);
 
   const publisher = await prisma.publisher.findFirst({
@@ -105,41 +176,59 @@ async function run() {
 
   console.log(`📋  Publisher : ${publisher.name} (${publisher.id})\n`);
 
-  const existing = await prisma.mission.findFirst({
-    where: { clientId: CLIENT_ID, publisherId: publisher.id, deletedAt: null },
-    select: { id: true },
-  });
-
-  const method = existing ? "PUT" : "POST";
-  const url = existing ? `${apiBaseUrl}/v2/mission/${CLIENT_ID}` : `${apiBaseUrl}/v2/mission`;
-
-  console.log(`${method === "POST" ? "➕" : "🔄"} ${method} ${url}`);
-
-  if (isDryRun) {
-    console.log(`   Payload (dry-run) :`);
-    console.log(JSON.stringify(buildMissionPayload(), null, 2));
-    return;
+  const regions = await loadAddressesByRegion();
+  if (regions.size === 0) {
+    console.error("❌ Aucune adresse exploitable dans le CSV des unités de gendarmerie");
+    process.exit(1);
   }
+  console.log(`🗺️  ${[...regions.values()].reduce((n, a) => n + a.length, 0)} adresses chargées pour ${regions.size} régions\n`);
 
-  try {
-    const response = await fetch(url, {
-      method,
-      headers: { "Content-Type": "application/json", "x-api-key": publisher.apikey },
-      body: JSON.stringify(buildMissionPayload()),
+  const stats = { created: 0, updated: 0, errors: 0 };
+
+  for (const [region, addresses] of regions) {
+    const clientId = `${CLIENT_ID_PREFIX}-${slugify(region)}`;
+    const existing = await prisma.mission.findFirst({
+      where: { clientId, publisherId: publisher.id, deletedAt: null },
+      select: { id: true },
     });
 
-    const body = (await response.json()) as { ok: boolean; data?: { statusCode?: string; statusComment?: string } };
+    const method = existing ? "PUT" : "POST";
+    const url = existing ? `${apiBaseUrl}/v2/mission/${clientId}` : `${apiBaseUrl}/v2/mission`;
 
-    if (!response.ok || !body.ok) {
-      console.error(`   ❌ HTTP ${response.status} :`, JSON.stringify(body));
-      process.exit(1);
+    console.log(`${method === "POST" ? "➕" : "🔄"} [${region}] ${addresses.length} adresses → ${method} ${url}`);
+
+    if (isDryRun) {
+      console.log(`   Payload : clientId=${clientId}, titre="${buildTitle(region)}"`);
+      method === "POST" ? stats.created++ : stats.updated++;
+      continue;
     }
 
-    const statusCode = body.data?.statusCode ?? "?";
-    const comment = body.data?.statusComment ? ` (${body.data.statusComment})` : "";
-    console.log(`   ✅ ${statusCode}${comment}`);
-  } catch (err) {
-    console.error(`   ❌ Erreur réseau :`, err);
+    try {
+      const response = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json", "x-api-key": publisher.apikey },
+        body: JSON.stringify(buildMissionPayload(clientId, region, addresses)),
+      });
+
+      const body = (await response.json()) as { ok: boolean; data?: { statusCode?: string; statusComment?: string } };
+
+      if (!response.ok || !body.ok) {
+        console.error(`   ❌ HTTP ${response.status} :`, JSON.stringify(body));
+        stats.errors++;
+      } else {
+        const statusCode = body.data?.statusCode ?? "?";
+        const comment = body.data?.statusComment ? ` (${body.data.statusComment})` : "";
+        console.log(`   ✅ ${statusCode}${comment}`);
+        method === "POST" ? stats.created++ : stats.updated++;
+      }
+    } catch (err) {
+      console.error(`   ❌ Erreur réseau :`, err);
+      stats.errors++;
+    }
+  }
+
+  console.log(`\n✅ Créées : ${stats.created} — 🔄 Mises à jour : ${stats.updated} — ❌ Erreurs : ${stats.errors}\n`);
+  if (stats.errors > 0) {
     process.exit(1);
   }
 }
