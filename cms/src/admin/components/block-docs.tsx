@@ -3,7 +3,7 @@ import { Book } from "@strapi/icons";
 import { useFetchClient, useForm } from "@strapi/strapi/admin";
 import { useEffect, useState } from "react";
 
-const PAGE_UIDS = ["api::page.page", "api::article.article"];
+const PAGE_UIDS = ["api::page.page", "api::article.article", "api::dispositif.dispositif"];
 
 const BlockDocs = () => {
   const { get } = useFetchClient();

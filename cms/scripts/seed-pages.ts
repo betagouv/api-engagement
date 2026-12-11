@@ -1,6 +1,7 @@
 // Seed de dev (jamais en production) : recrée les pages décrites en JSON dans `seed/pages/` (un fichier par page).
 // Séparé de `seed.ts` (jeton de lecture de plateform, déjà lancé sur les environnements). Idempotent : relancer remplace les pages concernées.
 // Usage : `docker compose exec cms npm run seed:pages` (toutes les pages) ou `npm run seed:pages -- <slug>` (une seule page).
+// `--dispositifs` : les dispositifs de `seed/dispositifs/` à la place des pages (`npm run seed:pages -- --dispositifs [slug]`) ; sans slug, aussi la page liste (`seed/dispositifs-page.json`).
 // Un média s'écrit `{ "upload": "chemin/image.webp", "alternativeText": "…" }`, chemin relatif à `seed/images/`.
 import fs from "node:fs";
 import path from "node:path";
@@ -8,9 +9,10 @@ import path from "node:path";
 import { compileStrapi, createStrapi, type Core } from "@strapi/strapi";
 import mime from "mime-types";
 
-const PAGES = path.join(process.cwd(), "seed", "pages");
+const DISPOSITIFS = process.argv.includes("--dispositifs");
+const PAGES = path.join(process.cwd(), "seed", DISPOSITIFS ? "dispositifs" : "pages");
 const IMAGES = path.join(process.cwd(), "seed", "images");
-const UID = "api::page.page";
+const UID = DISPOSITIFS ? "api::dispositif.dispositif" : "api::page.page";
 
 type Upload = { upload: string; alternativeText?: string };
 type SeedPage = Record<string, unknown> & { slug: string; collection?: string };
@@ -74,10 +76,22 @@ const savePage = async (strapi: Core.Strapi, page: SeedPage) => {
   for (const old of await documents.findMany({ filters: { slug: page.slug } })) {
     await documents.delete({ documentId: old.documentId });
   }
-  const data = { ...((await resolveUploads(strapi, page)) as SeedPage), collection: collection?.documentId };
+  // Un dispositif n'a pas de collection : la clé ne doit pas être envoyée du tout.
+  const data = { ...((await resolveUploads(strapi, page)) as SeedPage), ...(collection && { collection: collection.documentId }) };
   // Le typage généré des zones dynamiques est trop strict pour ce seed : Strapi valide le contenu à l'exécution.
   await documents.create({ status: "published", data: data as never });
-  console.log(`Page « ${page.slug} » créée.`);
+  console.log(`${DISPOSITIFS ? "Dispositif" : "Page"} « ${page.slug} » créé(e).`);
+};
+
+// Page liste /dispositifs (type unique) : remplacée, comme les dispositifs.
+const saveDispositifsPage = async (strapi: Core.Strapi) => {
+  const documents = strapi.documents("api::dispositifs-page.dispositifs-page");
+  const existing = await documents.findFirst({ status: "draft" });
+  if (existing) {
+    await documents.delete({ documentId: existing.documentId });
+  }
+  await documents.create({ status: "published", data: JSON.parse(fs.readFileSync(path.join(process.cwd(), "seed", "dispositifs-page.json"), "utf8")) });
+  console.log("Page Dispositifs créée.");
 };
 
 const main = async () => {
@@ -85,12 +99,12 @@ const main = async () => {
     throw new Error("Le seed est réservé au développement local.");
   }
 
-  const onlySlug = process.argv[2];
+  const onlySlug = process.argv.slice(2).find((arg) => !arg.startsWith("--"));
   const files = fs.readdirSync(PAGES).filter((file) => file.endsWith(".json"));
   const pages: SeedPage[] = files.map((file) => JSON.parse(fs.readFileSync(path.join(PAGES, file), "utf8")));
   const selectedPages = onlySlug ? pages.filter((page) => page.slug === onlySlug) : pages;
   if (onlySlug && selectedPages.length === 0) {
-    throw new Error(`Aucune page « ${onlySlug} » dans seed/pages/.`);
+    throw new Error(`Aucun contenu « ${onlySlug} » dans ${path.relative(process.cwd(), PAGES)}/.`);
   }
 
   const app = await createStrapi(await compileStrapi()).load();
@@ -98,6 +112,9 @@ const main = async () => {
 
   for (const page of selectedPages) {
     await savePage(app, page);
+  }
+  if (DISPOSITIFS && !onlySlug) {
+    await saveDispositifsPage(app);
   }
 
   await app.destroy();

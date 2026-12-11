@@ -4,10 +4,13 @@
 // Jeton : Settings → API Tokens → type « Full access », à supprimer après usage.
 // Sans `--replace`, une page dont le slug existe déjà est laissée telle quelle (elle a pu être modifiée dans l'admin).
 // Les images sont réutilisées si un média du même nom existe déjà dans la médiathèque.
+// `--dispositifs` : les dispositifs de `seed/dispositifs/` à la place des pages (pas de collection) ; sans slug, aussi la page liste (`seed/dispositifs-page.json`).
 import fs from "node:fs";
 import path from "node:path";
 
-const PAGES = path.join(process.cwd(), "seed", "pages");
+const DISPOSITIFS = process.argv.includes("--dispositifs");
+const PAGES = path.join(process.cwd(), "seed", DISPOSITIFS ? "dispositifs" : "pages");
+const ENDPOINT = DISPOSITIFS ? "dispositifs" : "pages";
 const IMAGES = path.join(process.cwd(), "seed", "images");
 const MIME_TYPES: Record<string, string> = { ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml" };
 
@@ -91,9 +94,9 @@ const ensureCollections = async (): Promise<Map<string, string>> => {
 
 const savePage = async (page: SeedPage, replace: boolean, collections: Map<string, string>) => {
   // `status=draft` remonte aussi les pages jamais publiées.
-  const { data: existingPages } = await request<{ data: Array<{ documentId: string }> }>(`/api/pages?status=draft&filters[slug][$eq]=${encodeURIComponent(page.slug)}`);
+  const { data: existingPages } = await request<{ data: Array<{ documentId: string }> }>(`/api/${ENDPOINT}?status=draft&filters[slug][$eq]=${encodeURIComponent(page.slug)}`);
   if (existingPages.length > 0 && !replace) {
-    console.log(`Page « ${page.slug} » déjà présente : ignorée (relancer avec --replace pour l'écraser).`);
+    console.log(`${DISPOSITIFS ? "Dispositif" : "Page"} « ${page.slug} » déjà présent(e) : ignoré(e) (relancer avec --replace pour l'écraser).`);
     return;
   }
   const collection = page.collection ? collections.get(page.collection) : undefined;
@@ -101,16 +104,32 @@ const savePage = async (page: SeedPage, replace: boolean, collections: Map<strin
     throw new Error(`Collection « ${page.collection} » absente de seed/collections.json.`);
   }
   for (const existingPage of existingPages) {
-    await request(`/api/pages/${existingPage.documentId}`, { method: "DELETE" });
+    await request(`/api/${ENDPOINT}/${existingPage.documentId}`, { method: "DELETE" });
   }
 
   const data = { ...((await resolveUploads(page)) as SeedPage), collection };
-  await request("/api/pages?status=published", {
+  await request(`/api/${ENDPOINT}?status=published`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ data }),
   });
-  console.log(`Page « ${page.slug} » ${existingPages.length > 0 ? "remplacée" : "créée"}.`);
+  console.log(`${DISPOSITIFS ? "Dispositif" : "Page"} « ${page.slug} » ${existingPages.length > 0 ? "remplacé(e)" : "créé(e)"}.`);
+};
+
+// Page liste /dispositifs (type unique) : comme une page, laissée telle quelle si elle existe déjà, sauf avec `--replace`.
+const saveDispositifsPage = async (replace: boolean) => {
+  // Type unique encore jamais enregistré : l'API répond 404.
+  const existing = await fetch(`${CMS_REMOTE_URL}/api/dispositifs-page?status=draft`, { headers: { Authorization: `Bearer ${CMS_REMOTE_TOKEN}` } });
+  if (existing.ok && !replace) {
+    console.log("Page Dispositifs déjà présente : ignorée (relancer avec --replace pour l'écraser).");
+    return;
+  }
+  await request("/api/dispositifs-page?status=published", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ data: JSON.parse(fs.readFileSync(path.join(process.cwd(), "seed", "dispositifs-page.json"), "utf8")) }),
+  });
+  console.log(`Page Dispositifs ${existing.ok ? "remplacée" : "créée"}.`);
 };
 
 const main = async () => {
@@ -120,23 +139,26 @@ const main = async () => {
 
   const args = process.argv.slice(2);
   const replace = args.includes("--replace");
-  const requestedSlugs = args.filter((arg) => arg !== "--replace");
+  const requestedSlugs = args.filter((arg) => !arg.startsWith("--"));
   const allSlugs = fs
     .readdirSync(PAGES)
     .filter((file) => file.endsWith(".json"))
     .map((file) => path.basename(file, ".json"));
   const slugs = requestedSlugs.length > 0 ? requestedSlugs : allSlugs;
-  console.log(`CMS : ${CMS_REMOTE_URL} — ${slugs.length} page(s)${replace ? ", avec --replace" : ""}.`);
+  console.log(`CMS : ${CMS_REMOTE_URL} — ${slugs.length} ${DISPOSITIFS ? "dispositif(s)" : "page(s)"}${replace ? ", avec --replace" : ""}.`);
 
-  const collections = await ensureCollections();
+  const collections = DISPOSITIFS ? new Map<string, string>() : await ensureCollections();
 
   for (const slug of slugs) {
     const file = path.join(PAGES, `${slug}.json`);
     if (!fs.existsSync(file)) {
-      throw new Error(`Aucune page « ${slug} » dans seed/pages/.`);
+      throw new Error(`Aucun contenu « ${slug} » dans seed/${ENDPOINT}/.`);
     }
     const page: SeedPage = JSON.parse(fs.readFileSync(file, "utf8"));
     await savePage(page, replace, collections);
+  }
+  if (DISPOSITIFS && requestedSlugs.length === 0) {
+    await saveDispositifsPage(replace);
   }
 };
 

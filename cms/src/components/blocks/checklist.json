@@ -1,0 +1,9 @@
+{
+  "collectionName": "components_blocks_checklists",
+  "info": { "displayName": "Checklist", "icon": "check", "description": "Titre et liste de conditions cochées, chacune avec une précision facultative (ex. : Est-ce que c'est pour moi ?)." },
+  "attributes": {
+    "title": { "type": "string", "required": true, "description": "==mots== pour surligner." },
+    "highlightColor": { "type": "enumeration", "enum": ["jaune", "vert"], "default": "jaune", "description": "Couleur du surlignage (==mots==) du titre." },
+    "items": { "type": "component", "repeatable": true, "component": "items.checklist-item", "min": 1 }
+  }
+}

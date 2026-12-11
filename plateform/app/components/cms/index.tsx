@@ -1,4 +1,5 @@
 import type { MissionBrowse, MissionDetailResponse, NewsletterListChoice } from "@engagement/dto";
+import { Link } from "react-router";
 
 import Histoires from "~/components/landings/defis-engagement/histoires";
 import Etapes from "~/components/landings/etapes";
@@ -17,8 +18,10 @@ import Faq from "./faq";
 import HeroActions, { HeroButton } from "./hero-actions";
 import InlineText from "./inline-text";
 import MissionDetail from "./mission-detail";
+import Quotes from "./quotes";
 import RichText from "./rich-text";
 import Stories from "./stories";
+import Table from "./table";
 import Testimonials from "./testimonials";
 import type { CtaSection, LandingCta, LandingName, QuizEntrySection } from "~/services/tracking/types";
 import type { CmsBlock } from "~/types/cms";
@@ -27,6 +30,8 @@ import { PICTOGRAMS } from "./pictograms";
 
 const HIGHLIGHT_GREEN = "bg-[#9ef9be] dark:bg-transparent";
 const HIGHLIGHT_YELLOW = "bg-yellow-tournesol-925 dark:bg-transparent";
+// Couleur de surlignage choisie dans le bloc (jaune par défaut).
+const HIGHLIGHTS = { jaune: HIGHLIGHT_YELLOW, vert: HIGHLIGHT_GREEN } as const;
 const BACKGROUNDS = { creme: "bg-brown-cafe-creme-975", galet: "bg-beige-gris-galet-975" } as const;
 
 // Page de résultats chargée par le loader pour le bloc « Liste de missions filtrable ».
@@ -164,10 +169,76 @@ function Block({ block, index, context }: { block: CmsBlock; index: number; cont
     case "blocks.rich-text":
       return (
         <section className="fr-container max-w-3xl">
-          {block.title && <h2>{block.title}</h2>}
-          <RichText nodes={block.body} />
+          {block.title && (
+            <h2>
+              <InlineText text={block.title} highlightClassName={HIGHLIGHTS[block.highlightColor ?? "jaune"]} />
+            </h2>
+          )}
+          <RichText nodes={block.body} highlightClassName={HIGHLIGHTS[block.highlightColor ?? "jaune"]} />
         </section>
       );
+    case "blocks.checklist":
+      return (
+        <section className="fr-container max-w-3xl">
+          <h2 className="mb-5!">
+            <InlineText text={block.title} highlightClassName={HIGHLIGHTS[block.highlightColor ?? "jaune"]} />
+          </h2>
+          <ul className="fr-raw-list flex flex-col gap-5">
+            {block.items.map((item) => (
+              <li key={item.label} className="flex items-start gap-3">
+                <span className="fr-icon-success-fill shrink-0 text-blue-france-sun" aria-hidden="true" />
+                <div>
+                  <p className="mb-0! text-lg leading-7 font-medium">{item.label}</p>
+                  {item.detail && <p className="fr-text--sm mb-0! text-mention-grey">{item.detail}</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
+    case "blocks.table":
+      return <Table caption={block.caption} columns={block.columns} rows={block.rows} />;
+    case "blocks.callout":
+      return (
+        <aside className="fr-container">
+          <div className="flex items-start gap-6 border border-blue-france-950 px-6 py-8">
+            <img src={PICTOGRAMS[block.icon]} alt="" className="size-15 shrink-0" />
+            <div className="text-lg leading-7 [&_p:last-child]:mb-0!">
+              <RichText nodes={block.text} />
+            </div>
+          </div>
+        </aside>
+      );
+    case "blocks.quote":
+      return <Quotes quotes={block.quotes} />;
+    case "blocks.cta-banner": {
+      const custom = block.ctaUrl ? context.missionsCta("cta_banner", { label: block.ctaLabel, url: block.ctaUrl }) : null;
+      return (
+        <section className="fr-container">
+          <div className="flex flex-col items-start gap-4 bg-blue-france-975 p-4 md:flex-row md:items-center md:px-10 md:py-8">
+            <div className="flex-1">
+              {/* Hors sommaire de la page : c'est un appel à l'action, pas une section. */}
+              <h2 className="fr-h6 mb-1!" data-toc="false">
+                {block.title}
+              </h2>
+              {block.text && <p className="fr-text--sm mb-0! text-default-grey">{block.text}</p>}
+            </div>
+            {/* Sans lien : le quiz (vrai lien, navigation sans JavaScript ; `onStartQuiz` réinitialise le quiz et trace le clic). */}
+            <Link
+              to={custom?.to ?? "/quiz/age"}
+              onClick={(event) => {
+                if (custom) return custom.onClick();
+                event.preventDefault();
+                context.onStartQuiz("cta_banner");
+              }}
+              className="fr-btn fr-btn--lg w-full! justify-center md:w-auto!"
+            >
+              {block.ctaLabel}
+            </Link>
+          </div>
+        </section>
+      );
+    }
     case "blocks.image":
       // Sans texte alternatif renseigné dans la médiathèque, l'image est décorative.
       return (
@@ -194,6 +265,8 @@ function Block({ block, index, context }: { block: CmsBlock; index: number; cont
           backTo={context.path}
           examples={block.examples}
           className={block.background === "creme" ? BACKGROUNDS.creme : undefined}
+          encart={block.layout === "encart"}
+          emailButton={block.emailButton !== false}
         />
       );
     case "blocks.etapes":
@@ -251,6 +324,7 @@ function Block({ block, index, context }: { block: CmsBlock; index: number; cont
       return (
         <Accordion
           title={<InlineText text={block.title} highlightClassName={HIGHLIGHT_YELLOW} />}
+          left={block.align === "gauche"}
           questions={block.questions}
           linkLabel={block.linkLabel}
           linkUrl={block.linkUrl}

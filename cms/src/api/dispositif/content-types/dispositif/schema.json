@@ -1,0 +1,146 @@
+{
+  "kind": "collectionType",
+  "collectionName": "dispositifs",
+  "info": {
+    "singularName": "dispositif",
+    "pluralName": "dispositifs",
+    "displayName": "Dispositif",
+    "description": "Dispositif d'engagement (Service Civique, réserves…) : carte de la liste /dispositifs et page /dispositifs/<slug>. Mêmes blocs que les articles : le hero et les chiffres clés sont des champs du dispositif."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true,
+      "maxLength": 60,
+      "description": "Nom du dispositif (ex. : Service Civique) : titre de la carte, fil d'Ariane et « Découvre aussi »."
+    },
+    "slug": {
+      "type": "uid",
+      "targetField": "name",
+      "required": true,
+      "maxLength": 80,
+      "regex": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Dans l'URL /dispositifs/<slug> : le modifier change l'adresse de la page."
+    },
+    "order": {
+      "type": "integer",
+      "required": true,
+      "default": 0,
+      "description": "Position dans la liste /dispositifs et dans « Découvre aussi » (croissant)."
+    },
+    "cardImage": {
+      "type": "media",
+      "multiple": false,
+      "required": true,
+      "allowedTypes": ["images"],
+      "description": "Image de la carte (décorative, sans texte alternatif), recadrée en 16:9."
+    },
+    "cardDescription": {
+      "type": "text",
+      "required": true,
+      "maxLength": 160,
+      "description": "Phrase de la carte et de « Découvre aussi ». Texte brut."
+    },
+    "cardTags": {
+      "type": "text",
+      "description": "Pastilles de la carte (âge, durée, rythme, indemnité) : une par ligne."
+    },
+    "logo": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images"],
+      "description": "Logo carré (décoratif) affiché dans « Découvre aussi »."
+    },
+    "title": {
+      "type": "string",
+      "required": true,
+      "maxLength": 120,
+      "description": "Titre de niveau 1 de la page (ex. : Le Service Civique, 6 à 12 mois sur une mission utile et indemnisée)."
+    },
+    "chapeau": {
+      "type": "text",
+      "required": true,
+      "maxLength": 500,
+      "description": "Texte d'introduction sous le titre. Texte brut."
+    },
+    "heroImage": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images"],
+      "description": "Visuel décoratif à droite du titre (ordinateur)."
+    },
+    "heroImageMobile": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images"],
+      "description": "Visuel sous le titre sur mobile et tablette. Vide : visuel ordinateur."
+    },
+    "keyFigures": {
+      "type": "component",
+      "repeatable": true,
+      "max": 3,
+      "component": "items.key-figure",
+      "description": "Chiffres clés sous le hero (durée, rythme, indemnité…)."
+    },
+    "seoTitle": {
+      "type": "string",
+      "description": "Par défaut, le titre de la page."
+    },
+    "seoDescription": {
+      "type": "text",
+      "description": "Par défaut, le chapeau."
+    },
+    "ogTitle": {
+      "type": "string"
+    },
+    "ogDescription": {
+      "type": "text"
+    },
+    "noindex": {
+      "type": "boolean",
+      "default": false
+    },
+    "ctaLabel": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "Libellé des boutons « quiz » de la page (ex. : Trouvez votre mission). Vide : libellés par défaut (tutoiement)."
+    },
+    "listesNewsletter": {
+      "type": "enumeration",
+      "enum": ["newsletter", "newsletter_et_recommandations"],
+      "default": "newsletter",
+      "description": "Listes alimentées par les inscriptions faites sur la page : newsletter seule, ou newsletter et recommandations futures."
+    },
+    "blocks": {
+      "type": "dynamiczone",
+      "required": true,
+      "description": "Les titres de niveau 2 (titres de bloc, « Titre 1 » du texte) forment le sommaire de la page.",
+      "components": [
+        "blocks.mission-detail",
+        "blocks.rich-text",
+        "blocks.checklist",
+        "blocks.table",
+        "blocks.callout",
+        "blocks.quote",
+        "blocks.cta-banner",
+        "blocks.image",
+        "blocks.missions",
+        "blocks.etapes",
+        "blocks.benefits",
+        "blocks.cards",
+        "blocks.stories",
+        "blocks.testimonials",
+        "blocks.faq",
+        "blocks.accordion",
+        "blocks.partners",
+        "blocks.newsletter",
+        "blocks.missions-browser",
+        "blocks.quote-wall"
+      ]
+    }
+  }
+}

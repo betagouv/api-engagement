@@ -1,0 +1,16 @@
+{
+  "collectionName": "components_blocks_quotes",
+  "info": {
+    "displayName": "Témoignage (citation)",
+    "icon": "quote",
+    "description": "Citations encadrées, avec leur auteur. Une seule : pleine largeur ; plusieurs : carrousel."
+  },
+  "attributes": {
+    "quotes": {
+      "type": "component",
+      "repeatable": true,
+      "component": "items.citation",
+      "min": 1
+    }
+  }
+}

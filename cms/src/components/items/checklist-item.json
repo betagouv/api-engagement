@@ -1,0 +1,8 @@
+{
+  "collectionName": "components_items_checklist_items",
+  "info": { "displayName": "Condition (checklist)", "icon": "check" },
+  "attributes": {
+    "label": { "type": "string", "required": true, "maxLength": 120, "description": "Ex. : Tu as entre 16 et 25 ans" },
+    "detail": { "type": "string", "maxLength": 160, "description": "Précision sous la condition, en gris (ex. : Jusqu'à 30 ans si tu es en situation de handicap.)." }
+  }
+}

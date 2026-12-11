@@ -90,6 +90,11 @@
       "components": [
         "blocks.mission-detail",
         "blocks.rich-text",
+        "blocks.checklist",
+        "blocks.table",
+        "blocks.callout",
+        "blocks.quote",
+        "blocks.cta-banner",
         "blocks.image",
         "blocks.missions",
         "blocks.etapes",

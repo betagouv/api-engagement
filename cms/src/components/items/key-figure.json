@@ -1,0 +1,9 @@
+{
+  "collectionName": "components_items_key_figures",
+  "info": { "displayName": "Chiffre clé", "icon": "chartCircle" },
+  "attributes": {
+    "icon": { "type": "customField", "customField": "global::pictogram", "description": "Pictogramme DSFR (systeme-de-design.gouv.fr › Fondamentaux › Pictogrammes).", "required": true },
+    "value": { "type": "string", "required": true, "maxLength": 40, "description": "Chiffre mis en avant (ex. : 6 à 12 mois)." },
+    "detail": { "type": "string", "maxLength": 80, "description": "Précision sous le chiffre (ex. : selon la mission)." }
+  }
+}

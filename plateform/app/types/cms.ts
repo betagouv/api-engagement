@@ -37,6 +37,8 @@ export type CmsRichTextNode =
   | CmsListNode
   | { type: "image"; image: CmsMedia; children: CmsTextNode[] };
 
+export type CmsHighlightColor = "jaune" | "vert";
+
 export type CmsBlock =
   | {
       __component: "blocks.hero";
@@ -60,17 +62,29 @@ export type CmsBlock =
   | {
       __component: "blocks.missions";
       title: string;
-      description: string;
+      description: string | null;
       slots: CmsMissionSlot[];
       fillWithRandom: boolean;
       examples: boolean;
+      emailButton?: boolean | null;
       trancheAge?: string | null;
       ctaLabel?: string | null;
       ctaUrl?: string | null;
       background: "creme" | "galet";
+      layout?: "carrousel" | "encart" | null;
     }
   | { __component: "blocks.mission-detail"; missionId: string; backUrl: string | null }
-  | { __component: "blocks.rich-text"; title: string | null; body: CmsRichTextNode[] }
+  | { __component: "blocks.rich-text"; title: string | null; highlightColor?: CmsHighlightColor | null; body: CmsRichTextNode[] }
+  | { __component: "blocks.checklist"; title: string; highlightColor?: CmsHighlightColor | null; items: { label: string; detail: string | null }[] }
+  | {
+      __component: "blocks.table";
+      caption: string;
+      columns: { label: string; icon: string | null }[];
+      rows: { label: string; sublabel: string | null; url: string | null; icon: string | null; cells: string }[];
+    }
+  | { __component: "blocks.callout"; icon: string; text: CmsRichTextNode[] }
+  | { __component: "blocks.cta-banner"; title: string; text: string | null; ctaLabel: string; ctaUrl: string | null }
+  | { __component: "blocks.quote"; quotes: { quote: string; author: string; role: string | null; photo: CmsMedia | null }[] }
   | { __component: "blocks.image"; image: CmsMedia; caption: string | null }
   | { __component: "blocks.etapes"; items: { icon: string; title: string; description: string }[]; ctaLabel?: string | null; ctaUrl?: string | null }
   | {
@@ -91,6 +105,7 @@ export type CmsBlock =
   | {
       __component: "blocks.accordion";
       title: string;
+      align?: "centre" | "gauche" | null;
       questions: { question: string; answer: CmsRichTextNode[] }[];
       linkLabel: string | null;
       linkUrl: string | null;
@@ -148,4 +163,47 @@ export type CmsArticle = {
   ctaLabel: string | null;
   listesNewsletter?: NewsletterListChoice | null;
   blocks: CmsBlock[];
+};
+
+// Chiffre clé d'un dispositif : `icon` est le nom d'un pictogramme DSFR (cf. `PICTOGRAMS`).
+export type CmsKeyFigure = { icon: string; value: string; detail: string | null };
+
+// Dispositif d'engagement : carte de /dispositifs et page /dispositifs/<slug> (hero et chiffres clés en champs, puis les blocs).
+export type CmsDispositif = {
+  name: string;
+  slug: string;
+  order: number;
+  // Obligatoire à la publication seulement : null dans l'aperçu d'un brouillon.
+  cardImage: CmsMedia | null;
+  cardDescription: string;
+  // Une pastille par ligne.
+  cardTags: string | null;
+  logo: CmsMedia | null;
+  title: string;
+  chapeau: string;
+  heroImage: CmsMedia | null;
+  heroImageMobile: CmsMedia | null;
+  keyFigures: CmsKeyFigure[];
+  updatedAt: string;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  ogTitle: string | null;
+  ogDescription: string | null;
+  noindex: boolean;
+  ctaLabel: string | null;
+  listesNewsletter?: NewsletterListChoice | null;
+  blocks: CmsBlock[];
+};
+
+// Textes de la liste /dispositifs (type unique) : les cartes viennent des dispositifs publiés.
+export type CmsDispositifsPage = {
+  title: string;
+  subtitle: string;
+  quizTitle: string;
+  quizText: string;
+  quizCtaLabel: string;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  ogTitle: string | null;
+  ogDescription: string | null;
 };

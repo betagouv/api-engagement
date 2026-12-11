@@ -1,7 +1,7 @@
 import type { Core } from "@strapi/strapi";
 import { isDeepStrictEqual } from "node:util";
 
-const HISTORY_UIDS = ["api::page.page", "api::article.article"];
+const HISTORY_UIDS = ["api::page.page", "api::article.article", "api::dispositif.dispositif"];
 const VERSION_UID = "api::page-version.page-version";
 const ACTIONS = ["create", "update", "publish", "discardDraft"];
 // Versions conservées par page.
