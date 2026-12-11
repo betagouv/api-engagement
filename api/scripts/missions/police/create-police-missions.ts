@@ -52,6 +52,7 @@ type Address = {
   departmentCode: string;
   departmentName: string;
   region: string;
+  country: "FR";
   location: { lat: number; lon: number };
 };
 
@@ -90,7 +91,7 @@ async function loadAddressesByRegion(): Promise<Map<string, Address[]>> {
     const addresses = regions.get(region) ?? new Map<string, Address>();
     const key = `${city.toLowerCase()}|${cols[zip]}`;
     if (!addresses.has(key)) {
-      addresses.set(key, { city, postalCode: cols[zip], departmentCode: cols[dept], departmentName, region, location });
+      addresses.set(key, { city, postalCode: cols[zip], departmentCode: cols[dept], departmentName, region, country: "FR", location });
     }
     regions.set(region, addresses);
   }
