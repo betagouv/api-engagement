@@ -8,7 +8,7 @@ site:
       path: documentation-api-engagement
       default: true
       content:
-        directory: ./documentation-api-engagement
+        directory: null
     - type: space
       key: space-2
       title: API Reference
