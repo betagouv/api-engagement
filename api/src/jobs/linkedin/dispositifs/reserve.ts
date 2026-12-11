@@ -24,7 +24,7 @@ const ROC_INTRO = `<p>🎖️ <b>Et si vous deveniez réserviste ?</b></p>
 </ul>
 <p><b>Deux façons de vous engager :</b> postuler à une offre précise, ou vous porter volontaire pour une armée en particulier.</p>`;
 
-// Réserve : même titre, page et contenu de mission ; seule l'introduction diffère selon le publisher.
+// Réserve : même page et contenu de mission ; le titre et l'introduction diffèrent selon le publisher.
 const reserviste = {
   // LinkedIn n'accepte qu'un type d'emploi (la spec souhaitait CONTRACT + PART_TIME).
   jobType: "CONTRACT",
@@ -45,5 +45,7 @@ export const pnGn: DispositifDefinition = {
   id: "pn-gn",
   label: "Réserve Police et Gendarmerie (PN, GN)",
   scope: { publisherIds: [PUBLISHER_IDS.POLICE, PUBLISHER_IDS.GENDARMERIE] },
+  // Les titres PN/GN se suffisent à eux-mêmes ("Je deviens réserviste de … en <région>").
+  title: (mission) => mission.title.trim(),
   description: (mission) => `<p>Mission proposée par ${mission.organizationName}</p>\n${descriptionBlock(mission)}\n${scheduleBlock(mission)}`,
 };
