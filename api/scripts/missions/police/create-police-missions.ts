@@ -1,18 +1,19 @@
 /**
- * Crée (ou met à jour) la mission nationale "Réserve de la Police nationale" (DGPN).
- *
- * Contrairement au SPV, il s'agit d'UNE seule mission nationale portée par un
- * publisher unique (pas de déclinaison par département).
+ * Crée (ou met à jour) 1 mission "Réserve de la Police nationale" (DGPN) par région,
+ * avec pour adresses les villes des commissariats (dataset data.gouv.fr).
+ * Toutes les missions sont portées par un publisher unique.
  *
  * Usage :
- *   npx ts-node -r tsconfig-paths/register scripts/missions/police/create-police-missions.ts --env <prod|staging|local> [--dry-run]
+ *   npx ts-node -r tsconfig-paths/register scripts/missions/police/create-police-missions.ts --env <prod|sandbox|staging|local> [--dry-run]
  */
 
 import dotenv from "dotenv";
 
 dotenv.config();
 
+import { DEPARTMENTS } from "@/constants/departments";
 import { prisma } from "@/db/postgres";
+import { slugify } from "@/utils/string";
 import { DESCRIPTION_DGPN } from "./data";
 
 // Publisher "Police nationale (DGPN)" — cf. spec
@@ -25,16 +26,84 @@ const API_URLS: Record<string, string> = {
   local: "http://localhost:3002",
 };
 
-const CLIENT_ID = "dgpn-reserve-police-nationale";
+const CLIENT_ID_PREFIX = "dgpn-reserve-police-nationale";
+
+// "Liste des services de police accueillant du public" (export-pn.csv) — URL stable, toujours la dernière version
+const COMMISSARIATS_CSV_URL = "https://www.data.gouv.fr/api/1/datasets/r/2cb2f356-42b2-4195-a35c-d4e4d986c62b";
 
 const MISSION_IMAGE = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQN0FUbhz90IKhzd0hf16b0xCORFc42P5E-_Uv7yLQ_xCEkR619TyWkqc5_&s=10";
 const ORGANIZATION_LOGO =
   "https://www.interieur.gouv.fr/var/miomcti/storage/images/media/police-nationale/images/logo-police-nationale-500-px/270879-2-fre-FR/Logo-police-nationale-500-px.jpg";
 
-function buildMissionPayload() {
+// Régions qui ne prennent pas "en" dans le titre
+const REGION_PREPOSITIONS: Record<string, string> = {
+  "Grand Est": "dans le",
+  "Hauts-de-France": "dans les",
+  "Pays de la Loire": "dans les",
+  "La Réunion": "à",
+  Mayotte: "à",
+};
+
+const buildTitle = (region: string) => `Je deviens réserviste de la Police nationale ${REGION_PREPOSITIONS[region] ?? "en"} ${region}`;
+
+type Address = {
+  city: string;
+  postalCode: string;
+  departmentCode: string;
+  departmentName: string;
+  region: string;
+  country: "FR";
+  location: { lat: number; lon: number };
+};
+
+/** Adresses des commissariats par région, dédoublonnées par ville + code postal. */
+async function loadAddressesByRegion(): Promise<Map<string, Address[]>> {
+  const response = await fetch(COMMISSARIATS_CSV_URL);
+  if (!response.ok) {
+    throw new Error(`Téléchargement du CSV des commissariats impossible : HTTP ${response.status}`);
+  }
+  // CSV séparé par ";", toutes les valeurs entre guillemets, sans ";" dans les valeurs
+  const [header, ...lines] = (await response.text())
+    .trim()
+    .split(/\r?\n/)
+    .map((line) => line.split(";").map((v) => v.replace(/^"|"$/g, "").trim()));
+
+  const column = (name: string) => {
+    const index = header.indexOf(name);
+    if (index === -1) {
+      throw new Error(`Colonne "${name}" absente du CSV des commissariats`);
+    }
+    return index;
+  };
+  const [dept, zip, commune, lon, lat] = ["departement", "code_postal", "commune", "geocodage_x_GPS", "geocodage_y_GPS"].map(column);
+
+  const regions = new Map<string, Map<string, Address>>();
+  for (const cols of lines) {
+    const department = DEPARTMENTS[cols[dept] as keyof typeof DEPARTMENTS];
+    // "Paris 19", "Paris 1e", "MARSEILLE 02" → "Paris", "Marseille" (le code postal garde l'arrondissement)
+    const city = cols[commune]?.replace(/^(paris|lyon|marseille) \d.*$/i, (_, name: string) => name[0].toUpperCase() + name.slice(1).toLowerCase());
+    const location = { lat: parseFloat(cols[lat]), lon: parseFloat(cols[lon]) };
+    if (!department || !city || !cols[zip] || !Number.isFinite(location.lat) || !Number.isFinite(location.lon)) {
+      console.warn(`⚠️  Ligne ignorée (département "${cols[dept]}", commune "${cols[commune]}")`);
+      continue;
+    }
+    const [departmentName, region] = department;
+    const addresses = regions.get(region) ?? new Map<string, Address>();
+    // "Evreux" et "Évreux" sont la même ville : on garde la version accentuée
+    const key = `${slugify(city)}|${cols[zip]}`;
+    if (!addresses.has(key) || /[À-ÿ]/.test(city)) {
+      addresses.set(key, { city, postalCode: cols[zip], departmentCode: cols[dept], departmentName, region, country: "FR", location });
+    }
+    regions.set(region, addresses);
+  }
+  return new Map([...regions].map(([region, addresses]) => [region, [...addresses.values()]]));
+}
+
+function buildMissionPayload(clientId: string, region: string, addresses: Address[]) {
   return {
-    clientId: CLIENT_ID,
-    title: "Je deviens réserviste de la Police nationale près de chez moi",
+    clientId,
+    addresses,
+    title: buildTitle(region),
     description: DESCRIPTION_DGPN,
     type: "volontariat_reserve_operationnelle",
     domain: "service-public-defense-securite",
@@ -52,8 +121,8 @@ function buildMissionPayload() {
       "Réussir un entretien et une formation",
     ],
     schedule: "Quelques jours par mois",
-    places: 5000,
-    remote: "local",
+    places: 100,
+    remote: "no",
     openToMinors: false,
     reducedMobilityAccessible: false,
     compensationAmount: 74,
@@ -85,7 +154,7 @@ async function run() {
   }
 
   const apiBaseUrl = API_URLS[env];
-  console.log(`\n👮  Création de la mission Réserve Police nationale — env: ${env}${isDryRun ? " [DRY RUN]" : ""}`);
+  console.log(`\n👮  Création des missions Réserve Police nationale — env: ${env}${isDryRun ? " [DRY RUN]" : ""}`);
   console.log(`📡  API : ${apiBaseUrl}\n`);
 
   const publisher = await prisma.publisher.findFirst({
@@ -108,41 +177,59 @@ async function run() {
 
   console.log(`📋  Publisher : ${publisher.name} (${publisher.id})\n`);
 
-  const existing = await prisma.mission.findFirst({
-    where: { clientId: CLIENT_ID, publisherId: publisher.id, deletedAt: null },
-    select: { id: true },
-  });
-
-  const method = existing ? "PUT" : "POST";
-  const url = existing ? `${apiBaseUrl}/v2/mission/${CLIENT_ID}` : `${apiBaseUrl}/v2/mission`;
-
-  console.log(`${method === "POST" ? "➕" : "🔄"} ${method} ${url}`);
-
-  if (isDryRun) {
-    console.log(`   Payload (dry-run) :`);
-    console.log(JSON.stringify(buildMissionPayload(), null, 2));
-    return;
+  const regions = await loadAddressesByRegion();
+  if (regions.size === 0) {
+    console.error("❌ Aucune adresse exploitable dans le CSV des commissariats");
+    process.exit(1);
   }
+  console.log(`🗺️  ${[...regions.values()].reduce((n, a) => n + a.length, 0)} adresses chargées pour ${regions.size} régions\n`);
 
-  try {
-    const response = await fetch(url, {
-      method,
-      headers: { "Content-Type": "application/json", "x-api-key": publisher.apikey },
-      body: JSON.stringify(buildMissionPayload()),
+  const stats = { created: 0, updated: 0, errors: 0 };
+
+  for (const [region, addresses] of regions) {
+    const clientId = `${CLIENT_ID_PREFIX}-${slugify(region)}`;
+    const existing = await prisma.mission.findFirst({
+      where: { clientId, publisherId: publisher.id, deletedAt: null },
+      select: { id: true },
     });
 
-    const body = (await response.json()) as { ok: boolean; data?: { statusCode?: string; statusComment?: string } };
+    const method = existing ? "PUT" : "POST";
+    const url = existing ? `${apiBaseUrl}/v2/mission/${clientId}` : `${apiBaseUrl}/v2/mission`;
 
-    if (!response.ok || !body.ok) {
-      console.error(`   ❌ HTTP ${response.status} :`, JSON.stringify(body));
-      process.exit(1);
+    console.log(`${method === "POST" ? "➕" : "🔄"} [${region}] ${addresses.length} adresses → ${method} ${url}`);
+
+    if (isDryRun) {
+      console.log(`   Payload : clientId=${clientId}, titre="${buildTitle(region)}"`);
+      method === "POST" ? stats.created++ : stats.updated++;
+      continue;
     }
 
-    const statusCode = body.data?.statusCode ?? "?";
-    const comment = body.data?.statusComment ? ` (${body.data.statusComment})` : "";
-    console.log(`   ✅ ${statusCode}${comment}`);
-  } catch (err) {
-    console.error(`   ❌ Erreur réseau :`, err);
+    try {
+      const response = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json", "x-api-key": publisher.apikey },
+        body: JSON.stringify(buildMissionPayload(clientId, region, addresses)),
+      });
+
+      const body = (await response.json()) as { ok: boolean; data?: { statusCode?: string; statusComment?: string } };
+
+      if (!response.ok || !body.ok) {
+        console.error(`   ❌ HTTP ${response.status} :`, JSON.stringify(body));
+        stats.errors++;
+      } else {
+        const statusCode = body.data?.statusCode ?? "?";
+        const comment = body.data?.statusComment ? ` (${body.data.statusComment})` : "";
+        console.log(`   ✅ ${statusCode}${comment}`);
+        method === "POST" ? stats.created++ : stats.updated++;
+      }
+    } catch (err) {
+      console.error(`   ❌ Erreur réseau :`, err);
+      stats.errors++;
+    }
+  }
+
+  console.log(`\n✅ Créées : ${stats.created} — 🔄 Mises à jour : ${stats.updated} — ❌ Erreurs : ${stats.errors}\n`);
+  if (stats.errors > 0) {
     process.exit(1);
   }
 }
