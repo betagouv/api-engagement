@@ -37,8 +37,8 @@ export const CMS_PAGE_TEMPLATES: CmsPageTemplate[] = [
     id: "article",
     label: "Article",
     contentType: "article",
-    url: "/blog/article/<slug>",
-    example: "/blog",
+    url: "/actualites/<slug>",
+    example: "/actualites",
     description: "Article de blog : un en-tête fixe, l'image, puis les blocs dans une colonne de lecture. Pas de bloc Hero : le titre de l'article est l'unique titre de niveau 1.",
     zones: [
       {
@@ -55,10 +55,10 @@ export const CMS_PAGE_TEMPLATES: CmsPageTemplate[] = [
   },
   {
     id: "blog",
-    label: "Liste du blog",
+    label: "Liste des actualités",
     contentType: null,
-    url: "/blog et /blog/categorie/<slug>",
-    example: "/blog",
+    url: "/actualites et /actualites/categorie/<slug>",
+    example: "/actualites",
     description: "Liste des articles publiés. Le titre et le sous-titre sont écrits dans plateform : ils ne se modifient pas dans Strapi.",
     zones: [
       { label: "En-tête", source: "auto", detail: "Fil d'Ariane, titre et sous-titre (textes en dur dans plateform)." },
