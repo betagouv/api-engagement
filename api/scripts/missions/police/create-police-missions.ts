@@ -35,6 +35,17 @@ const MISSION_IMAGE = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQN0
 const ORGANIZATION_LOGO =
   "https://www.interieur.gouv.fr/var/miomcti/storage/images/media/police-nationale/images/logo-police-nationale-500-px/270879-2-fre-FR/Logo-police-nationale-500-px.jpg";
 
+// Régions qui ne prennent pas "en" dans le titre
+const REGION_PREPOSITIONS: Record<string, string> = {
+  "Grand Est": "dans le",
+  "Hauts-de-France": "dans les",
+  "Pays de la Loire": "dans les",
+  "La Réunion": "à",
+  Mayotte: "à",
+};
+
+const buildTitle = (region: string) => `Je deviens réserviste de la Police nationale ${REGION_PREPOSITIONS[region] ?? "en"} ${region}`;
+
 type Address = {
   city: string;
   postalCode: string;
@@ -86,11 +97,11 @@ async function loadAddressesByRegion(): Promise<Map<string, Address[]>> {
   return new Map([...regions].map(([region, addresses]) => [region, [...addresses.values()]]));
 }
 
-function buildMissionPayload(clientId: string, addresses: Address[]) {
+function buildMissionPayload(clientId: string, region: string, addresses: Address[]) {
   return {
     clientId,
     addresses,
-    title: "Je deviens réserviste de la Police nationale près de chez moi",
+    title: buildTitle(region),
     description: DESCRIPTION_DGPN,
     type: "volontariat_reserve_operationnelle",
     domain: "service-public-defense-securite",
@@ -186,7 +197,7 @@ async function run() {
     console.log(`${method === "POST" ? "➕" : "🔄"} [${region}] ${addresses.length} adresses → ${method} ${url}`);
 
     if (isDryRun) {
-      console.log(`   Payload : clientId=${clientId}, première adresse=${JSON.stringify(addresses[0])}`);
+      console.log(`   Payload : clientId=${clientId}, titre="${buildTitle(region)}"`);
       method === "POST" ? stats.created++ : stats.updated++;
       continue;
     }
@@ -195,7 +206,7 @@ async function run() {
       const response = await fetch(url, {
         method,
         headers: { "Content-Type": "application/json", "x-api-key": publisher.apikey },
-        body: JSON.stringify(buildMissionPayload(clientId, addresses)),
+        body: JSON.stringify(buildMissionPayload(clientId, region, addresses)),
       });
 
       const body = (await response.json()) as { ok: boolean; data?: { statusCode?: string; statusComment?: string } };
