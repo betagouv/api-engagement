@@ -57,7 +57,7 @@ export default function TableOfContents({ contentId, className }: { contentId: s
       <ol id={`${contentId}-summary-list`} className={`fr-summary__list lg:block! ${open ? "" : "hidden!"}`}>
         {headings.map((heading) => (
           <li key={heading.id}>
-            <a className="fr-summary__link text-sm! text-blue-france-sun! underline!" href={`#${heading.id}`}>
+            <a className="fr-summary__link text-sm! text-blue-france-sun! no-underline! [--underline-idle-width:var(--underline-max-width)]!" href={`#${heading.id}`}>
               {heading.label}
             </a>
           </li>
