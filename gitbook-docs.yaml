@@ -6,13 +6,12 @@ site:
       key: space-1
       title: Documentation Produit
       path: documentation-api-engagement
-      draft: true
+      default: true
       content:
-        directory: null
+        directory: ./docs/api/produit
     - type: space
       key: space-2
       title: API Reference
       path: api-reference
-      default: true
       content:
-        directory: ./api/docs
+        directory: ./docs/api/reference

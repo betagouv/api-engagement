@@ -23,7 +23,7 @@ Chaque release conserve son propre artefact. Le nom de fichier reste donc stable
 Le contrat detaille des endpoints, schemas et erreurs reste documente dans cette documentation et dans la specification OpenAPI :
 
 ```text
-https://raw.githubusercontent.com/betagouv/api-engagement/main/api/docs/openapi.yaml
+https://raw.githubusercontent.com/betagouv/api-engagement/main/docs/api/reference/openapi.yaml
 ```
 
 L'archive inclut egalement ce fichier sous `mockoon/docs/openapi.yaml`.

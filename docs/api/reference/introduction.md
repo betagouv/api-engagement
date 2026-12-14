@@ -45,7 +45,7 @@ Toutes les requêtes doivent utiliser HTTPS.
 La spécification complète de l'API est disponible au format OpenAPI 3.0 :
 
 ```
-https://raw.githubusercontent.com/betagouv/api-engagement/main/api/docs/openapi.yaml
+https://raw.githubusercontent.com/betagouv/api-engagement/main/docs/api/reference/openapi.yaml
 ```
 
 Vous pouvez l'importer directement dans [Postman](https://learning.postman.com/docs/integrations/available-integrations/working-with-openAPI/), [Insomnia](https://docs.insomnia.rest/insomnia/import-export-data) ou tout autre client HTTP compatible OpenAPI.
