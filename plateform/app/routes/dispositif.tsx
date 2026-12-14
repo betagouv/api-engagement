@@ -3,9 +3,9 @@ import { data, Link, useLoaderData } from "react-router";
 import CmsBlocks from "~/components/cms";
 import { PICTOGRAMS } from "~/components/cms/pictograms";
 import { useCmsBlocksContext } from "~/components/cms/use-cms-blocks-context";
-import TableOfContents from "~/components/dispositifs/table-of-contents";
 import Breadcrumb from "~/components/ui/breadcrumb";
 import Carousel from "~/components/ui/carousel";
+import ContentWithSummary from "~/components/ui/content-with-summary";
 import { loadCmsBlocksData } from "~/services/cms-blocks.server";
 import { getCmsDispositif, getCmsDispositifList, isCmsPreview } from "~/services/cms.server";
 import { dispositifPath } from "~/utils/dispositifs";
@@ -107,17 +107,9 @@ export default function Dispositif() {
         </div>
       )}
 
-      <div className="fr-container py-8 md:py-14 lg:grid lg:grid-cols-[15rem_1fr] lg:items-start lg:gap-16">
-        <TableOfContents key={dispositif.slug} contentId={CONTENT_ID} className="mb-8 lg:sticky lg:top-4 lg:mb-0" />
-        {/* Les blocs portent leur propre `fr-container` centré : dans la colonne, ils en prennent toute la largeur.
-            Espacement serré entre les blocs d'une même section ; une nouvelle section (bloc qui s'ouvre sur un h2) prend plus d'air. */}
-        <div
-          id={CONTENT_ID}
-          className="flex min-w-0 flex-col gap-6 md:gap-8 [&_.fr-container]:max-w-none! [&_.fr-container]:px-0! [&>section>:last-child]:mb-0! [&>section:not(:first-child):has(>h2:first-child)]:mt-6 md:[&>section:not(:first-child):has(>h2:first-child)]:mt-7"
-        >
-          <CmsBlocks blocks={dispositif.blocks} context={context} />
-        </div>
-      </div>
+      <ContentWithSummary contentId={CONTENT_ID} summaryKey={dispositif.slug}>
+        <CmsBlocks blocks={dispositif.blocks} context={context} />
+      </ContentWithSummary>
 
       {others.length > 0 && (
         <section className="fr-container pb-8 md:pb-12" aria-labelledby="dispositif-others-title">

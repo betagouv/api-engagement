@@ -49,7 +49,7 @@ export default function TableOfContents({ contentId, className }: { contentId: s
           aria-expanded={open}
           aria-controls={`${contentId}-summary-list`}
           title={open ? "Replier le sommaire" : "Déplier le sommaire"}
-          className={`fr-btn fr-btn--tertiary-no-outline fr-btn--sm lg:hidden ${open ? "fr-icon-arrow-up-s-line" : "fr-icon-arrow-down-s-line"}`}
+          className={`fr-btn fr-btn--tertiary-no-outline fr-btn--sm lg:hidden! ${open ? "fr-icon-arrow-up-s-line" : "fr-icon-arrow-down-s-line"}`}
         >
           {open ? "Replier le sommaire" : "Déplier le sommaire"}
         </button>

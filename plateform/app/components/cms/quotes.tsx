@@ -2,10 +2,28 @@ import DoubleQuotesSvg from "~/assets/svg/double-quotes.svg";
 import Carousel from "~/components/ui/carousel";
 import type { CmsMedia } from "~/types/cms";
 
+import { PICTOGRAMS } from "./pictograms";
+
 type Quote = { quote: string; author: string; role: string | null; photo: CmsMedia | null };
 
 // Citations encadrées (bloc « Témoignage (citation) ») : une seule en pleine largeur, plusieurs en carrousel (grille de 2 sur desktop).
-export default function Quotes({ quotes }: { quotes: Quote[] }) {
+export default function Quotes({ quotes, layout, icon = PICTOGRAMS.podcast }: { quotes: Quote[]; layout?: "carte" | "filet" | null; icon?: string }) {
+  // Filet bleu : citations mises en exergue dans le texte, les unes sous les autres.
+  if (layout === "filet") {
+    return (
+      <div className="fr-container flex flex-col gap-8">
+        {quotes.map(({ quote, author, role }) => (
+          <figure key={quote} className="m-0! flex flex-col gap-4 border-l-3 border-blue-france-sun px-6 md:px-15">
+            <img src={icon} alt="" className="size-15" loading="lazy" />
+            <blockquote className="m-0!">
+              <p className="mb-0! text-[1.375rem]! leading-7! font-bold text-title-grey">“{quote}”</p>
+            </blockquote>
+            <figcaption className="text-mention-grey">{[author, role].filter(Boolean).join(", ")}</figcaption>
+          </figure>
+        ))}
+      </div>
+    );
+  }
   if (quotes.length === 1) {
     return (
       <div className="fr-container">

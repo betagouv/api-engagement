@@ -210,7 +210,7 @@ function Block({ block, index, context }: { block: CmsBlock; index: number; cont
         </aside>
       );
     case "blocks.quote":
-      return <Quotes quotes={block.quotes} />;
+      return <Quotes quotes={block.quotes} layout={block.layout} icon={block.icon ? PICTOGRAMS[block.icon] : undefined} />;
     case "blocks.cta-banner": {
       const custom = block.ctaUrl ? context.missionsCta("cta_banner", { label: block.ctaLabel, url: block.ctaUrl }) : null;
       return (
