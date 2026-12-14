@@ -35,20 +35,7 @@ const APPLICATION_URL = "https://minotaur.gendarmerie.interieur.gouv.fr/get/cont
 const ORGANIZATION_LOGO = "https://upload.wikimedia.org/wikipedia/commons/a/a7/Gendarmerie_nationale_logo.svg";
 const MISSION_IMAGE = "https://www.devenir-gendarme.com/images/Ressourcesimage0/2123-1707207993-1_2/gendarme-reserviste.avif";
 
-// Régions qui ne prennent pas "en" dans le titre
-const REGION_PREPOSITIONS: Record<string, string> = {
-  "Grand Est": "dans le",
-  "Hauts-de-France": "dans les",
-  "Pays de la Loire": "dans les",
-  "La Réunion": "à",
-  Mayotte: "à",
-  "Saint-Barthélemy": "à",
-  "Saint-Martin": "à",
-  "Saint-Pierre-et-Miquelon": "à",
-  "Wallis-et-Futuna": "à",
-};
-
-const buildTitle = (region: string) => `Je deviens réserviste de la Gendarmerie nationale ${REGION_PREPOSITIONS[region] ?? "en"} ${region}`;
+const TITLE = "Je deviens réserviste de la Gendarmerie nationale";
 
 type Address = {
   city: string;
@@ -129,7 +116,7 @@ function buildMissionPayload(clientId: string, region: string, addresses: Addres
   return {
     clientId,
     addresses,
-    title: buildTitle(region),
+    title: TITLE,
     description: DESCRIPTION_DGGN,
     type: "volontariat_reserve_operationnelle",
     domain: "service-public-defense-securite",
@@ -220,7 +207,7 @@ async function run() {
     console.log(`${method === "POST" ? "➕" : "🔄"} [${region}] ${addresses.length} adresses → ${method} ${url}`);
 
     if (isDryRun) {
-      console.log(`   Payload : clientId=${clientId}, titre="${buildTitle(region)}"`);
+      console.log(`   Payload : clientId=${clientId}, titre="${TITLE}"`);
       method === "POST" ? stats.created++ : stats.updated++;
       continue;
     }
