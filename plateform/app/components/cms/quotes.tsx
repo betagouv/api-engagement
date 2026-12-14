@@ -13,8 +13,11 @@ export default function Quotes({ quotes, layout, icon = PICTOGRAMS.podcast }: { 
     return (
       <div className="fr-container flex flex-col gap-8">
         {quotes.map(({ quote, author, role }) => (
-          <figure key={quote} className="m-0! flex flex-col gap-4 border-l-3 border-blue-france-sun px-6 md:px-15">
-            <img src={icon} alt="" className="size-15" loading="lazy" />
+          <figure key={quote} className="m-0! flex flex-col gap-4 border-l-3 border-[#000091] px-6 md:px-15">
+            {/* Sombre : le pictogramme garde ses couleurs, sur une pastille claire (maquette). */}
+            <span className="self-start dark:rounded-full dark:bg-[#bfccfb] dark:p-2">
+              <img src={icon} alt="" className="block size-15" loading="lazy" />
+            </span>
             <blockquote className="m-0!">
               <p className="mb-0! text-[1.375rem]! leading-7! font-bold text-title-grey">“{quote}”</p>
             </blockquote>
@@ -50,7 +53,7 @@ export default function Quotes({ quotes, layout, icon = PICTOGRAMS.podcast }: { 
 
 function QuoteCard({ quote, author, role, photo }: Quote) {
   return (
-    <figure className="m-0! flex h-full flex-col gap-6 rounded-2xl border border-[#e9e1f0] bg-[#faf9fc] p-6">
+    <figure className="m-0! flex h-full flex-col gap-6 rounded-2xl border border-[#e9e1f0] bg-[#faf9fc] p-6 dark:border-[#353535] dark:bg-[#1e1e1e]">
       <img src={DoubleQuotesSvg} alt="" className="size-8" loading="lazy" />
       <blockquote className="m-0! flex-1">
         <p className="mb-0! text-default-grey">{quote}</p>
@@ -63,7 +66,7 @@ function QuoteCard({ quote, author, role, photo }: Quote) {
         )}
         <span>
           {role && <span className="fr-text--sm mb-0! block text-mention-grey">{role}</span>}
-          <span className="block text-lg leading-7 font-bold text-[#786f78]">{author}</span>
+          <span className="block text-lg leading-7 font-bold text-[#786f78] dark:text-mention-grey">{author}</span>
         </span>
       </figcaption>
     </figure>

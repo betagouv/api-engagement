@@ -11,6 +11,7 @@ import { CMS_PARTNERS } from "~/config/cms-partners";
 import Partners from "~/components/layout/partners";
 import MissionsBrowser from "~/components/missions/missions-browser";
 import { getLandingMissionsConfig } from "~/utils/landing-missions";
+import Pictogram from "~/components/ui/pictogram";
 import Accordion from "./accordion";
 import Benefits from "./benefits";
 import Cards from "./cards";
@@ -201,9 +202,9 @@ function Block({ block, index, context }: { block: CmsBlock; index: number; cont
     case "blocks.callout":
       return (
         <aside className="fr-container">
-          <div className="flex items-start gap-6 border border-blue-france-950 px-6 py-8">
-            <img src={PICTOGRAMS[block.icon]} alt="" className="size-15 shrink-0" />
-            <div className="text-lg leading-7 [&_p:last-child]:mb-0!">
+          <div className="flex items-start gap-6 border border-blue-france-950 px-6 py-8 text-title-grey dark:border-[#4a4a7d]">
+            <Pictogram src={PICTOGRAMS[block.icon]} className="size-15 shrink-0" />
+            <div className="[&_p]:text-lg! [&_p]:leading-7! [&_p:last-child]:mb-0!">
               <RichText nodes={block.text} />
             </div>
           </div>
