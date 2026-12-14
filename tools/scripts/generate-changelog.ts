@@ -44,6 +44,7 @@ const NOTION_TICKET_FIELDS = {
 const CODE_NAME_THEME = {
   description: "personnalité vivante, française ou internationale, connue pour son engagement (sport, culture, solidarité, écologie), consensuelle et sans polémique",
   examples: "Marcus Rashford, Lilian Thuram, Omar Sy, Dolly Parton, Teddy Riner, Camille Étienne, Jane Goodall, Yannick Noah",
+  presentation: "la personne et ses engagements",
 } as const;
 
 // ---------------------------------------------------------------------------
@@ -447,12 +448,12 @@ Réponds UNIQUEMENT avec un objet JSON de la forme :
 // ---------------------------------------------------------------------------
 // Code name generator
 // ---------------------------------------------------------------------------
-async function generateCodeName(tag: string, existingCodeNames: string[], openai: OpenAI): Promise<{ name: string; bio: string }> {
+async function generateCodeName(tag: string, existingCodeNames: string[], openai: OpenAI): Promise<{ name: string; presentation: string }> {
   const excludedCodeNames = formatExcludedCodeNames(existingCodeNames);
   const normalizedExistingCodeNames = new Set(existingCodeNames.map(normalizeCodeName));
 
   for (let attempt = 1; attempt <= CODE_NAME_GENERATION.maxAttempts; attempt += 1) {
-    const previousAttempts = attempt > 1 ? `Tentative ${attempt}/${CODE_NAME_GENERATION.maxAttempts} : propose une autre personnalité. ` : "";
+    const previousAttempts = attempt > 1 ? `Tentative ${attempt}/${CODE_NAME_GENERATION.maxAttempts} : propose un autre nom. ` : "";
 
     const response = await openai.chat.completions.create({
       model: "gpt-4o",
@@ -466,15 +467,16 @@ async function generateCodeName(tag: string, existingCodeNames: string[], openai
             `Exemples : ${CODE_NAME_THEME.examples}. ` +
             (excludedCodeNames ? `Noms déjà attribués à exclure absolument : ${excludedCodeNames}. ` : "") +
             previousAttempts +
-            `Réponds UNIQUEMENT avec un objet JSON {"name": "Prénom Nom", "bio": "..."}. ` +
-            `"bio" : une à deux phrases en français présentant la personne et ses engagements, sobres et limitées à des faits certains.`,
+            `Réponds UNIQUEMENT avec un objet JSON {"name": "...", "presentation": "..."}. ` +
+            `"name" : le nom seul, sans ponctuation ni explication. ` +
+            `"presentation" : une à deux phrases en français présentant ${CODE_NAME_THEME.presentation}, sobres et limitées à des faits certains.`,
         },
       ],
     });
-    const parsed = JSON.parse(response.choices[0]?.message?.content || "{}") as { name?: string; bio?: string };
+    const parsed = JSON.parse(response.choices[0]?.message?.content || "{}") as { name?: string; presentation?: string };
     const name = cleanGeneratedCodeName(parsed.name ?? "");
     if (!name) throw new Error("Réponse OpenAI inattendue pour le nom de code");
-    if (!normalizedExistingCodeNames.has(normalizeCodeName(name))) return { name, bio: parsed.bio?.trim() ?? "" };
+    if (!normalizedExistingCodeNames.has(normalizeCodeName(name))) return { name, presentation: parsed.presentation?.trim() ?? "" };
 
     console.warn(`  ⚠️  Nom de code déjà attribué ignoré : ${name}`);
   }
@@ -629,7 +631,7 @@ async function linkTicketsToRelease(ticketUrls: string[], changelogPageId: strin
 function buildSlackMessage(
   tag: string,
   codeName: string,
-  codeNameBio: string,
+  codeNamePresentation: string,
   sections: ChangelogSection[],
   period: { start: string; end: string },
   prCount: number,
@@ -649,7 +651,7 @@ function buildSlackMessage(
     `*Résumé de MEP — ${codeName} (${tag})*`,
     `Période : ${period.start} → ${period.end}  |  ${prCount} PR mergées.`,
     "",
-    ...(codeNameBio ? [`_${codeNameBio}_`, ""] : []),
+    ...(codeNamePresentation ? [`_${codeNamePresentation}_`, ""] : []),
     body,
     "",
     `📋 Voir le changelog complet : ${notionUrl}`,
@@ -659,13 +661,13 @@ function buildSlackMessage(
 async function postToSlack(
   tag: string,
   codeName: string,
-  codeNameBio: string,
+  codeNamePresentation: string,
   sections: ChangelogSection[],
   period: { start: string; end: string },
   prCount: number,
   notionUrl: string
 ): Promise<void> {
-  const text = buildSlackMessage(tag, codeName, codeNameBio, sections, period, prCount, notionUrl);
+  const text = buildSlackMessage(tag, codeName, codeNamePresentation, sections, period, prCount, notionUrl);
 
   const response = await fetch("https://slack.com/api/chat.postMessage", {
     method: "POST",
@@ -750,12 +752,12 @@ async function main(): Promise<void> {
   console.log(`✅ ${existingCodeNames.length} nom(s) de code existant(s) trouvé(s)`);
 
   console.log("🎲 Génération du nom de code...");
-  const { name: codeName, bio: codeNameBio } = await generateCodeName(args.tag, existingCodeNames, openai);
+  const { name: codeName, presentation: codeNamePresentation } = await generateCodeName(args.tag, existingCodeNames, openai);
   console.log(`✅ Nom de code : ${codeName}`);
 
   if (args.dryRun) {
     console.log("\n[DRY RUN] Message Slack qui aurait été envoyé :\n");
-    console.log(buildSlackMessage(args.tag, codeName, codeNameBio, result.sections, period, prs.length, "https://notion.so/<page-id>"));
+    console.log(buildSlackMessage(args.tag, codeName, codeNamePresentation, result.sections, period, prs.length, "https://notion.so/<page-id>"));
     console.log("\n[DRY RUN] Contenu Notion :\n");
     console.log(JSON.stringify(result, null, 2));
     console.log("\n[DRY RUN] Aucune écriture effectuée.");
@@ -773,7 +775,7 @@ async function main(): Promise<void> {
 
   // 10. Publication Slack
   console.log("💬 Publication sur Slack...");
-  await postToSlack(args.tag, codeName, codeNameBio, result.sections, period, prs.length, notionPage.url);
+  await postToSlack(args.tag, codeName, codeNamePresentation, result.sections, period, prs.length, notionPage.url);
   console.log("✅ Publié sur Slack");
 
   console.log(`\n🎉 Changelog ${args.tag} publié avec succès !`);
