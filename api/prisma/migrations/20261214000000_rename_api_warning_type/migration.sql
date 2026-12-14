@@ -1,0 +1,1 @@
+UPDATE "warning" SET "type" = 'API_FREQUENCE_WARNING' WHERE "type" = 'API_WARNING';
