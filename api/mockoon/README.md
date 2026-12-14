@@ -4,7 +4,7 @@ Ce dossier est l'espace de travail de l'equipe API Engagement pour produire le m
 
 Le contenu effectivement livre est dans `package/`. Il est volontairement minimal : l'environnement Mockoon, les fixtures, les exemples, le compose Docker, un smoke test et un README partenaire.
 
-Le contrat fonctionnel detaille reste documente dans `api/docs/openapi.yaml` et dans la documentation GitBook. Il ne doit pas etre duplique ici.
+Le contrat fonctionnel detaille reste documente dans `docs/api/reference/openapi.yaml` et dans la documentation GitBook. Il ne doit pas etre duplique ici.
 
 ## Generer l'archive partenaire
 
@@ -17,13 +17,13 @@ api/mockoon/build-archive.sh
 Le script :
 
 - exporte l'image Docker `mockoon/cli:9.6.1` ;
-- ajoute `api/docs/openapi.yaml` au livrable ;
-- genere l'archive dans `api/docs/mockoon/`.
+- ajoute `docs/api/reference/openapi.yaml` au livrable ;
+- genere l'archive dans `docs/api/reference/mockoon/`.
 
 Le fichier produit est :
 
 ```text
-api/docs/mockoon/api-engagement-latest.tar.gz
+docs/api/reference/mockoon/api-engagement-latest.tar.gz
 ```
 
 ## Tester localement

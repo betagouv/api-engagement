@@ -18,6 +18,7 @@ on:
       - ".github/workflows/tests.yml"
       - ".github/workflows/project-checks.yml"
       - "api/**"
+      - "docs/api/reference/**"
       - "app/**"
       - "analytics/**"
       - "widget/**"
