@@ -45,7 +45,7 @@ export const pnGn: DispositifDefinition = {
   id: "pn-gn",
   label: "Réserve Police et Gendarmerie (PN, GN)",
   scope: { publisherIds: [PUBLISHER_IDS.POLICE, PUBLISHER_IDS.GENDARMERIE] },
-  // Les titres PN/GN se suffisent à eux-mêmes ("Je deviens réserviste de … en <région>").
+  // Les titres PN/GN se suffisent à eux-mêmes ("Je deviens réserviste de …").
   title: (mission) => mission.title.trim(),
   description: (mission) => `<p>Mission proposée par ${mission.organizationName}</p>\n${descriptionBlock(mission)}\n${scheduleBlock(mission)}`,
 };

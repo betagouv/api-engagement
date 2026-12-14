@@ -34,16 +34,7 @@ const COMMISSARIATS_CSV_URL = "https://www.data.gouv.fr/api/1/datasets/r/2cb2f35
 const MISSION_IMAGE = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQN0FUbhz90IKhzd0hf16b0xCORFc42P5E-_Uv7yLQ_xCEkR619TyWkqc5_&s=10";
 const ORGANIZATION_LOGO = "https://api-engagement-bucket.s3.fr-par.scw.cloud/publishers/65f07ba338b232a6341ed1e2/police-nationale-logo.png";
 
-// Régions qui ne prennent pas "en" dans le titre
-const REGION_PREPOSITIONS: Record<string, string> = {
-  "Grand Est": "dans le",
-  "Hauts-de-France": "dans les",
-  "Pays de la Loire": "dans les",
-  "La Réunion": "à",
-  Mayotte: "à",
-};
-
-const buildTitle = (region: string) => `Je deviens réserviste de la Police nationale ${REGION_PREPOSITIONS[region] ?? "en"} ${region}`;
+const TITLE = "Je deviens réserviste de la Police nationale";
 
 type Address = {
   city: string;
@@ -102,7 +93,7 @@ function buildMissionPayload(clientId: string, region: string, addresses: Addres
   return {
     clientId,
     addresses,
-    title: buildTitle(region),
+    title: TITLE,
     description: DESCRIPTION_DGPN,
     type: "volontariat_reserve_operationnelle",
     domain: "service-public-defense-securite",
@@ -198,7 +189,7 @@ async function run() {
     console.log(`${method === "POST" ? "➕" : "🔄"} [${region}] ${addresses.length} adresses → ${method} ${url}`);
 
     if (isDryRun) {
-      console.log(`   Payload : clientId=${clientId}, titre="${buildTitle(region)}"`);
+      console.log(`   Payload : clientId=${clientId}, titre="${TITLE}"`);
       method === "POST" ? stats.created++ : stats.updated++;
       continue;
     }
