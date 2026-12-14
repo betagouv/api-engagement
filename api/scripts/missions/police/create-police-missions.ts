@@ -32,8 +32,7 @@ const CLIENT_ID_PREFIX = "dgpn-reserve-police-nationale";
 const COMMISSARIATS_CSV_URL = "https://www.data.gouv.fr/api/1/datasets/r/2cb2f356-42b2-4195-a35c-d4e4d986c62b";
 
 const MISSION_IMAGE = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQN0FUbhz90IKhzd0hf16b0xCORFc42P5E-_Uv7yLQ_xCEkR619TyWkqc5_&s=10";
-const ORGANIZATION_LOGO =
-  "https://www.interieur.gouv.fr/var/miomcti/storage/images/media/police-nationale/images/logo-police-nationale-500-px/270879-2-fre-FR/Logo-police-nationale-500-px.jpg";
+const ORGANIZATION_LOGO = "https://api-engagement-bucket.s3.fr-par.scw.cloud/publishers/65f07ba338b232a6341ed1e2/police-nationale-logo.png";
 
 // Régions qui ne prennent pas "en" dans le titre
 const REGION_PREPOSITIONS: Record<string, string> = {
