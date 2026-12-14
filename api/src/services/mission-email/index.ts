@@ -17,6 +17,7 @@ import {
 import { getMissionCardTag, TAXONOMY } from "@engagement/taxonomy";
 
 import { buildAnswersContentHtml, buildListMissionCardsParams, buildSavedMissionContentHtml, type MissionContent } from "./mission-content";
+import { addMissionEmailTracking, type MissionEmailCampaign } from "./tracking";
 
 const USER_SCORING_EMAIL_MISSION_LIMIT = 6;
 
@@ -78,14 +79,9 @@ const buildMissionEmailUrl = (missionId: string, publisherId: string, userScorin
 
 // Lien « voir mes résultats » : les UTM sont repris par le tracking de la plateforme (PostHog), ce qui mesure les clics depuis l'email.
 // Sans scoring (envoi d'une mission depuis une landing), on renvoie vers la liste des missions.
-const buildResultsUrl = (userScoringId: string | undefined, signupSource?: SignupSource) => {
+const buildResultsUrl = (userScoringId: string | undefined, campaign: MissionEmailCampaign) => {
   const url = new URL(userScoringId ? `/results/${userScoringId}` : "/missions", PLATEFORM_URL);
-  if (signupSource) {
-    url.searchParams.set("utm_source", "brevo");
-    url.searchParams.set("utm_medium", "email");
-    url.searchParams.set("utm_campaign", `${signupSource}_missions`);
-  }
-  return url.toString();
+  return addMissionEmailTracking(url, campaign);
 };
 
 const toMissionCardInfo = (mission: EmailMission): MissionCardInfo => ({
@@ -240,7 +236,7 @@ export const sendMissionEmail = async (input: SendMissionEmailRequest): Promise<
   const emailContext = input.userScoringId ? await userScoringRepository.findEmailContext(input.userScoringId) : null;
   const scoringValues = emailContext?.values ?? [];
 
-  const missions = await buildMissionEmailParams({
+  const missionItems = await buildMissionEmailParams({
     publisherId: input.publisherId,
     userScoringId: input.userScoringId,
     missionIds: input.missionIds,
@@ -248,13 +244,19 @@ export const sendMissionEmail = async (input: SendMissionEmailRequest): Promise<
     userValueKeys: new Set(scoringValues.map((value) => `${value.taxonomyKey}.${value.valueKey}`)),
   });
 
-  if (!missions) {
+  if (!missionItems) {
     return { status: "skipped", reason: getMissionEmailSkipReason(input.missionIds) };
   }
 
+  const campaign = input.missionIds?.length === 1 ? "ttm_mission_saved" : "ttm_missions_listing";
+  const missions = missionItems.map((mission) => ({
+    ...mission,
+    url: addMissionEmailTracking(new URL(mission.url), campaign),
+  }));
+
   // Une seule mission demandée (cœur d'une carte, fiche mission) : grande carte, et le CTA « Découvrir la mission »
   // du template pointe vers la mission. Sinon : la sélection de résultats en grille.
-  if (input.missionIds?.length === 1) {
+  if (campaign === "ttm_mission_saved") {
     const [mission] = missions;
     const savedResult = await sendTemplate(TEMPLATE_IDS.TTM_MISSION_SAVED, {
       emailTo: [input.email],
@@ -278,7 +280,7 @@ export const sendMissionEmail = async (input: SendMissionEmailRequest): Promise<
       answersHtml: buildAnswersContentHtml(answers),
       city: emailContext?.geo?.city ?? "",
       missionCount: missions.length,
-      resultUrl: buildResultsUrl(input.userScoringId, input.signupSource),
+      resultUrl: buildResultsUrl(input.userScoringId, campaign),
     },
     tags: ["user-scoring", "mission-matching-results"],
   });

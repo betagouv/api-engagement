@@ -673,10 +673,11 @@ describe("PUT /user-scoring/:userScoringId", () => {
     const { params } = brevoMock.sendTemplate.mock.calls[0][1];
     matching.missions.slice(0, 6).forEach((mission, index) => {
       expect(params[`mission${index + 1}`]).toContain(`http://localhost:4000/r/email/${mission.id}/${emailPublisher.id}?user_scoring_id=${userScoringId}&email_source=quiz`);
+      expect(params[`mission${index + 1}`]).toContain("utm_source=brevo&utm_medium=email&utm_content=transac&utm_campaign=ttm_missions_listing");
     });
     expect(params.mission7).toBeUndefined();
     const { resultUrl } = params;
-    expect(resultUrl).toBe(`http://localhost:3005/results/${userScoringId}?utm_source=brevo&utm_medium=email&utm_campaign=quiz_missions`);
+    expect(resultUrl).toBe(`http://localhost:3005/results/${userScoringId}?utm_source=brevo&utm_medium=email&utm_content=transac&utm_campaign=ttm_missions_listing`);
   });
 
   it("should send the quiz answers and the searched city with the selection", async () => {
@@ -831,7 +832,9 @@ describe("PUT /user-scoring/:userScoringId", () => {
     expect(contentHtml).toContain("1 jour par semaine");
     expect(contentHtml).toContain("620\u00a0€ par mois");
     expect(contentHtml).not.toContain("Détails");
-    expect(missionUrl).toBe(`http://localhost:4000/r/email/${mission.id}/${emailPublisher.id}`);
+    expect(missionUrl).toBe(
+      `http://localhost:4000/r/email/${mission.id}/${emailPublisher.id}?utm_source=brevo&utm_medium=email&utm_content=transac&utm_campaign=ttm_mission_saved`
+    );
   });
 
   it("should subscribe a saved mission contact without user scoring", async () => {
@@ -849,7 +852,9 @@ describe("PUT /user-scoring/:userScoringId", () => {
     expect(res.status).toBe(200);
     expect(res.body.data.email_sent).toBe(true);
     expect(brevoMock.createOrUpdateContact).toHaveBeenCalledWith(expect.objectContaining({ listIds: [22, 23, 26], signupSource: "save_mission" }));
-    expect(brevoMock.sendTemplate.mock.calls[0][1].params.missionUrl).toBe(`http://localhost:4000/r/email/${mission.id}/${emailPublisher.id}?email_source=save_mission`);
+    expect(brevoMock.sendTemplate.mock.calls[0][1].params.missionUrl).toBe(
+      `http://localhost:4000/r/email/${mission.id}/${emailPublisher.id}?email_source=save_mission&utm_source=brevo&utm_medium=email&utm_content=transac&utm_campaign=ttm_mission_saved`
+    );
   });
 
   it("should subscribe a mission detail contact to the same lists as a saved mission", async () => {
