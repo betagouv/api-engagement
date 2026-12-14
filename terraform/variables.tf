@@ -474,9 +474,15 @@ variable "snu_redirect_urls" {
   default     = null
 }
 
+variable "snu_redirect_hostname" {
+  type        = string
+  description = "Domaine personnalisé de la fonction, utilisé comme cible CNAME par les domaines SNU."
+  default     = ""
+}
+
 variable "snu_redirect_domains" {
   type        = set(string)
-  description = "Domaines SNU dont le CNAME pointe déjà vers la fonction de redirection."
+  description = "Domaines SNU à rediriger, dont le CNAME pointe vers le domaine personnalisé de la fonction."
   default     = []
 
   validation {

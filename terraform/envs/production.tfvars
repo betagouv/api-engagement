@@ -64,7 +64,12 @@ snu_redirect_urls = {
   moncompte = "https://api.api-engagement.beta.gouv.fr/r/campaign/5eae0e97-7a3e-463c-bdf0-60b44dfd64d0"
   admin     = "https://www.jeveuxaider.gouv.fr/inscription/responsable"
 }
-snu_redirect_domains = []
+snu_redirect_hostname = "snu.api-engagement-dev.fr"
+snu_redirect_domains = [
+  "www.snu.gouv.fr",
+  "moncompte.snu.gouv.fr",
+  "admin.snu.gouv.fr",
+]
 
 # CMS : le CNAME du hostname doit exister avant l'apply, cf. cms/README.md.
 enable_cms   = true

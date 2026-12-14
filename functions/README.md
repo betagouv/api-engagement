@@ -44,6 +44,8 @@ npm --prefix functions run build
 
 `enable_snu_redirect = true` dans `terraform/envs/production.tfvars` active la fonction et ses domaines personnalisés dans le namespace `production-functions`.
 
+`snu_redirect_hostname` est le domaine personnalisé de la fonction (`snu.api-engagement-dev.fr`). Son CNAME pointe vers la cible Scaleway donnée par `snu_redirect_cname_target`. Les trois domaines de `snu_redirect_domains` pointent vers cet alias et sont rattachés à la fonction après lui.
+
 Les destinations `snu_redirect_urls` dans `terraform/envs/production.tfvars` alimentent les variables `REDIRECT_URL_WWW`, `REDIRECT_URL_MONCOMPTE` et `REDIRECT_URL_ADMIN`. Pour modifier une destination, changer la valeur dans ce fichier et redéployer. Les `GET` et `HEAD` renvoient une `302` non mise en cache, sans recopier le chemin ni les paramètres de l'ancienne URL.
 
 ## Développement

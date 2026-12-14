@@ -96,6 +96,6 @@ resource "scaleway_function" "snu_redirect" {
 }
 
 output "snu_redirect_cname_target" {
-  description = "Nom d’hôte Scaleway à cibler dans les CNAME du SNU."
+  description = "Nom d’hôte Scaleway à cibler dans le CNAME du domaine personnalisé de la fonction SNU."
   value       = one(scaleway_function.snu_redirect[*].domain_name)
 }
