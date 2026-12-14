@@ -5,6 +5,7 @@ import { PUBLISHER_IDS } from "@/config";
 import { prisma } from "@/db/postgres";
 import { CURRENT_MATCHING_ENGINE_VERSION } from "@/services/matching-engine/config";
 import type { MatchingEngineVersion } from "@/services/matching-engine/types";
+import { statEventService } from "@/services/stat-event";
 import { createTestMission, createTestPublisher } from "../../fixtures";
 import { createTestApp } from "../../testApp";
 
@@ -669,6 +670,23 @@ describe("PUT /user-scoring/:userScoringId", () => {
     expect(res.status).toBe(200);
     expect(res.body.data.email_sent).toBe(true);
     expect(brevoMock.createOrUpdateContact).toHaveBeenCalledWith(expect.objectContaining({ signupSource: "quiz", userScoringId }));
+
+    const emailRequest = await prisma.statEvent.findFirstOrThrow({ where: { type: "print", source: "email", fromPublisherId: emailPublisher.id } });
+    expect(emailRequest).toMatchObject({
+      type: "print",
+      source: "email",
+      customAttributes: {
+        email_event: "send_request",
+        email_status: "sent",
+        user_scoring_id: userScoringId,
+        email_source: "quiz",
+        utm_source: "brevo",
+        utm_medium: "email",
+        utm_content: "transac",
+        utm_campaign: "ttm_missions_listing",
+      },
+    });
+    expect(await statEventService.findStatEvents({ fromPublisherId: emailPublisher.id, type: "print" })).toEqual([]);
 
     const { params } = brevoMock.sendTemplate.mock.calls[0][1];
     matching.missions.slice(0, 6).forEach((mission, index) => {

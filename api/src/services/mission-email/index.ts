@@ -1,10 +1,14 @@
+import { randomUUID } from "node:crypto";
+
 import { API_URL, PLATEFORM_URL } from "@/config";
+import { captureException } from "@/error";
 import { missionMatchingResultRepository } from "@/repositories/mission-matching-result";
 import { userScoringRepository } from "@/repositories/user-scoring";
 import { sendTemplate, subscribeToNewsletter, TEMPLATE_IDS } from "@/services/brevo";
 import { CURRENT_MATCHING_ENGINE_VERSION, MATCHING_ENGINE_VERSIONS } from "@/services/matching-engine/config";
 import type { MissionMatchingResultItem } from "@/services/matching-engine/types";
 import { missionService } from "@/services/mission";
+import { statEventService } from "@/services/stat-event";
 import {
   buildMissionBrowseTags,
   buildMissionMatchTags,
@@ -17,7 +21,7 @@ import {
 import { getMissionCardTag, TAXONOMY } from "@engagement/taxonomy";
 
 import { buildAnswersContentHtml, buildListMissionCardsParams, buildSavedMissionContentHtml, type MissionContent } from "./mission-content";
-import { addMissionEmailTracking, MISSIONS_LISTING_CAMPAIGN, SINGLE_MISSION_CAMPAIGN, type MissionEmailCampaign } from "./tracking";
+import { addMissionEmailTracking, getMissionEmailUtms, MISSIONS_LISTING_CAMPAIGN, SINGLE_MISSION_CAMPAIGN, type MissionEmailCampaign } from "./tracking";
 
 const USER_SCORING_EMAIL_MISSION_LIMIT = 6;
 
@@ -200,6 +204,38 @@ export const getMissionEmailSkipReason = (missionIds?: string[]): MissionEmailSk
   return missionIds?.length ? MISSION_EMAIL_SKIP_REASONS.MISSION_NOT_FOUND : MISSION_EMAIL_SKIP_REASONS.NO_MATCHING_RESULT;
 };
 
+// Le rattachement au quiz est enregistré côté serveur, indépendamment du consentement au tracking web.
+const recordMissionListingRequest = async (input: SendMissionEmailRequest, createdAt: Date, status: "sent" | "failed" | "skipped") => {
+  try {
+    await statEventService.createStatEvent({
+      _id: randomUUID(),
+      type: "print",
+      source: "email",
+      sourceId: "",
+      sourceName: "email",
+      origin: "",
+      referer: "",
+      userAgent: "",
+      host: "",
+      createdAt,
+      fromPublisherId: input.publisherId,
+      toPublisherId: input.publisherId,
+      isBot: false,
+      isHuman: false,
+      status: undefined,
+      customAttributes: {
+        ...getMissionEmailUtms(MISSIONS_LISTING_CAMPAIGN),
+        email_event: "send_request",
+        email_status: status,
+        ...(input.userScoringId ? { user_scoring_id: input.userScoringId } : {}),
+        ...(input.signupSource ? { email_source: input.signupSource } : {}),
+      },
+    });
+  } catch (error) {
+    captureException(error);
+  }
+};
+
 export const sendMissionEmail = async (input: SendMissionEmailRequest): Promise<SendMissionEmailResult> => {
   let missionAlertEnabled = false;
   if (input.userScoringId) {
@@ -232,6 +268,9 @@ export const sendMissionEmail = async (input: SendMissionEmailRequest): Promise<
     }
   }
 
+  const singleMission = input.missionIds?.length === 1;
+  const requestedAt = new Date();
+
   // Sans scoring (envoi depuis une landing), pas de réponses à rappeler, de ville ni de tags de matching.
   const emailContext = input.userScoringId ? await userScoringRepository.findEmailContext(input.userScoringId) : null;
   const scoringValues = emailContext?.values ?? [];
@@ -245,10 +284,12 @@ export const sendMissionEmail = async (input: SendMissionEmailRequest): Promise<
   });
 
   if (!missionItems) {
+    if (!singleMission) {
+      await recordMissionListingRequest(input, requestedAt, "skipped");
+    }
     return { status: "skipped", reason: getMissionEmailSkipReason(input.missionIds) };
   }
 
-  const singleMission = input.missionIds?.length === 1;
   const campaign = singleMission ? SINGLE_MISSION_CAMPAIGN : MISSIONS_LISTING_CAMPAIGN;
   const missions = missionItems.map((mission) => ({
     ...mission,
@@ -285,6 +326,8 @@ export const sendMissionEmail = async (input: SendMissionEmailRequest): Promise<
     },
     tags: ["user-scoring", "mission-matching-results"],
   });
+
+  await recordMissionListingRequest(input, requestedAt, emailResult.ok ? "sent" : "failed");
 
   if (!emailResult.ok) {
     return { status: "failed" };
