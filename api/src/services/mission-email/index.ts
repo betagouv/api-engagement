@@ -17,7 +17,7 @@ import {
 import { getMissionCardTag, TAXONOMY } from "@engagement/taxonomy";
 
 import { buildAnswersContentHtml, buildListMissionCardsParams, buildSavedMissionContentHtml, type MissionContent } from "./mission-content";
-import { addMissionEmailTracking, type MissionEmailCampaign } from "./tracking";
+import { addMissionEmailTracking, MISSIONS_LISTING_CAMPAIGN, SINGLE_MISSION_CAMPAIGN, type MissionEmailCampaign } from "./tracking";
 
 const USER_SCORING_EMAIL_MISSION_LIMIT = 6;
 
@@ -248,7 +248,8 @@ export const sendMissionEmail = async (input: SendMissionEmailRequest): Promise<
     return { status: "skipped", reason: getMissionEmailSkipReason(input.missionIds) };
   }
 
-  const campaign = input.missionIds?.length === 1 ? "ttm_mission_saved" : "ttm_missions_listing";
+  const singleMission = input.missionIds?.length === 1;
+  const campaign = singleMission ? SINGLE_MISSION_CAMPAIGN : MISSIONS_LISTING_CAMPAIGN;
   const missions = missionItems.map((mission) => ({
     ...mission,
     url: addMissionEmailTracking(new URL(mission.url), campaign),
@@ -256,7 +257,7 @@ export const sendMissionEmail = async (input: SendMissionEmailRequest): Promise<
 
   // Une seule mission demandée (cœur d'une carte, fiche mission) : grande carte, et le CTA « Découvrir la mission »
   // du template pointe vers la mission. Sinon : la sélection de résultats en grille.
-  if (campaign === "ttm_mission_saved") {
+  if (singleMission) {
     const [mission] = missions;
     const savedResult = await sendTemplate(TEMPLATE_IDS.TTM_MISSION_SAVED, {
       emailTo: [input.email],
