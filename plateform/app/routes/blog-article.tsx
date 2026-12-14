@@ -80,7 +80,7 @@ export default function BlogArticle() {
             <ul className="fr-tags-group fr-mb-2w">
               {article.tags.map((tag) => (
                 <li key={tag.slug}>
-                  <p className="fr-tag fr-tag--sm">{tag.name}</p>
+                  <p className="fr-tag">{tag.name}</p>
                 </li>
               ))}
             </ul>
