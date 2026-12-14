@@ -94,7 +94,6 @@ export default function BlogArticle() {
         contentId={CONTENT_ID}
         summaryKey={article.slug}
         // Texte courant des articles en 18 px (maquette).
-        contentClassName="[&_section>p]:text-lg! [&_section>p]:leading-7! [&_section_li]:text-lg! [&_section_li]:leading-7!"
         footer={
           <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-border-default-grey pt-8">
             <ShareButton title={article.title} />
