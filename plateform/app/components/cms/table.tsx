@@ -26,7 +26,7 @@ export default function Table({ caption, columns, rows }: { caption: string; col
           </thead>
           <tbody>
             {rows.map((row, index) => (
-              <tr key={row.label} className={index % 2 === 1 ? "bg-[#e8edff]" : undefined}>
+              <tr key={row.label} className={index % 2 === 1 ? "bg-[var(--background-contrast-info)]" : undefined}>
                 <th scope="row" className="px-6 py-3 align-top text-sm leading-6 font-bold text-blue-france-sun">
                   <span className="flex items-start gap-1">
                     {row.icon && <span className={`fr-icon-${row.icon} text-blue-france-main-525`} aria-hidden="true" />}
@@ -43,7 +43,7 @@ export default function Table({ caption, columns, rows }: { caption: string; col
                   </span>
                 </th>
                 {row.cells.split("\n").map((cell, cellIndex) => (
-                  <td key={cellIndex} className="px-6 pt-3 pb-6 align-top md:pb-10 text-xs leading-5 text-default-grey">
+                  <td key={cellIndex} className="px-6 pt-3 pb-6 align-top md:pb-10 text-xs leading-5 text-default-grey dark:text-title-grey">
                     {cell}
                   </td>
                 ))}
