@@ -36,7 +36,7 @@ export default function BetaBanner({ session }: BetaBannerProps) {
       <div className="fr-container">
         <div className="fr-notice__body">
           <p>
-            <span className="fr-notice__desc">Ton avis nous aide à l'améliorer avant le lancement.</span>
+            <span className="fr-notice__desc">Ton avis nous aide à améliorer le site.</span>
             {/* RGAA 13.x : l'ouverture dans un nouvel onglet est annoncée dans l'intitulé du lien. */}
             {href && (
               <a
