@@ -3,9 +3,19 @@
   "info": {
     "displayName": "Témoignage (citation)",
     "icon": "quote",
-    "description": "Citations encadrées, avec leur auteur. Une seule : pleine largeur ; plusieurs : carrousel."
+    "description": "Citations avec leur auteur. Carte : encadrées (une seule en pleine largeur, plusieurs en carrousel). Filet : mises en exergue avec un filet bleu et un pictogramme."
   },
   "attributes": {
+    "layout": {
+      "type": "enumeration",
+      "enum": ["carte", "filet"],
+      "default": "carte"
+    },
+    "icon": {
+      "type": "customField",
+      "customField": "global::pictogram",
+      "description": "Présentation « filet » uniquement. Vide : micro (podcast)."
+    },
     "quotes": {
       "type": "component",
       "repeatable": true,

@@ -38,7 +38,7 @@ export default function TableOfContents({ contentId, className }: { contentId: s
   if (headings.length === 0) return null;
 
   return (
-    <nav role="navigation" className={`fr-summary ${className ?? ""}`} aria-labelledby={`${contentId}-summary`}>
+    <nav role="navigation" className={`fr-summary p-4! ${className ?? ""}`} aria-labelledby={`${contentId}-summary`}>
       <div className="flex items-center justify-between gap-4">
         <p className="fr-summary__title text-base! normal-case!" id={`${contentId}-summary`}>
           Sommaire
@@ -49,15 +49,15 @@ export default function TableOfContents({ contentId, className }: { contentId: s
           aria-expanded={open}
           aria-controls={`${contentId}-summary-list`}
           title={open ? "Replier le sommaire" : "Déplier le sommaire"}
-          className={`fr-btn fr-btn--tertiary-no-outline fr-btn--sm lg:hidden ${open ? "fr-icon-arrow-up-s-line" : "fr-icon-arrow-down-s-line"}`}
+          className={`fr-btn fr-btn--tertiary-no-outline fr-btn--sm lg:hidden! ${open ? "fr-icon-arrow-up-s-line" : "fr-icon-arrow-down-s-line"}`}
         >
           {open ? "Replier le sommaire" : "Déplier le sommaire"}
         </button>
       </div>
-      <ol id={`${contentId}-summary-list`} className={`fr-summary__list lg:block! ${open ? "" : "hidden!"}`}>
+      <ol id={`${contentId}-summary-list`} className={`fr-summary__list mb-0! [&>li:last-child]:mb-0! [&>li:last-child]:pb-0! lg:block! ${open ? "" : "hidden!"}`}>
         {headings.map((heading) => (
           <li key={heading.id}>
-            <a className="fr-summary__link text-sm! text-blue-france-sun! underline!" href={`#${heading.id}`}>
+            <a className="fr-summary__link text-sm! leading-6! text-blue-france-sun! no-underline! [--underline-idle-width:var(--underline-max-width)]!" href={`#${heading.id}`}>
               {heading.label}
             </a>
           </li>

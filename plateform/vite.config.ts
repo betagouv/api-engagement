@@ -40,8 +40,8 @@ export default defineConfig(({ mode }) => {
       sourcemap: "hidden",
       // Les ~1 000 icônes DSFR (référencées par dsfr.main.min.css et utility.min.css) font chacune moins de 4 Ko :
       // inlinées en data URI, elles pèsent 2 Mo dans le CSS qui bloque l'affichage. Servies en fichiers,
-      // le navigateur ne télécharge que celles réellement affichées.
-      assetsInlineLimit: (filePath: string) => (filePath.includes("@gouvfr/dsfr/dist/icons/") ? false : undefined),
+      // le navigateur ne télécharge que celles réellement affichées. Pictogrammes : en fichiers aussi, `<use>` refuse les data URI.
+      assetsInlineLimit: (filePath: string) => (/@gouvfr\/dsfr\/dist\/(icons|artwork\/pictograms)\//.test(filePath) ? false : undefined),
     },
   };
 });

@@ -84,7 +84,12 @@ export type CmsBlock =
     }
   | { __component: "blocks.callout"; icon: string; text: CmsRichTextNode[] }
   | { __component: "blocks.cta-banner"; title: string; text: string | null; ctaLabel: string; ctaUrl: string | null }
-  | { __component: "blocks.quote"; quotes: { quote: string; author: string; role: string | null; photo: CmsMedia | null }[] }
+  | {
+      __component: "blocks.quote";
+      layout?: "carte" | "filet" | null;
+      icon?: string | null;
+      quotes: { quote: string; author: string; role: string | null; photo: CmsMedia | null }[];
+    }
   | { __component: "blocks.image"; image: CmsMedia; caption: string | null }
   | { __component: "blocks.etapes"; items: { icon: string; title: string; description: string }[]; ctaLabel?: string | null; ctaUrl?: string | null }
   | {
@@ -150,7 +155,6 @@ export type CmsArticle = {
   chapeau: string;
   // Obligatoire à la publication seulement : null dans l'aperçu d'un brouillon.
   cover: CmsMedia | null;
-  coverCaption: string | null;
   // Date de première publication (AAAA-MM-JJ) : trie la liste. « Mis à jour le » vient de `updatedAt`.
   publicationDate: string;
   updatedAt: string;
