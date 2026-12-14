@@ -91,7 +91,7 @@ export default function BlogArticle() {
         <div className="fr-container max-w-3xl">
           <figure className="fr-content-media fr-m-0">
             <div className="fr-content-media__img">
-              <img className="fr-responsive-img" src={cover.url} alt="" width={cover.width ?? undefined} height={cover.height ?? undefined} />
+              <img className="fr-responsive-img object-cover" src={cover.url} alt="" width={cover.width ?? undefined} height={cover.height ?? undefined} />
             </div>
             {article.coverCaption && <figcaption className="fr-content-media__caption">{article.coverCaption}</figcaption>}
           </figure>
