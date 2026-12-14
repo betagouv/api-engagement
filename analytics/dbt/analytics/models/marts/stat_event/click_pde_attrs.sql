@@ -39,9 +39,14 @@ select
   s.updated_at,
   nullif(s.attrs ->> 'user_scoring_id', '') as user_scoring_id,
   nullif(s.attrs ->> 'origin_click_id', '') as origin_click_id,
-  nullif(s.attrs ->> 'email_source', '') as email_source
+  nullif(s.attrs ->> 'email_source', '') as email_source,
+  nullif(s.attrs ->> 'utm_source', '') as utm_source,
+  nullif(s.attrs ->> 'utm_medium', '') as utm_medium,
+  nullif(s.attrs ->> 'utm_content', '') as utm_content,
+  nullif(s.attrs ->> 'utm_campaign', '') as utm_campaign
 from src as s
 where
   nullif(s.attrs ->> 'user_scoring_id', '') is not null
   or nullif(s.attrs ->> 'origin_click_id', '') is not null
   or nullif(s.attrs ->> 'email_source', '') is not null
+  or nullif(s.attrs ->> 'utm_campaign', '') is not null
