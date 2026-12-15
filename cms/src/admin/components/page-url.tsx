@@ -53,7 +53,8 @@ const UrlPreview = ({ documentId }: { documentId: string }) => {
 
 // Panneau latéral : URL finale de la page (live avec le champ slug) et redirections liées. Voir src/slug-redirects.ts.
 export const PageUrlPanel = ({ model, documentId }: { model: string; documentId?: string }) => {
-  if (model !== PAGE_UID || !documentId) {
+  // Copie fraîche (/clone/<id-de-la-mère>) : documentId est celui de la mère, la copie n'a pas encore d'URL publiée ni de redirections.
+  if (model !== PAGE_UID || !documentId || window.location.pathname.includes("/clone/")) {
     return null;
   }
   return { title: "URL de la page", content: <UrlPreview documentId={documentId} /> };
