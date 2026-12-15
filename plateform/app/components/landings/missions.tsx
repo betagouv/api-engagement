@@ -6,7 +6,7 @@ import { Link } from "react-router";
 import MissionCard from "~/components/missions/mission-card";
 import EmailMissionsModal from "~/components/results/email-missions-modal";
 import Carousel from "~/components/ui/carousel";
-import { trackMissionClickedFromBrowse } from "~/services/tracking/events";
+import { trackMissionClickedFromBrowse, trackMissionHeartClicked } from "~/services/tracking/events";
 import type { LandingCta, LandingName, MissionDetailNavState } from "~/services/tracking/types";
 import { buildMissionBrowseHref } from "~/utils/mission";
 
@@ -54,7 +54,14 @@ export default function Missions({
       tags={examples ? undefined : buildMissionBrowseTags(mission)}
       publisherName={mission.publisherName}
       publisherLogo={mission.publisherLogo}
-      onEmailClick={examples || !emailButton ? undefined : () => setEmailMissionId(mission.id)}
+      onEmailClick={
+        examples || !emailButton
+          ? undefined
+          : () => {
+              trackMissionHeartClicked({ heartLocation: landing, missionId: mission.id });
+              setEmailMissionId(mission.id);
+            }
+      }
     />
   );
 
@@ -64,6 +71,7 @@ export default function Missions({
       userScoringId={undefined}
       entryPage={landing}
       missionId={emailMissionId ?? undefined}
+      heartLocation={landing}
       open={emailMissionId !== null}
       onOpenChange={(open) => !open && setEmailMissionId(null)}
     />

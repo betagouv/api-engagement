@@ -18,8 +18,8 @@ import { QUIZ_FLOW } from "~/config/quiz-flow";
 import { useIsMobile } from "~/hooks/useIsMobile";
 import { RESULTS_PAGE_SIZE, useMissionResults } from "~/hooks/useMissionResults";
 import { setQuizSessionId } from "~/services/tracking";
-import { trackResultsMapPinClicked, trackResultsPageChanged, trackResultsViewed } from "~/services/tracking/events";
-import type { ResultsPageNavigationType } from "~/services/tracking/types";
+import { trackMissionHeartClicked, trackResultsMapPinClicked, trackResultsPageChanged, trackResultsViewed } from "~/services/tracking/events";
+import type { MissionHeartLocation, ResultsPageNavigationType } from "~/services/tracking/types";
 import { useQuizStore } from "~/stores/quiz";
 import { userValueKeysFromScoring } from "~/utils/mission";
 import { pageMeta } from "~/utils/seo";
@@ -56,7 +56,7 @@ export default function ResultsPage() {
   const [isClosingCard, setIsClosingCard] = useState(false);
   // Mission dont l'utilisateur veut recevoir la fiche par email (bouton email d'une carte) : ouvre la
   // modale en mode mission unique. On garde le publisherId pour tracer `email_mission_detail.sent`.
-  const [emailMission, setEmailMission] = useState<{ missionId: string; publisherId: string; rank: number } | null>(null);
+  const [emailMission, setEmailMission] = useState<{ missionId: string; publisherId: string; rank: number; heartLocation: MissionHeartLocation } | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   // Carrousel mobile de cartes mission affiché au clic sur un pin.
   const carouselRef = useRef<HTMLDivElement>(null);
@@ -147,6 +147,11 @@ export default function ResultsPage() {
     setExpanded(false);
   };
 
+  const handleHeartClick = (mission: MissionMatchItem["mission"], rank: number, heartLocation: MissionHeartLocation) => {
+    trackMissionHeartClicked({ heartLocation, missionId: mission.id, publisherId: mission.publisherId || undefined, rank });
+    setEmailMission({ missionId: mission.id, publisherId: mission.publisherId ?? "", rank, heartLocation });
+  };
+
   const handleMarkerClick = (item: MissionMatchItem) => {
     trackResultsMapPinClicked({
       missionId: item.mission.id,
@@ -225,7 +230,7 @@ export default function ResultsPage() {
                       pageNumber={page}
                       userScoringId={userScoringId}
                       userValueKeys={userValueKeys}
-                      onEmailClick={(mission, rank) => setEmailMission({ missionId: mission.id, publisherId: mission.publisherId ?? "", rank })}
+                      onEmailClick={(mission, rank) => handleHeartClick(mission, rank, "results_map")}
                     />
                     {showDebug && <DebugButton missionId={item.mission.id} />}
                   </div>
@@ -285,7 +290,7 @@ export default function ResultsPage() {
               userValueKeys={userValueKeys}
               showDebug={showDebug}
               highlightedMissionId={activeMissionId}
-              onEmailClick={(mission, rank) => setEmailMission({ missionId: mission.id, publisherId: mission.publisherId ?? "", rank })}
+              onEmailClick={(mission, rank) => handleHeartClick(mission, rank, "results_list")}
               onPageChange={handlePageChange}
             />
 
@@ -299,6 +304,7 @@ export default function ResultsPage() {
             missionId={emailMission?.missionId}
             publisherId={emailMission?.publisherId}
             rank={emailMission?.rank}
+            heartLocation={emailMission?.heartLocation}
             open={emailMission !== null}
             onOpenChange={(open) => {
               if (!open) setEmailMission(null);
@@ -335,7 +341,7 @@ export default function ResultsPage() {
                   showDebug={showDebug}
                   highlightedMissionId={activeMissionId}
                   onMissionHover={setHoveredMissionId}
-                  onEmailClick={(mission, rank) => setEmailMission({ missionId: mission.id, publisherId: mission.publisherId ?? "", rank })}
+                  onEmailClick={(mission, rank) => handleHeartClick(mission, rank, "results_list")}
                   onPageChange={handlePageChange}
                 />
               </div>
@@ -371,11 +377,12 @@ export default function ResultsPage() {
                                 onClick={(e) => {
                                   e.preventDefault();
                                   e.stopPropagation();
-                                  setEmailMission({ missionId: displayedMission.mission.id, publisherId: displayedMission.mission.publisherId ?? "", rank: displayedMissionRank });
+                                  handleHeartClick(displayedMission.mission, displayedMissionRank, "results_map");
                                 }}
-                                aria-label="Recevoir par e-mail"
+                                aria-label="Recevoir cette mission par e-mail"
+                                title="Recevoir cette mission par e-mail"
                               >
-                                <i className="fr-icon-mail-send-line fr-icon--sm" aria-hidden="true" />
+                                <i className="fr-icon-heart-line fr-icon--sm" aria-hidden="true" />
                               </button>
                               <button
                                 type="button"
@@ -408,6 +415,7 @@ export default function ResultsPage() {
         missionId={emailMission?.missionId}
         publisherId={emailMission?.publisherId}
         rank={emailMission?.rank}
+        heartLocation={emailMission?.heartLocation}
         open={emailMission !== null}
         onOpenChange={(open) => {
           if (!open) setEmailMission(null);
