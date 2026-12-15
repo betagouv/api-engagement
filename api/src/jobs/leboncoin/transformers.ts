@@ -7,10 +7,13 @@ import { getMissionTrackedApplicationUrl } from "@/utils";
 
 export type Dispositif = keyof typeof LEBONCOIN_USER_IDS;
 
-const SC_INTRO =
-  "Le Service Civique permet à tous les jeunes âgés de 16 à 25 ans (jusqu'à 30 ans en situation de handicap), " +
-  "de réaliser des missions indemnisées 620€ par mois pendant 6 à 12 mois dans différents domaines d'actions. " +
-  "L'opportunité de se sentir utile, acquérir des compétences ou se découvrir.";
+const SC_ELIGIBILITY =
+  "Conditions d'éligibilité\n\n" +
+  "Pour postuler à un Service Civique, vous devez obligatoirement :\n\n" +
+  "• Avoir 16 à 25 ans (jusqu'à 30 ans, pour les personnes en situation de handicap)\n" +
+  "• Être ressortissant français, UE (ou hors UE avec titre de séjour valide)\n\n" +
+  "L'indemnité mensuelle s'élève à 619,83 € nets (non imposable), avec une majoration possible selon votre situation. " +
+  "Le Service Civique permet de réaliser des missions dans différents domaines d'actions, pour se sentir utile, acquérir des compétences ou se découvrir.";
 
 const SPV_BUSINESS_SECTOR = 7; // Services publics & administrations
 const SPV_OCCUPATION = 6; // Sécurité / Défense / Gardiennage
@@ -84,7 +87,8 @@ function resolveTitle(mission: MissionRecord, dispositif: Dispositif): string {
 
 function resolveDescription(mission: MissionRecord, dispositif: Dispositif): string {
   if (dispositif === "service-civique") {
-    return `${SC_INTRO}\n\n${mission.description ?? ""}`.trim();
+    const intro = mission.organizationName ? `Mission de service civique proposée par ${mission.organizationName}.\n\n` : "";
+    return `${intro}${mission.description ?? ""}\n\n${SC_ELIGIBILITY}`.trim();
   }
   // `description` peut être aplati (sans \n) : on repart de `descriptionHtml` (vide pour certains imports XML).
   return stripHtml(mission.descriptionHtml) || stripHtml(mission.description);
