@@ -21,6 +21,12 @@ function loadCrisp(): void {
   document.head.appendChild(script);
 }
 
+// Affiche ou masque la bulle (et le chat s'il est ouvert). Sans consentement, Crisp n'est pas chargé : rien à faire.
+// Avant la fin du chargement du script, la commande est mise en file par `$crisp` et appliquée au démarrage.
+export function setCrispVisible(visible: boolean): void {
+  window.$crisp?.push(["do", visible ? "chat:show" : "chat:hide"]);
+}
+
 // Le gestionnaire de consentement effectue le rechargement après synchronisation de tous les services.
 export function applyCrispConsent(status: ConsentStatus): boolean | void {
   if (status === "granted") {
