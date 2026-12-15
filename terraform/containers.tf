@@ -66,6 +66,7 @@ resource "scaleway_container" "api" {
     "SCW_QUEUE_URL_MISSION_INDEX"       = var.enable_async_tasks ? module.async_task_queues["mission_index"].url : ""
     "SCW_QUEUE_URL_MISSION_DIFFUSION"   = var.enable_async_tasks ? module.async_task_queues["mission_diffusion"].url : ""
     "SCW_QUEUE_URL_PUBLISHER_DIFFUSION" = var.enable_async_tasks ? module.async_task_queues["publisher_diffusion"].url : ""
+    "SCW_QUEUE_URL_BREVO_CONTACT_SYNC"  = var.enable_async_tasks ? module.async_task_queues["brevo_contact_sync"].url : ""
   }
 
   secret_environment_variables = {
@@ -135,6 +136,7 @@ resource "scaleway_container" "api_worker" {
     "SCW_QUEUE_URL_MISSION_INDEX"       = module.async_task_queues["mission_index"].url
     "SCW_QUEUE_URL_MISSION_DIFFUSION"   = module.async_task_queues["mission_diffusion"].url
     "SCW_QUEUE_URL_PUBLISHER_DIFFUSION" = module.async_task_queues["publisher_diffusion"].url
+    "SCW_QUEUE_URL_BREVO_CONTACT_SYNC"  = module.async_task_queues["brevo_contact_sync"].url
     "ALBERT_BASE_URL"                   = lookup(local.secrets, "ALBERT_BASE_URL", "https://albert.api.etalab.gouv.fr")
     "MISSION_ENRICHMENT_PROMPT_VERSION" = var.mission_enrichment_prompt_version
     "TYPESENSE_HOST"                    = var.typesense_load_balancer_private_ip
@@ -148,6 +150,7 @@ resource "scaleway_container" "api_worker" {
     "MISTRAL_API_KEY"      = lookup(local.secrets, "MISTRAL_API_KEY", "")
     "ALBERT_API_KEY"       = lookup(local.secrets, "ALBERT_API_KEY", "")
     "TYPESENSE_API_KEY"    = lookup(local.secrets, "TYPESENSE_API_KEY", "")
+    "SENDINBLUE_APIKEY"    = lookup(local.secrets, "SENDINBLUE_APIKEY", "")
   }
 }
 

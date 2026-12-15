@@ -4,7 +4,9 @@ import { API_URL, PLATEFORM_URL } from "@/config";
 import { captureException } from "@/error";
 import { missionMatchingResultRepository } from "@/repositories/mission-matching-result";
 import { userScoringRepository } from "@/repositories/user-scoring";
-import { sendTemplate, subscribeToNewsletter, TEMPLATE_IDS } from "@/services/brevo";
+import { asyncTaskBus } from "@/services/async-task";
+import { sendTemplate, TEMPLATE_IDS } from "@/services/brevo";
+import { buildNewsletterContactParams } from "@/services/brevo/newsletter";
 import { CURRENT_MATCHING_ENGINE_VERSION, MATCHING_ENGINE_VERSIONS } from "@/services/matching-engine/config";
 import type { MissionMatchingResultItem } from "@/services/matching-engine/types";
 import { missionService } from "@/services/mission";
@@ -253,7 +255,7 @@ export const sendMissionEmail = async (input: SendMissionEmailRequest): Promise<
   // Inscription Brevo depuis le quiz (scoring) ou depuis un point d'entrée identifié, même sans scoring
   // (ex. cœur d'une carte sur une landing).
   if (input.userScoringId || input.signupSource) {
-    const contactResult = await subscribeToNewsletter({
+    const contact = buildNewsletterContactParams({
       email: input.email,
       publisherId: input.publisherId,
       distinctId: input.distinctId,
@@ -262,9 +264,13 @@ export const sendMissionEmail = async (input: SendMissionEmailRequest): Promise<
       signupSource: input.signupSource,
     });
 
-    // Brevo en panne (brevo_failed) : l'inscription est perdue, déjà remontée dans Sentry, mais l'email part quand même.
-    if (!contactResult.ok && contactResult.reason === "publisher_not_allowed") {
+    if (!contact) {
       return { status: "failed" };
+    }
+    try {
+      await asyncTaskBus.publish({ type: "brevo.contact-sync", payload: contact });
+    } catch {
+      // Le bus journalise l'échec de publication ; l'envoi transactionnel peut continuer.
     }
   }
 

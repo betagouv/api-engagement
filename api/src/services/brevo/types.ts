@@ -6,6 +6,7 @@ export type BrevoRequestBody = Record<string, any>;
 
 export type BrevoApiResponse<T = any> = {
   ok: boolean;
+  status?: number;
   data: T;
 };
 

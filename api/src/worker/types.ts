@@ -1,4 +1,14 @@
+import { SIGNUP_SOURCES } from "@engagement/dto";
 import { z } from "zod";
+
+export const brevoContactSyncPayloadSchema = z.object({
+  email: z.email(),
+  distinctId: z.string().min(1).optional(),
+  userScoringId: z.uuid().optional(),
+  missionAlertEnabled: z.boolean(),
+  listIds: z.array(z.number().int().positive()).min(1),
+  signupSource: z.enum(SIGNUP_SOURCES).optional(),
+});
 
 export const missionPayloadSchema = z.object({
   missionId: z.string().min(1),
