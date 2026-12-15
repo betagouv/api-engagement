@@ -94,6 +94,8 @@ export default function ResultsPage() {
     const card = carousel.children[items.findIndex((i) => i.mission.id === selectedMission.mission.id)] as HTMLElement | undefined;
     // offsetLeft inclut le padding horizontal du carrousel (px-6 = 24px).
     if (card) carousel.scrollLeft = card.offsetLeft - 24;
+    // Paysage : la carte dépasse la hauteur de l'écran, on fait défiler la page jusqu'au carrousel s'il est sous la ligne de flottaison.
+    carousel.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [selectedMission, items]);
 
   // results.viewed : une fois le chargement terminé (succès), on émet l'évènement une seule fois par
@@ -242,8 +244,9 @@ export default function ResultsPage() {
         )}
 
         {mobileView === "map" && showMap ? (
-          // Hauteur : écran visible moins la barre collante (60px).
-          <div className="relative h-[calc(100dvh-3.75rem)] overflow-hidden">
+          // Hauteur : écran visible moins la barre collante (60px), au moins 600px pour qu'une carte mission (≈ 350px) laisse
+          // de la carte visible au-dessus d'elle (paysage, où l'écran ne fait que ~390px de haut).
+          <div className="relative h-[calc(100dvh-3.75rem)] min-h-150 overflow-hidden">
             <div className="absolute inset-0 z-0" onClickCapture={handleMapClick}>
               <LazyMissionMap
                 items={items}
@@ -270,7 +273,7 @@ export default function ResultsPage() {
                   className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 scrollbar-none [&::-webkit-scrollbar]:hidden"
                 >
                   {items.map((item, index) => (
-                    <div key={item.mission.id} className="relative w-full shrink-0 snap-center">
+                    <div key={item.mission.id} className="relative w-full max-w-sm shrink-0 snap-center">
                       <MatchMissionCard
                         item={item}
                         section="map"
