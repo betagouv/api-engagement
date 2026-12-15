@@ -16,6 +16,13 @@ const ETAPES: Etape[] = [
   { icon: MailSendSvg, title: "Ton engagement commence ici", description: "On te met en relation avec le service public qui mobilise" },
 ];
 
+// Desktop : toutes les cartes sur la même ligne (50 % pour 2, 33 % pour 3, 25 % pour 4 — à partir de `lg`, 4 cartes étant trop serrées en tablette).
+const LAYOUTS: Record<number, { list: string; item: string }> = {
+  2: { list: "md:mx-0! md:px-0! md:scroll-px-0! md:grid md:grid-cols-2 md:overflow-visible", item: "w-[85vw] max-w-[330px] md:w-auto md:max-w-none" },
+  3: { list: "md:mx-0! md:px-0! md:scroll-px-0! md:grid md:grid-cols-3 md:overflow-visible", item: "w-[85vw] max-w-[330px] md:w-auto md:max-w-none" },
+  4: { list: "lg:mx-0! lg:px-0! lg:scroll-px-0! lg:grid lg:grid-cols-4 lg:overflow-visible", item: "w-[85vw] max-w-[330px] lg:w-auto lg:max-w-none" },
+};
+
 // Sans `onStartQuiz`, pas de CTA quiz sous les étapes ; `cta` le remplace par un autre bouton (ex. lien du CMS).
 // `ctaLabel` : libellé du CTA quiz (tutoiement par défaut ; une landing en vouvoiement passe le sien).
 export default function Etapes({
@@ -31,21 +38,23 @@ export default function Etapes({
   ctaLabel?: string;
   description?: string;
 }) {
+  const layout = LAYOUTS[etapes.length] ?? LAYOUTS[3];
+
   return (
     <section className="fr-container">
       <h2 className="fr-h1 text-center mb-4! md:mb-8!">
-        3 étapes pour <Highlight className="bg-[#fbe769] dark:bg-transparent">passer à l'action</Highlight> !
+        {etapes.length} étapes pour <Highlight className="bg-[#fbe769] dark:bg-transparent">passer à l'action</Highlight> !
       </h2>
       {description && <p className="text-title-grey mx-auto! mb-4! max-w-3xl text-center whitespace-pre-line md:mb-8!">{description}</p>}
 
       <Carousel
-        label="Les 3 étapes pour passer à l'action"
+        label={`Les ${etapes.length} étapes pour passer à l'action`}
         ordered
         previousLabel="Voir l'étape précédente"
         nextLabel="Voir l'étape suivante"
         // En grille plus rien ne défile : `overflow-visible` évite de rogner l'ombre des cartes sur les côtés.
-        listClassName="md:mx-0! md:px-0! md:scroll-px-0! md:grid md:grid-cols-3 md:overflow-visible"
-        itemClassName="w-[85vw] max-w-[330px] md:w-auto md:max-w-none"
+        listClassName={layout.list}
+        itemClassName={layout.item}
         action={
           cta ??
           (onStartQuiz && (
