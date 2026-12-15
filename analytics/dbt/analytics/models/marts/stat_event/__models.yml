@@ -323,10 +323,10 @@ models:
               config:
                 severity: warn
       - name: utm_source
-        description: Source de l'email transactionnel (`brevo`).
+        description: Source de l'email transactionnel (`trouvetamission`, `brevo` avant décembre 2026).
       - name: utm_medium
         description: Canal de l'email transactionnel (`email`).
       - name: utm_content
-        description: Marqueur des emails transactionnels (`transac`).
+        description: Zone de clic dans l'email (`carte-mission`, `bouton-voir-mission`, `carte-mission-1` à `carte-mission-6`) ; `transac` avant décembre 2026.
       - name: utm_campaign
-        description: Clé du template de l'email transactionnel (`ttm_missions_listing` ou `ttm_mission_saved`).
+        description: Clé du template de l'email transactionnel (`mail-selection-missions` ou `mail-mission-gardee` ; `ttm_missions_listing` ou `ttm_mission_saved` avant décembre 2026).
