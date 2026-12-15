@@ -119,7 +119,7 @@ function buildMissionPayload(clientId: string, region: string, addresses: Addres
     compensationAmountMax: 119,
     compensationUnit: "day",
     compensationType: "gross",
-    applicationUrl: "https://demarche.numerique.gouv.fr/dossiers/new?procedure_id=43316",
+    applicationUrl: "https://demarche.numerique.gouv.fr/commencer/candidature-du-volontaire-civil",
     organizationName: "Police nationale",
     organizationUrl: "https://www.police-nationale.interieur.gouv.fr",
     organizationDescription:
