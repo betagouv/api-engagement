@@ -30,7 +30,7 @@ export function loader({ request }: Route.LoaderArgs) {
   const cookieHeader = request.headers.get("Cookie") ?? "";
   return {
     consentPreferences: getCookieConsentPreferences(cookieHeader),
-    betaBannerDismissed: isBetaBannerDismissed(cookieHeader),
+    betaBannerDismissed: isBetaBannerDismissed(cookieHeader, "quiz"),
   };
 }
 

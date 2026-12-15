@@ -1,4 +1,5 @@
 import type { MissionMatchItem } from "@engagement/dto";
+import BetaBanner from "~/components/layout/beta-banner";
 import MatchMissionCard from "~/components/missions/match-mission-card";
 import { DebugButton } from "~/components/results/matching-debug-modal";
 import MissionAlertBanner from "~/components/results/mission-alert-banner";
@@ -7,8 +8,6 @@ import Spinner from "~/components/ui/spinner";
 import { RESULTS_PAGE_SIZE } from "~/services/matching";
 import { useQuizStore } from "~/stores/quiz";
 
-// Le bandeau d'alerte s'insère après les 4 premières missions de la page (2 rangées en desktop).
-const MISSION_ALERT_BANNER_POSITION = 4;
 const MISSIONS_LIST_CLASS_NAME = "grid grid-cols-1 gap-6 list-none! p-0! m-0! lg:grid-cols-2";
 
 interface ResultsMissionsProps {
@@ -21,6 +20,10 @@ interface ResultsMissionsProps {
   userScoringId: string | undefined;
   userValueKeys: ReadonlySet<string>;
   showDebug: boolean;
+  // Nombre de missions affichées avant le bandeau d'alerte e-mail.
+  alertBannerPosition: number;
+  // Nombre de missions affichées avant le bandeau de feedback (absent si non renseigné).
+  feedbackBannerPosition?: number;
   highlightedMissionId?: string | null;
   onMissionHover?: (missionId: string | null) => void;
   onEmailClick?: (mission: MissionMatchItem["mission"], rank: number) => void;
@@ -39,12 +42,16 @@ export default function ResultsMissions({
   userScoringId,
   userValueKeys,
   showDebug,
+  alertBannerPosition,
+  feedbackBannerPosition,
   highlightedMissionId,
   onMissionHover,
   onEmailClick,
   onPageChange,
 }: ResultsMissionsProps) {
   const emailScoringId = useQuizStore((s) => s.emailScoringId);
+  const quizAttemptId = useQuizStore((s) => s.quizAttemptId);
+  const isOwnScoring = useQuizStore((s) => s.userScoringId === userScoringId);
   const renderMission = (item: MissionMatchItem, index: number) => (
     <li
       key={item.mission.id}
@@ -66,8 +73,19 @@ export default function ResultsMissions({
     </li>
   );
 
+  // Les bandeaux s'intercalent entre plusieurs listes : chaque tranche de missions est sa propre <ul>.
+  const renderMissions = (start: number, end?: number) => {
+    const missions = items.slice(start, end);
+    if (missions.length === 0) return null;
+    return (
+      <ul role="list" className={MISSIONS_LIST_CLASS_NAME}>
+        {missions.map((item, index) => renderMission(item, start + index))}
+      </ul>
+    );
+  };
+
   return (
-    <div className="relative w-full px-6" aria-busy={loading || pageLoading}>
+    <div className="relative w-full px-4 md:px-6" aria-busy={loading || pageLoading}>
       {loading && <Spinner label="Chargement des missions…" className="justify-center py-12" />}
       {!loading && error && (
         <div className="fr-alert fr-alert--error my-6" role="alert">
@@ -84,16 +102,21 @@ export default function ResultsMissions({
             <Spinner label="Chargement des missions…" className="justify-center py-12" />
           ) : (
             <>
-              <ul role="list" className={MISSIONS_LIST_CLASS_NAME}>
-                {items.slice(0, MISSION_ALERT_BANNER_POSITION).map(renderMission)}
-              </ul>
+              {feedbackBannerPosition ? (
+                <>
+                  {renderMissions(0, feedbackBannerPosition)}
+                  {/* Avis demandé une fois quelques résultats vus, pour qu'il porte sur leur pertinence. */}
+                  <div className="my-6">
+                    <BetaBanner source="results" session={isOwnScoring ? quizAttemptId : undefined} />
+                  </div>
+                  {renderMissions(feedbackBannerPosition, alertBannerPosition)}
+                </>
+              ) : (
+                renderMissions(0, alertBannerPosition)
+              )}
               {/* Email déjà laissé sur l'étape email du quiz : pas besoin de le redemander. */}
               {userScoringId && emailScoringId === userScoringId ? <div className="h-6" /> : <MissionAlertBanner userScoringId={userScoringId} />}
-              {items.length > MISSION_ALERT_BANNER_POSITION && (
-                <ul role="list" className={MISSIONS_LIST_CLASS_NAME}>
-                  {items.slice(MISSION_ALERT_BANNER_POSITION).map((item, index) => renderMission(item, index + MISSION_ALERT_BANNER_POSITION))}
-                </ul>
-              )}
+              {renderMissions(alertBannerPosition)}
             </>
           )}
 
