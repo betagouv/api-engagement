@@ -61,9 +61,10 @@ ttm_hostname     = "trouvetamission.api-engagement-dev.fr"
 ttm_www_hostname = "www.trouvetamission.api-engagement-dev.fr"
 
 # Metabase
-enable_metabase   = true
-metabase_hostname = "metabase.api-engagement-dev.fr"
-metabase_image    = "metabase/metabase:v0.65.9.1"
+enable_metabase     = true
+metabase_hostname   = "metabase.api-engagement-dev.fr"
+metabase_image      = "metabase/metabase:v0.65.9.1"
+metabase_min_scale  = 0
 
 typesense_load_balancer_private_ip = "10.41.2.10"
 
