@@ -24,6 +24,8 @@ import {
 } from "@/types/stat-event";
 
 const DEFAULT_TYPES: StatEventType[] = ["click", "print", "apply", "account"];
+// La combinaison print/email est réservée au journal des envois transactionnels.
+const excludeEmailRequests = { NOT: { type: "print", source: "email" } } satisfies Prisma.StatEventWhereInput;
 
 type PrismaStatEventWithPublishers = Prisma.StatEventGetPayload<{
   include: {
@@ -137,7 +139,7 @@ async function findOneStatEventByLegacyId(esId: string): Promise<StatEventRecord
 }
 
 async function countStatEvents() {
-  return statEventRepository.count();
+  return statEventRepository.count({ where: excludeEmailRequests });
 }
 
 async function findOneStatEventByMissionId(missionId: string): Promise<StatEventRecord | null> {
@@ -149,7 +151,7 @@ async function findOneStatEventByMissionId(missionId: string): Promise<StatEvent
 }
 
 async function countStatEventsByCriteria({ type, user, clickUser, from }: CountEventsParams): Promise<number> {
-  const where: Prisma.StatEventWhereInput = {};
+  const where: Prisma.StatEventWhereInput = { ...excludeEmailRequests };
 
   if (type) {
     where.type = type as any;
@@ -290,6 +292,7 @@ async function countStatEventClicksByPublisherForOrganizationSince({ publisherId
 
 async function findStatEvents({ fromPublisherId, toPublisherId, type, sourceId, size = 25, skip = 0 }: SearchStatEventsParams): Promise<StatEventRecord[]> {
   const where: Prisma.StatEventWhereInput = {
+    ...excludeEmailRequests,
     isBot: false,
   };
 
@@ -445,6 +448,7 @@ async function aggregateStatEventsForMission({
   excludeUsers = [],
 }: AggregateMissionStatsParams): Promise<MissionStatsAggregations> {
   const baseWhere: Prisma.StatEventWhereInput = {
+    ...excludeEmailRequests,
     createdAt: { gte: from, lt: to },
   };
 
@@ -572,7 +576,7 @@ async function scrollStatEvents({ type, batchSize = 5000, cursor = null, filters
     };
   })();
 
-  const whereForRows: Prisma.StatEventWhereInput = { type: type as any };
+  const whereForRows: Prisma.StatEventWhereInput = { ...excludeEmailRequests, type: type as any };
   if (sharedFilters.length || cursorFilter) {
     whereForRows.AND = [];
     if (sharedFilters.length) {
@@ -583,7 +587,7 @@ async function scrollStatEvents({ type, batchSize = 5000, cursor = null, filters
     }
   }
 
-  const whereForCount: Prisma.StatEventWhereInput = { type: type as any };
+  const whereForCount: Prisma.StatEventWhereInput = { ...excludeEmailRequests, type: type as any };
   if (sharedFilters.length) {
     whereForCount.AND = [...sharedFilters];
   }

@@ -279,7 +279,7 @@ models:
     description: >
       Extraction des attributs personnalisés portés par les clics de Trouve Ta Mission (TTM),
       dérivés du JSON `custom_attributes` des `stat_event` de type `click`. Une ligne par clic
-      porteur d'un `user_scoring_id`, d'un `origin_click_id` ou d'un `email_source`.
+      porteur d'un `user_scoring_id`, d'un `origin_click_id`, d'un `email_source` ou d'une campagne transactionnelle.
       Rattrapage de l'historique : `--vars '{click_pde_attrs_backfill_since: "AAAA-MM-JJ"}'`
       (mode incrémental, upsert sur `click_id`). Les consommateurs qui veulent le parcours quiz
       filtrent `user_scoring_id is not null` : la seule présence d'une ligne ne veut pas dire
@@ -322,3 +322,11 @@ models:
                   - landing_accompagnateurs
               config:
                 severity: warn
+      - name: utm_source
+        description: Source de l'email transactionnel (`brevo`).
+      - name: utm_medium
+        description: Canal de l'email transactionnel (`email`).
+      - name: utm_content
+        description: Marqueur des emails transactionnels (`transac`).
+      - name: utm_campaign
+        description: Clé du template de l'email transactionnel (`ttm_missions_listing` ou `ttm_mission_saved`).

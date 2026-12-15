@@ -91,7 +91,13 @@ export type CmsBlock =
       quotes: { quote: string; author: string; role: string | null; photo: CmsMedia | null }[];
     }
   | { __component: "blocks.image"; image: CmsMedia; caption: string | null }
-  | { __component: "blocks.etapes"; items: { icon: string; title: string; description: string }[]; ctaLabel?: string | null; ctaUrl?: string | null }
+  | {
+      __component: "blocks.etapes";
+      description?: string | null;
+      items: { icon: string; title: string; description: string; linkLabel?: string | null; linkUrl?: string | null }[];
+      ctaLabel?: string | null;
+      ctaUrl?: string | null;
+    }
   | {
       __component: "blocks.benefits";
       title: string;
