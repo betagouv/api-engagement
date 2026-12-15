@@ -6,6 +6,8 @@ import ExitModal from "~/components/quiz/exit-modal";
 import LoadingRecap from "~/components/quiz/loading-recap";
 import QuizProgress from "~/components/quiz/progress";
 import { QUIZ_FLOW, QUIZ_FLOW_REGISTRY, type StepDef, type StepId } from "~/config/quiz-flow";
+import { useIsMobile } from "~/hooks/useIsMobile";
+import { setCrispVisible } from "~/services/crisp";
 import { invalidateInitialMatches } from "~/services/matching";
 import { captureException } from "~/services/sentry";
 import { trackQuizBackNavigated, trackQuizStepCompleted } from "~/services/tracking/events";
@@ -72,10 +74,18 @@ export default function QuizLayout() {
   const isEmailPage = location.pathname === "/quiz/email";
   // Promise en cours de save — partagée entre saveScoring() et goNext() pour éviter un double appel.
   const scoringPromiseRef = useRef<Promise<boolean> | null>(null);
+  const isMobile = useIsMobile();
 
   const currentIndex = currentStep ? steps.findIndex((s) => s.id === currentStep.id) : -1;
   // Hors flow (page email du rollback q3), « Précédent » ramène au dernier step du parcours.
   const backHref = currentIndex > 0 ? steps[currentIndex - 1].route : currentIndex < 0 && isEmailPage ? steps[steps.length - 1].route : (backTo ?? "/");
+
+  // Mobile : la bulle Crisp gêne la lecture et les réponses pendant le quiz, on la masque jusqu'à la sortie du parcours.
+  useEffect(() => {
+    if (!isMobile) return;
+    setCrispVisible(false);
+    return () => setCrispVisible(true);
+  }, [isMobile]);
 
   // Guard : si la condition du step courant n'est pas remplie (ex: accès direct à /quiz/handicap
   // sans réponse à /quiz/age), on redirige vers le premier step visible.
