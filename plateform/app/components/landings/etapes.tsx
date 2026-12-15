@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import Carousel from "~/components/ui/carousel";
 import Highlight from "~/components/ui/highlight";
 
-export type Etape = { icon: string; title: string; description: string };
+export type Etape = { icon: string; title: string; description: string; link?: { label: string; url: string } };
 
 // Wording par défaut (« Les défis de l'engagement ») ; une landing peut passer le sien via `etapes`.
 const ETAPES: Etape[] = [
@@ -23,17 +23,20 @@ export default function Etapes({
   etapes = ETAPES,
   cta,
   ctaLabel = "Trouve ta mission",
+  description,
 }: {
   onStartQuiz?: () => void;
   etapes?: Etape[];
   cta?: ReactNode;
   ctaLabel?: string;
+  description?: string;
 }) {
   return (
     <section className="fr-container">
       <h2 className="fr-h1 text-center mb-4! md:mb-8!">
         3 étapes pour <Highlight className="bg-[#fbe769] dark:bg-transparent">passer à l'action</Highlight> !
       </h2>
+      {description && <p className="text-title-grey mx-auto! mb-4! max-w-3xl text-center whitespace-pre-line md:mb-8!">{description}</p>}
 
       <Carousel
         label="Les 3 étapes pour passer à l'action"
@@ -61,9 +64,25 @@ export default function Etapes({
               <h3 className="fr-h6 text-title-grey mb-1!">{etape.title}</h3>
               <p className="text-title-grey mb-0!">{etape.description}</p>
             </div>
+            {/* `mt-auto` aligne les liens en bas des cartes, quelle que soit la longueur des textes. */}
+            {etape.link && <EtapeLink link={etape.link} />}
           </div>
         ))}
       </Carousel>
     </section>
+  );
+}
+
+// Lien externe : nouvel onglet signalé par l'icône et le titre (RGAA 13.2).
+function EtapeLink({ link }: { link: { label: string; url: string } }) {
+  const external = /^https?:\/\//i.test(link.url);
+  return (
+    <a
+      href={link.url}
+      {...(external && { target: "_blank", rel: "noopener noreferrer", title: `${link.label} - nouvelle fenêtre` })}
+      className={`fr-link fr-link--icon-right mt-auto! ${external ? "fr-icon-external-link-line" : "fr-icon-arrow-right-line"}`}
+    >
+      {link.label}
+    </a>
   );
 }

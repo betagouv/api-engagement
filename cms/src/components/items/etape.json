@@ -4,6 +4,8 @@
   "attributes": {
     "icon": { "type": "customField", "customField": "global::pictogram", "description": "Pictogramme DSFR (systeme-de-design.gouv.fr › Fondamentaux › Pictogrammes).", "required": true },
     "title": { "type": "string", "required": true },
-    "description": { "type": "string", "required": true }
+    "description": { "type": "string", "required": true },
+    "linkLabel": { "type": "string", "description": "Libellé du lien en bas de la carte. Facultatif : sans libellé et sans URL, pas de lien." },
+    "linkUrl": { "type": "string", "description": "URL du lien (https://… s'ouvre dans un nouvel onglet). Les deux champs du lien vont ensemble." }
   }
 }
