@@ -166,14 +166,24 @@ describe("missionEnrichmentService.enrich — chain propagation", () => {
     expect(asyncTaskBus.publish).not.toHaveBeenCalled();
   });
 
-  it("calls LLM and forwards to scoring after successful enrichment", async () => {
+  it("stores JSONB-safe evidence and forwards to scoring after successful enrichment", async () => {
     (missionRepository.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue(baseMission);
     (missionEnrichmentRepository.findFirst as ReturnType<typeof vi.fn>).mockResolvedValue(null);
     (missionEnrichmentRepository.claimForRun as ReturnType<typeof vi.fn>).mockResolvedValue({ enrichmentId: "enrichment-new", runId: "run-new" });
     (missionEnrichmentRepository.update as ReturnType<typeof vi.fn>).mockResolvedValue({});
     (missionEnrichmentRepository.completeWithValues as ReturnType<typeof vi.fn>).mockResolvedValue({});
+    const object = {
+      classifications: [
+        {
+          taxonomy_key: "domaine",
+          value_key: "sante_soins",
+          confidence: 0.9,
+          evidence: { extract: "san\0té 🩺\n", reasoning: "Soins \uD800 et \uDFFF." },
+        },
+      ],
+    };
     providerGenerate.mockResolvedValue({
-      object: { classifications: [] },
+      object,
       usage: { inputTokens: 10, outputTokens: 5, totalTokens: 15 },
     });
 
@@ -187,9 +197,9 @@ describe("missionEnrichmentService.enrich — chain propagation", () => {
     expect(asyncTaskBus.publish).toHaveBeenCalledOnce();
     expect(missionEnrichmentRepository.completeWithValues).toHaveBeenCalledWith(
       "enrichment-new",
-      expect.any(String),
+      JSON.stringify(object),
       { inputTokens: 10, outputTokens: 5, totalTokens: 15 },
-      [],
+      [{ taxonomyKey: "domaine", valueKey: "sante_soins", confidence: 0.9, evidence: { extract: "santé 🩺\n", reasoning: "Soins � et �." } }],
       "run-new"
     );
     expect(asyncTaskBus.publish).toHaveBeenCalledWith({
@@ -229,6 +239,19 @@ describe("missionEnrichmentService.enrich — chain propagation", () => {
     await expect(missionEnrichmentService.enrich("mission-1")).rejects.toThrow(error);
 
     expect(missionEnrichmentRepository.failForRun).toHaveBeenCalledWith("enrichment-1", "run-1", error.usage);
+    expect(asyncTaskBus.publish).not.toHaveBeenCalled();
+  });
+
+  it("stores JSONB-safe diagnostic text when generation fails", async () => {
+    vi.mocked(missionRepository.findUnique).mockResolvedValue(baseMission as never);
+    vi.mocked(missionEnrichmentRepository.findFirst).mockResolvedValue(null);
+    vi.mocked(missionEnrichmentRepository.claimForRun).mockResolvedValue({ enrichmentId: "enrichment-1", runId: "run-1" });
+    const error = Object.assign(new Error("invalid object"), { text: "Réponse\0 incomplète \uD800" });
+    providerGenerate.mockRejectedValue(error);
+
+    await expect(missionEnrichmentService.enrich("mission-1")).rejects.toThrow(error);
+
+    expect(missionEnrichmentRepository.failForRun).toHaveBeenCalledWith("enrichment-1", "run-1", { rawResponse: "Réponse incomplète �" });
     expect(asyncTaskBus.publish).not.toHaveBeenCalled();
   });
 
