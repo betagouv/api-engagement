@@ -1,0 +1,20 @@
+{
+  "collectionName": "components_blocks_callouts",
+  "info": {
+    "displayName": "Conseil",
+    "icon": "lightbulb",
+    "description": "Encadré avec un pictogramme et un court texte mis en avant (conseil, chiffre, rappel)."
+  },
+  "attributes": {
+    "icon": {
+      "type": "customField",
+      "customField": "global::pictogram",
+      "required": true
+    },
+    "text": {
+      "type": "blocks",
+      "required": true,
+      "description": "Texte court ; le gras sert à mettre en avant."
+    }
+  }
+}

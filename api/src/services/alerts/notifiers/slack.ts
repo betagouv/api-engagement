@@ -35,7 +35,9 @@ const TYPE_LABELS: Record<string, { emoji: string; label: string }> = {
   LOW_CONVERSION_WARNING: { emoji: "🚨", label: "Nombre de candidatures détectés faible" },
   WIDGET_REDIRECTION_WARNING: { emoji: "🚨", label: "Nombre de redirections inhabituel" },
   WIDGET_CONVERSION_WARNING: { emoji: "🚨", label: "Nombre de candidatures inhabituel" },
-  API_WARNING: { emoji: "🚨", label: "Irrégularité dans les appels API" },
+  API_FREQUENCE_WARNING: { emoji: "🚨", label: "Irrégularité dans les appels API" },
+  API_ERROR_WARNING: { emoji: "🚨", label: "Taux d’échec élevé dans les appels API" },
+  WIDGET_IMPRESSION_WARNING: { emoji: "🚨", label: "Baisse des impressions du widget" },
   ATTRIBUTES_TRACKING_WARNING: { emoji: "🤔", label: "Problème sur la récupération des attributes" },
   FROZEN_FEED_WARNING: { emoji: "🧊", label: "Flux figé" },
 };

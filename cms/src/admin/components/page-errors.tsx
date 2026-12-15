@@ -2,7 +2,7 @@ import { Flex, Typography } from "@strapi/design-system";
 import { useFetchClient, useForm } from "@strapi/strapi/admin";
 import { useEffect, useState } from "react";
 
-const PAGE_UIDS = ["api::page.page", "api::article.article"];
+const PAGE_UIDS = ["api::page.page", "api::article.article", "api::dispositif.dispositif"];
 
 type Block = { __component: string };
 type Problem = { path: string[]; message: string };

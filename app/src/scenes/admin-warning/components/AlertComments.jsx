@@ -81,7 +81,9 @@ const AlertComments = ({ alertId }) => {
             {c.author ? <Avatar user={c.author} className="h-10 w-10" /> : <div className="bg-grey-200 h-10 w-10 shrink-0 rounded-full" />}
             <div className="min-w-0 flex-1">
               <p className="text-sm">
-                <span className="font-bold">{c.author ? `${c.author.firstname} ${c.author.lastname ?? ""}` : "Utilisateur supprimé"}</span>
+                <span className="font-bold">
+                  {c.author ? `${c.author.firstname} ${c.author.lastname ?? ""}` : c.body.startsWith("Fermée automatiquement :") ? "Message automatique" : "Utilisateur supprimé"}
+                </span>
                 <span className="text-text-mention"> · {formatDateTime(c.createdAt)}</span>
                 {c.updatedAt !== c.createdAt && <span className="text-text-mention"> · modifié</span>}
               </p>
@@ -106,7 +108,7 @@ const AlertComments = ({ alertId }) => {
               ) : (
                 <>
                   <p className="whitespace-pre-line">{c.body}</p>
-                  {c.author?.id === user?.id && (
+                  {c.author && c.author.id === user?.id && (
                     <button
                       type="button"
                       className="link text-sm"

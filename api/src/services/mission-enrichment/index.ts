@@ -17,6 +17,10 @@ import type { MissionEnrichmentProviderResult } from "./providers/types";
 
 const LOG_PREFIX = "[mission-enrichment]";
 
+// PostgreSQL JSONB refuse NUL et les substituts UTF-16 isolés. Le mode Unicode
+// de la regex préserve les paires valides, notamment les emoji.
+const sanitizeJsonbText = (value: string): string => value.replace(/[\uD800-\uDFFF]/gu, "\uFFFD").replaceAll("\0", "");
+
 type TaxonomyWithValues = { key: string; type: string; label: string; values: Array<{ key: string; label: string }> };
 type TaxonomyDefinition = {
   label: string;
@@ -353,11 +357,15 @@ export const missionEnrichmentService = {
         taxonomyKey: v.taxonomy_key,
         valueKey: v.value_key,
         confidence: v.confidence,
-        evidence: v.evidence,
+        evidence: {
+          extract: sanitizeJsonbText(v.evidence.extract),
+          reasoning: sanitizeJsonbText(v.evidence.reasoning),
+        },
       }));
 
       await missionEnrichmentRepository.completeWithValues(
         enrichment.id,
+        // Stockée comme chaîne JSONB, cette copie conserve les caractères sous forme échappée.
         JSON.stringify(providerResult.object),
         { inputTokens, outputTokens, totalTokens },
         persistedValues,
@@ -374,7 +382,7 @@ export const missionEnrichmentService = {
 
       await missionEnrichmentRepository
         .failForRun(enrichment.id, reservation.runId, {
-          ...(rawResponse !== null && { rawResponse }),
+          ...(rawResponse !== null && { rawResponse: sanitizeJsonbText(rawResponse) }),
           ...(usage && {
             inputTokens: usage.inputTokens,
             outputTokens: usage.outputTokens,

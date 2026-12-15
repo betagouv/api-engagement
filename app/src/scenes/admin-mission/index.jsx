@@ -72,7 +72,7 @@ const AdminMission = () => {
 
   const [data, setData] = useState([]);
   const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
@@ -227,7 +227,18 @@ const AdminMission = () => {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 flex-1 space-y-2">
-            <h1 className="text-2xl font-bold">{total.toLocaleString("fr")} missions partagées</h1>
+            <h1 className="text-2xl font-bold">
+              <span role="status" aria-live="polite" aria-atomic="true" className="flex items-center">
+                {loading ? (
+                  <>
+                    <Loader />
+                    <span>Chargement des missions…</span>
+                  </>
+                ) : (
+                  `${total.toLocaleString("fr")} missions partagées`
+                )}
+              </span>
+            </h1>
             <div className="flex flex-wrap items-center gap-2">
               <p className="text-text-mention text-base">Dernière synchronisation le {lastImport ? new Date(lastImport.startedAt).toLocaleDateString("fr") : "N/A"}</p>
               {lastImport && new Date(lastImport.startedAt) > new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate() - 1) ? (
