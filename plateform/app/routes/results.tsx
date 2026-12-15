@@ -1,7 +1,6 @@
 import type { MissionMatchItem } from "@engagement/dto";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router";
-import { FooterContent } from "~/components/layout/footer";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useParams, useSearchParams } from "react-router";
 import MatchMissionCard from "~/components/missions/match-mission-card";
 import EmailMissionsModal from "~/components/results/email-missions-modal";
 import LazyMissionMap from "~/components/results/lazy-mission-map";
@@ -10,7 +9,6 @@ import ProfileModal from "~/components/results/profile-modal";
 import ResultsFilters from "~/components/results/results-filters";
 import ResultsFiltersModal from "~/components/results/results-filters-modal";
 import ResultsMissions from "~/components/results/results-missions";
-import BottomSheet from "~/components/ui/bottom-sheet";
 import GradientBg from "~/components/ui/gradient-bg";
 import Highlight from "~/components/ui/highlight";
 import type { PaginationTrigger } from "~/components/ui/pagination";
@@ -36,6 +34,14 @@ export async function clientLoader() {
 
 const FRANCE_CENTER: [number, number] = [46.6, 2.3];
 
+// Mobile : bandeau de feedback après la 2e mission, alerte e-mail après la 5e (une seule sollicitation à la fois).
+// Desktop : alerte après les 4 premières missions (2 rangées de la grille), pas de bandeau de feedback.
+const MOBILE_FEEDBACK_BANNER_POSITION = 2;
+const MOBILE_ALERT_BANNER_POSITION = 5;
+const DESKTOP_ALERT_BANNER_POSITION = 4;
+
+type MobileView = "list" | "map";
+
 export default function ResultsPage() {
   const { userScoringId } = useParams<{ userScoringId: string }>();
   const [searchParams] = useSearchParams();
@@ -47,7 +53,8 @@ export default function ResultsPage() {
   // Id du scoring pour lequel results.viewed a déjà été émis : changer de critères crée un nouveau
   // scoring (nouvelle URL, mêmes composants montés) et doit donc réémettre l'évènement.
   const resultsViewedFired = useRef<string | null>(null);
-  const [expanded, setExpanded] = useState(false);
+  // Mobile : la liste est affichée d'abord, la carte reste à un tap via le contrôle segmenté.
+  const [mobileView, setMobileView] = useState<MobileView>("list");
   const [selectedMission, setSelectedMission] = useState<MissionMatchItem | null>(null);
   // Survol d'une carte de la liste : met seulement son pin en avant sur la map.
   const [hoveredMissionId, setHoveredMissionId] = useState<string | null>(null);
@@ -57,32 +64,16 @@ export default function ResultsPage() {
   // Mission dont l'utilisateur veut recevoir la fiche par email (bouton email d'une carte) : ouvre la
   // modale en mode mission unique. On garde le publisherId pour tracer `email_mission_detail.sent`.
   const [emailMission, setEmailMission] = useState<{ missionId: string; publisherId: string; rank: number; heartLocation: MissionHeartLocation } | null>(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
   // Carrousel mobile de cartes mission affiché au clic sur un pin.
   const carouselRef = useRef<HTMLDivElement>(null);
   const carouselScrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const viewControlId = useId();
 
   // quiz_session_id vient de l'URL ici (accès direct possible) : on l'enregistre comme super
   // property pour qu'il soit attaché à results.viewed et aux mission.clicked de cette page.
   useEffect(() => {
     if (userScoringId) setQuizSessionId(userScoringId);
   }, [userScoringId]);
-
-  // RGAA 12.7 : le lien d'évitement « Pied de page » cible #footer, rendu ici dans le
-  // panneau dépliable (masqué quand il est replié). Quand la cible est activée, on déplie
-  // le panneau et on place le focus sur le footer pour qu'il soit réellement atteignable.
-  useEffect(() => {
-    if (!isMobile) return;
-    const revealFooter = () => {
-      if (window.location.hash !== "#footer") return;
-      setExpanded(true);
-      // Laisser React retirer `hidden` du conteneur de défilement avant de déplacer le focus.
-      setTimeout(() => document.getElementById("footer")?.focus(), 0);
-    };
-    revealFooter();
-    window.addEventListener("hashchange", revealFooter);
-    return () => window.removeEventListener("hashchange", revealFooter);
-  }, [isMobile]);
 
   // RGAA 10.13 : le contenu additionnel affiché au survol (carte mission sur la map) doit pouvoir
   // être masqué à la touche Échap.
@@ -142,9 +133,15 @@ export default function ResultsPage() {
   const displayedMissionRank = displayedMission ? (page - 1) * RESULTS_PAGE_SIZE + items.findIndex((i) => i.mission.id === displayedMission.mission.id) + 1 : 0;
   const cardIsFixed = displayedMission !== null && displayedMission.mission.id === selectedMission?.mission.id;
 
-  const handleCollapseSheet = () => {
+  // Mobile : taper la carte ferme le carrousel de la mission sélectionnée.
+  const handleMapClick = () => {
     if (selectedMission) setIsClosingCard(true);
-    setExpanded(false);
+  };
+
+  const handleMobileViewChange = (view: MobileView) => {
+    setMobileView(view);
+    setSelectedMission(null);
+    setIsClosingCard(false);
   };
 
   const handleHeartClick = (mission: MissionMatchItem["mission"], rank: number, heartLocation: MissionHeartLocation) => {
@@ -160,13 +157,12 @@ export default function ResultsPage() {
     });
     setIsClosingCard(false);
     setSelectedMission(item);
-    setExpanded(false);
     // Desktop : on amène aussi la carte de la liste correspondante à l'écran (elle est surlignée via activeMissionId).
     if (!isMobile) document.getElementById(`mission-${item.mission.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
   };
 
   // Changement de page (desktop + mobile) : trace results.page_changed puis met à jour la page. Le clic
-  // sur un numéro (`direct`) devient `first`/`last` quand il vise la 1re/dernière page.
+  // sur un numéro (`direct`) devient `first`/`last` quand il vise la 1re/dernière page, comme les boutons de saut.
   const handlePageChange = (nextPage: number, trigger: PaginationTrigger) => {
     const navigationType: ResultsPageNavigationType = trigger === "direct" ? (nextPage === 1 ? "first" : nextPage === totalPages ? "last" : "direct") : trigger;
     trackResultsPageChanged({ fromPage: page, toPage: nextPage, totalPages, navigationType });
@@ -176,8 +172,8 @@ export default function ResultsPage() {
     setSelectedMission(null);
     setHoveredMissionId(null);
     setHoveredPinMissionId(null);
-    // La liste du panneau mobile repart en haut (no-op desktop, scrollRef non monté).
-    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+    // Mobile : la pagination est en bas de la liste, on remonte en haut de la page.
+    if (isMobile) window.scrollTo({ top: 0 });
   };
 
   // Mobile : après un swipe du carrousel, sélectionne la mission de la carte visible (pin mis en avant).
@@ -196,10 +192,59 @@ export default function ResultsPage() {
 
   if (isMobile) {
     return (
-      <>
-        <main id="contenu" tabIndex={-1} className="flex-1 relative overflow-hidden">
-          {showMap && (
-            <div className="absolute inset-0 z-0" onClickCapture={handleCollapseSheet}>
+      <main id="contenu" tabIndex={-1} className="flex-1">
+        {/* Barre collante : filtres + bascule Liste | Carte. Au-dessus des calques Leaflet (z-index jusqu'à 1000). */}
+        <div className="sticky top-0 z-1100 flex items-center gap-2 border-y border-border-default-grey bg-background p-2">
+          {!error && isOwnScoring && (
+            <div className="flex-1">
+              <ResultsFiltersModal quizHref={quizHref} />
+            </div>
+          )}
+          <fieldset className="fr-segmented fr-segmented--no-legend ml-auto shrink-0">
+            <legend className="fr-segmented__legend">Affichage des missions</legend>
+            <div className="fr-segmented__elements">
+              <div className="fr-segmented__element">
+                <input
+                  type="radio"
+                  id={`${viewControlId}-list`}
+                  name={`${viewControlId}-view`}
+                  value="list"
+                  checked={mobileView === "list"}
+                  onChange={() => handleMobileViewChange("list")}
+                />
+                <label className="fr-label" htmlFor={`${viewControlId}-list`}>
+                  Liste
+                </label>
+              </div>
+              <div className="fr-segmented__element">
+                <input
+                  type="radio"
+                  id={`${viewControlId}-map`}
+                  name={`${viewControlId}-view`}
+                  value="map"
+                  checked={mobileView === "map"}
+                  onChange={() => handleMobileViewChange("map")}
+                />
+                <label className="fr-label" htmlFor={`${viewControlId}-map`}>
+                  Carte
+                </label>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+
+        {/* RGAA 9.1 : en état d'erreur le h1 est rendu dans l'alerte de ResultsMissions. En vue carte, il reste lisible par les lecteurs d'écran. */}
+        {!error && (
+          <h1 className={`fr-h5 mx-6! my-6! text-center! ${mobileView === "map" ? "fr-sr-only" : ""}`}>
+            Découvre <Highlight>les missions</Highlight>
+            <br /> qui te correspondent le mieux
+          </h1>
+        )}
+
+        {mobileView === "map" && showMap ? (
+          // Hauteur : écran visible moins la barre collante (60px).
+          <div className="relative h-[calc(100dvh-3.75rem)] overflow-hidden">
+            <div className="absolute inset-0 z-0" onClickCapture={handleMapClick}>
               <LazyMissionMap
                 items={items}
                 center={mapCenter}
@@ -208,110 +253,72 @@ export default function ResultsPage() {
                 focusedMissionId={selectedMission?.mission.id ?? null}
               />
             </div>
-          )}
 
-          {selectedMission && !expanded && (
-            <div
-              className={`absolute inset-x-0 bottom-3 z-500 ${isClosingCard ? "animate-slide-down-fade" : "animate-slide-up-fade"}`}
-              onAnimationEnd={() => {
-                if (!isClosingCard) return;
-                setSelectedMission(null);
-                setIsClosingCard(false);
-              }}
-            >
-              {/* Carrousel : carte de la mission cliquée, swipe horizontal pour parcourir les autres. Fermeture en tapant la map. */}
-              <div ref={carouselRef} onScroll={handleCarouselScroll} className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 scrollbar-none [&::-webkit-scrollbar]:hidden">
-                {items.map((item, index) => (
-                  <div key={item.mission.id} className="relative w-full shrink-0 snap-center">
-                    <MatchMissionCard
-                      item={item}
-                      section="map"
-                      rank={(page - 1) * RESULTS_PAGE_SIZE + index + 1}
-                      pageNumber={page}
-                      userScoringId={userScoringId}
-                      userValueKeys={userValueKeys}
-                      onEmailClick={(mission, rank) => handleHeartClick(mission, rank, "results_map")}
-                    />
-                    {showDebug && <DebugButton missionId={item.mission.id} />}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <BottomSheet
-            expanded={expanded}
-            onExpandedChange={setExpanded}
-            contentId="results-sheet-content"
-            scrollRef={scrollRef}
-            hidden={selectedMission !== null}
-            header={
-              <>
-                {!loading && error && (
-                  <p role="alert" className="fr-error-text m-0! text-center!">
-                    {error}
-                  </p>
-                )}
-                {!loading && !error && (
-                  <h1 className="fr-h5 m-0! text-center!">
-                    <button type="button" aria-expanded={expanded} aria-controls="results-sheet-content">
-                      Découvre <Highlight>les missions</Highlight>
-                      <br /> qui te correspondent le mieux
-                    </button>
-                  </h1>
-                )}
-                {expanded && (
-                  <Link to={quizHref} className="fr-link fr-link--sm shrink-0">
-                    <span className="fr-icon-arrow-left-line fr-btn--icon-left" aria-hidden="true" />
-                    Changer mes réponses
-                  </Link>
-                )}
-              </>
-            }
-            footer={
-              // Barre fixe sous la liste : ouvre la modale de modification des critères.
-              expanded &&
-              !error &&
-              isOwnScoring && (
-                <div className="border-t border-border-default-grey bg-background p-3">
-                  <ResultsFiltersModal quizHref={quizHref} />
+            {selectedMission && (
+              <div
+                className={`absolute inset-x-0 bottom-3 z-500 ${isClosingCard ? "animate-slide-down-fade" : "animate-slide-up-fade"}`}
+                onAnimationEnd={() => {
+                  if (!isClosingCard) return;
+                  setSelectedMission(null);
+                  setIsClosingCard(false);
+                }}
+              >
+                {/* Carrousel : carte de la mission cliquée, swipe horizontal pour parcourir les autres. Fermeture en tapant la map. */}
+                <div
+                  ref={carouselRef}
+                  onScroll={handleCarouselScroll}
+                  className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 scrollbar-none [&::-webkit-scrollbar]:hidden"
+                >
+                  {items.map((item, index) => (
+                    <div key={item.mission.id} className="relative w-full shrink-0 snap-center">
+                      <MatchMissionCard
+                        item={item}
+                        section="map"
+                        rank={(page - 1) * RESULTS_PAGE_SIZE + index + 1}
+                        pageNumber={page}
+                        userScoringId={userScoringId}
+                        userValueKeys={userValueKeys}
+                        onEmailClick={(mission, rank) => handleHeartClick(mission, rank, "results_map")}
+                      />
+                      {showDebug && <DebugButton missionId={item.mission.id} />}
+                    </div>
+                  ))}
                 </div>
-              )
-            }
-          >
-            <ResultsMissions
-              items={items}
-              page={page}
-              totalPages={totalPages}
-              loading={loading}
-              pageLoading={pageLoading}
-              error={error}
-              userScoringId={userScoringId}
-              userValueKeys={userValueKeys}
-              showDebug={showDebug}
-              highlightedMissionId={activeMissionId}
-              onEmailClick={(mission, rank) => handleHeartClick(mission, rank, "results_list")}
-              onPageChange={handlePageChange}
-            />
-
-            <FooterContent landmark={false} />
-          </BottomSheet>
-
-          <MatchingDebugModal items={items} userValues={userValues} />
-          <EmailMissionsModal
+              </div>
+            )}
+          </div>
+        ) : (
+          <ResultsMissions
+            items={items}
+            page={page}
+            totalPages={totalPages}
+            loading={loading}
+            pageLoading={pageLoading}
+            error={error}
             userScoringId={userScoringId}
-            entryPage="results"
-            missionId={emailMission?.missionId}
-            publisherId={emailMission?.publisherId}
-            rank={emailMission?.rank}
-            heartLocation={emailMission?.heartLocation}
-            open={emailMission !== null}
-            onOpenChange={(open) => {
-              if (!open) setEmailMission(null);
-            }}
+            userValueKeys={userValueKeys}
+            showDebug={showDebug}
+            alertBannerPosition={MOBILE_ALERT_BANNER_POSITION}
+            feedbackBannerPosition={MOBILE_FEEDBACK_BANNER_POSITION}
+            onEmailClick={(mission, rank) => handleHeartClick(mission, rank, "results_list")}
+            onPageChange={handlePageChange}
           />
-        </main>
-      </>
+        )}
+
+        <MatchingDebugModal items={items} userValues={userValues} />
+        <EmailMissionsModal
+          userScoringId={userScoringId}
+          entryPage="results"
+          missionId={emailMission?.missionId}
+          publisherId={emailMission?.publisherId}
+          rank={emailMission?.rank}
+          heartLocation={emailMission?.heartLocation}
+          open={emailMission !== null}
+          onOpenChange={(open) => {
+            if (!open) setEmailMission(null);
+          }}
+        />
+      </main>
     );
   }
 
@@ -339,6 +346,7 @@ export default function ResultsPage() {
                   userScoringId={userScoringId}
                   userValueKeys={userValueKeys}
                   showDebug={showDebug}
+                  alertBannerPosition={DESKTOP_ALERT_BANNER_POSITION}
                   highlightedMissionId={activeMissionId}
                   onMissionHover={setHoveredMissionId}
                   onEmailClick={(mission, rank) => handleHeartClick(mission, rank, "results_list")}

@@ -16,7 +16,7 @@ interface ResultsFiltersModalProps {
   quizHref: string;
 }
 
-// Version mobile : bouton « Modifier mes critères » + modale reprenant les réponses hors filtres
+// Version mobile : bouton « Filtres (n) » + modale reprenant les réponses hors filtres
 // (« Ce qu'on a compris de toi ») et les critères de mission en accordéons. Les sélections restent
 // dans un brouillon local tant que « Sauvegarder mes réponses » n'est pas cliqué.
 export default function ResultsFiltersModal({ quizHref }: ResultsFiltersModalProps) {
@@ -83,6 +83,12 @@ export default function ResultsFiltersModal({ quizHref }: ResultsFiltersModalPro
     }
   };
 
+  // Filtres renseignés (au moins une valeur), affichés dans l'intitulé du bouton.
+  const activeFilterCount = FILTERS.filter((filter) => {
+    const answer = answers[filter.stepId];
+    return answer?.type === "options" && answer.option_ids.length > 0;
+  }).length;
+
   // Réponses hors filtres (âge, handicap, localisation, motivations) résumées en tags.
   const understoodLabels = QUIZ_FLOW.flatMap((step) => {
     if (FILTER_STEP_IDS.has(step.id)) return [];
@@ -103,7 +109,7 @@ export default function ResultsFiltersModal({ quizHref }: ResultsFiltersModalPro
   return (
     <>
       <button type="button" className="w-full! fr-btn fr-btn--secondary fr-icon-equalizer-line fr-btn--icon-left w-full justify-center" onClick={handleOpen}>
-        Modifier mes critères
+        {activeFilterCount > 0 ? `Filtres (${activeFilterCount})` : "Filtres"}
       </button>
 
       <Modal open={open} onClose={() => setOpen(false)} title="Modifier mes réponses" className="rounded-t-3xl">
