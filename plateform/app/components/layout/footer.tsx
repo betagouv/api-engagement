@@ -1,9 +1,8 @@
 import { TAXONOMY } from "@engagement/taxonomy";
 import { Link, useLocation } from "react-router";
 import ChacunPourTousLogo from "~/assets/images/logo/chacun-pour-tous.png";
-import { useIsMobile } from "~/hooks/useIsMobile";
 import { COOKIE_CONSENT_MODAL_ID, isCookieConsentEnabled, openCookieConsentPanel } from "~/services/cookie-consent";
-import { hasMobileFixedBottomBar, isGlobalFooterVisible } from "~/utils/layout";
+import { hasMobileFixedBottomBar } from "~/utils/layout";
 
 const DOMAINE_LINKS = Object.entries(TAXONOMY.domaine_engagement.values).map(([key, value]) => ({ to: `/missions?domaine_engagement=${key}`, label: value.label }));
 
@@ -171,11 +170,6 @@ export function FooterContent({ landmark = true }: { landmark?: boolean }) {
 
 export default function Footer() {
   const location = useLocation();
-  const isMobile = useIsMobile();
-
-  if (!isGlobalFooterVisible(location.pathname, isMobile)) {
-    return null;
-  }
 
   if (hasMobileFixedBottomBar(location.pathname)) {
     return (

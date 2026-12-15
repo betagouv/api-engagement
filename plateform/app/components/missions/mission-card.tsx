@@ -29,8 +29,9 @@ export default function MissionCard({
   onEmailClick?: () => void;
 }) {
   return (
+    // Avec tags : hauteur fixe dès md (grilles, cartes alignées), au contenu en mobile (liste sur 1 colonne ; les carrousels étirent à la plus haute).
     // Sans tags (cartes d’exemple de la home et des landings) : hauteur au contenu.
-    <div className={`border-border-default-grey bg-background shadow-card flex w-full flex-col border ${tags ? "h-89.75" : "h-full"}`}>
+    <div className={`border-border-default-grey bg-background shadow-card flex w-full flex-col border ${tags ? "h-full md:h-90" : "h-full"}`}>
       {image ? <img className="h-30 w-full object-cover" src={image} alt="" loading="lazy" /> : <div className="bg-beige-gris-galet h-30 w-full" />}
 
       <div className="relative flex flex-1 flex-col px-4 py-3 gap-4">
@@ -61,16 +62,18 @@ export default function MissionCard({
         </div>
 
         {tags && (
-          <div className="flex mt-auto flex-1 max-h-14 flex-wrap content-start gap-2 overflow-hidden">
+          // Tags et annonceur calés en bas de la carte : l'espace libre se place entre le titre et les tags.
+          // 2 rangées de tags maximum (24px + 8px + 24px) ; un tag trop long est tronqué, jamais sur deux lignes.
+          <div className="mt-auto flex max-h-14 shrink-0 flex-wrap content-start gap-2 overflow-hidden">
             {tags.map((tag) => (
-              <span key={tag} className="bg-(--background-contrast-grey) text-label-grey flex max-w-full items-center rounded-full px-2.5 py-0.5 text-xs!">
+              <span key={tag} title={tag} className="bg-(--background-contrast-grey) text-label-grey block max-w-full truncate rounded-full px-2.5 py-0.5 text-xs! leading-5!">
                 {tag}
               </span>
             ))}
           </div>
         )}
 
-        <div className="mt-auto flex items-center justify-between gap-3">
+        <div className={`flex items-center justify-between gap-3 ${tags ? "" : "mt-auto"}`}>
           {/* RGAA 1.1: if the publisher has no name, don't display the logo */}
           {publisherName ? (
             <div className="text-mention-grey flex min-w-0 items-center gap-2 text-sm">

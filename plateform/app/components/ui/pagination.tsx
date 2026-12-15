@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 
-// Contrôle utilisé pour changer de page : boutons Précédent/Suivant, ou clic direct sur un numéro.
-export type PaginationTrigger = "previous" | "next" | "direct";
+// Contrôle utilisé pour changer de page : boutons Première/Précédent/Suivant/Dernière, ou clic direct sur un numéro.
+export type PaginationTrigger = "first" | "previous" | "next" | "last" | "direct";
 
 interface PaginationProps {
   page: number;
@@ -44,10 +44,17 @@ export default function Pagination({ page, totalPages, onPageChange, getHref, ar
 
   const items = pageItems ?? buildPageItems(page, totalPages);
   const nextDisabled = disabled || (hasNextPage === undefined ? page === totalPages : !hasNextPage);
+  // Sans total connu (`hasNextPage`), pas de saut direct à la dernière page.
+  const showLastPage = hasNextPage === undefined;
 
   return (
     <nav role="navigation" className="fr-pagination" aria-label={ariaLabel}>
       <ul className="fr-pagination__list justify-center!">
+        <li>
+          <button type="button" className="fr-pagination__link fr-pagination__link--first" disabled={disabled || page === 1} onClick={() => goTo(1, "first")}>
+            Première page
+          </button>
+        </li>
         <li>
           <button
             type="button"
@@ -61,13 +68,14 @@ export default function Pagination({ page, totalPages, onPageChange, getHref, ar
 
         {items.map((item, index) =>
           item === ELLIPSIS ? (
-            <li key={`ellipsis-${index}`}>
+            <li key={`ellipsis-${index}`} className="max-md:hidden">
               <span className="fr-pagination__link" aria-hidden="true">
                 {ELLIPSIS}
               </span>
             </li>
           ) : (
-            <li key={item}>
+            // Mobile : seuls la page courante, la suivante et la dernière restent affichées.
+            <li key={item} className={item === page || item === page + 1 || item === totalPages ? "" : "max-md:hidden"}>
               <button
                 type="button"
                 className="fr-pagination__link"
@@ -92,6 +100,13 @@ export default function Pagination({ page, totalPages, onPageChange, getHref, ar
             Suivant
           </button>
         </li>
+        {showLastPage && (
+          <li>
+            <button type="button" className="fr-pagination__link fr-pagination__link--last" disabled={disabled || page === totalPages} onClick={() => goTo(totalPages, "last")}>
+              Dernière page
+            </button>
+          </li>
+        )}
       </ul>
     </nav>
   );
