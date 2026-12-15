@@ -1,8 +1,9 @@
 # Functions
 
-Scaleway Serverless Functions du projet. Pour l'instant une seule fonction :
+Scaleway Serverless Functions du projet :
 
 - **sentry-webhook** — relais entre le Sentry self-hosted et Slack : reçoit le payload d'une alerte Sentry en `POST` (plugin legacy WebHooks ou intégration Sentry), le reformate et le poste via l'app Slack (`chat.postMessage`, même token que l'api). Une seule fonction pour tous les environnements : le channel est choisi selon l'`environment` de l'événement Sentry — staging → `SLACK_CHANNEL_ID_STAGING`, tout le reste → `SLACK_CHANNEL_ID_PRODUCTION` (le sandbox tourne avec `ENV=production`, il remonte donc dans le channel production).
+- **snu-redirect** — redirections des anciens sites `www.snu.gouv.fr`, `moncompte.snu.gouv.fr` et `admin.snu.gouv.fr`, déployées en production.
 
 ## Structure
 
@@ -15,10 +16,12 @@ functions/
 
 ## Déploiement (Terraform)
 
-La fonction est déployée par Terraform (`terraform/functions.tf`) via le workflow `terraform-deploy.yml` :
+Les fonctions sont déployées par Terraform (`terraform/functions.tf`) via le workflow `terraform-deploy.yml` :
 
 1. La CI lance `npm --prefix functions run build` : esbuild bundle chaque `src/functions/<nom>/handler.ts` vers `terraform/build/<nom>/handler.mjs` (une seule commande, quel que soit le nombre de fonctions).
-2. `terraform apply` zippe le bundle et crée/met à jour la fonction (namespace `functions`).
+2. `terraform apply` zippe le bundle et crée ou met à jour la fonction dans le namespace `<workspace>-functions`.
+
+### Sentry
 
 La fonction est déployée une seule fois, par le workspace qui active `enable_sentry_webhook = true` dans ses `tfvars` — aujourd'hui **staging**, pour pouvoir itérer dessus sans passer par un déploiement de production. Les autres workspaces la laissent à `false` (valeur par défaut).
 
@@ -36,6 +39,12 @@ Pour un `terraform plan`/`apply` local sur le workspace qui l'héberge, construi
 ```bash
 npm --prefix functions run build
 ```
+
+### Redirections SNU
+
+`enable_snu_redirect = true` dans `terraform/envs/production.tfvars` active la fonction et ses domaines personnalisés dans le namespace `production-functions`.
+
+Les destinations `snu_redirect_urls` dans `terraform/envs/production.tfvars` alimentent les variables `REDIRECT_URL_WWW`, `REDIRECT_URL_MONCOMPTE` et `REDIRECT_URL_ADMIN`. Pour modifier une destination, changer la valeur dans ce fichier et redéployer. Les `GET` et `HEAD` renvoient une `302` non mise en cache, sans recopier le chemin ni les paramètres de l'ancienne URL.
 
 ## Développement
 

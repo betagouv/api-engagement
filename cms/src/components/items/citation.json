@@ -1,0 +1,31 @@
+{
+  "collectionName": "components_items_citations",
+  "info": {
+    "displayName": "Citation",
+    "icon": "quote"
+  },
+  "attributes": {
+    "quote": {
+      "type": "text",
+      "required": true,
+      "description": "Sans guillemets."
+    },
+    "author": {
+      "type": "string",
+      "required": true,
+      "maxLength": 60,
+      "description": "Ex. : Alexandre, 19 ans"
+    },
+    "role": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "Au-dessus du nom, en gris (ex. : Volontaire à la LPO en Charente-Maritime)."
+    },
+    "photo": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images"],
+      "description": "Photo ronde de l'auteur (facultative)."
+    }
+  }
+}

@@ -35,6 +35,8 @@ Pour ajouter une page de dev : créer `cms/seed/pages/<slug>.json` (s'inspirer d
 
 `seed:remote` crée d'abord les collections manquantes, puis classe les pages qu'il envoie.
 
+Les **dispositifs** (`/dispositifs/<slug>`) ont leur propre seed : un fichier JSON par dispositif dans `cms/seed/dispositifs/` (même format, sans `collection`), images dans `cms/seed/images/dispositifs/`. Les deux scripts les prennent avec `--dispositifs` : `npm run seed:pages -- --dispositifs [slug]` en local, `npm run seed:remote -- --dispositifs [slug…] [--replace]` pour staging et production. Sans slug, ils créent aussi la page liste `/dispositifs` (type unique « Page Dispositifs », depuis `cms/seed/dispositifs-page.json`) ; `seed:remote` ne l'écrase qu'avec `--replace`. Seul le Service Civique est seedé : les autres dispositifs se créent dans l'admin.
+
 Une page dont le slug existe déjà est **ignorée** : elle a pu être retouchée dans l'admin. Ajouter `--replace` pour l'écraser (elle est supprimée puis recréée, publiée). Les images sont réutilisées si un média du même nom existe déjà dans la médiathèque : renommer le fichier pour forcer l'envoi d'une nouvelle version. Les composants utilisés par la page doivent déjà être déployés sur l'environnement visé.
 
 Compte admin perdu : `docker compose exec cms npx strapi admin:list-users` pour retrouver l'email, puis `docker compose exec cms npx strapi admin:reset-user-password --email <email>`.

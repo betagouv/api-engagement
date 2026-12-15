@@ -1,0 +1,28 @@
+{
+  "collectionName": "components_blocks_tables",
+  "info": {
+    "displayName": "Tableau",
+    "icon": "layout",
+    "description": "Tableau comparatif : une ligne par élément (libellé, icône, lien facultatif), une colonne par critère. Défile horizontalement sur mobile."
+  },
+  "attributes": {
+    "caption": {
+      "type": "string",
+      "required": true,
+      "description": "Titre du tableau, lu par les lecteurs d'écran (non affiché). Ex. : Comparaison des dispositifs d'engagement"
+    },
+    "columns": {
+      "type": "component",
+      "repeatable": true,
+      "component": "items.table-column",
+      "min": 1,
+      "description": "En-têtes des colonnes, après la colonne des libellés."
+    },
+    "rows": {
+      "type": "component",
+      "repeatable": true,
+      "component": "items.table-row",
+      "min": 1
+    }
+  }
+}

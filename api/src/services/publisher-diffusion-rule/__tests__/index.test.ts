@@ -278,7 +278,7 @@ describe("publisherDiffusionRuleService.findDistributionPublisherIdsForSnapshot"
     expect(prismaMock.publisher.findMany).toHaveBeenCalledWith({
       where: {
         deletedAt: null,
-        OR: [{ hasApiRights: true }, { diffusionRules: { some: DIFFUSION_SCOPE_ROOT_CRITERIA } }],
+        OR: [{ hasApiRights: true }, { diffusionRules: { some: { ...DIFFUSION_SCOPE_ROOT_CRITERIA, deletedAt: null } } }],
       },
       select: { id: true },
     });

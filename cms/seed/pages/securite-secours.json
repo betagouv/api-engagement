@@ -1,7 +1,7 @@
 {
   "title": "Engage-toi pour la sécurité de tous",
   "slug": "securite-secours",
-  "collection": "Landing thématique domaine d’engagement",
+  "collection": "SEA - Landing thématique domaine d’engagement",
   "seoTitle": "Missions sécurité et secours | Trouve ta mission",
   "seoDescription": "Premiers secours, prévention, renfort lors d'événements, réserve… Tu es formé avant d'agir : quelques heures ou plusieurs années, tu choisis l'engagement qui te ressemble.",
   "ogTitle": "Engage-toi pour la sécurité de tous",
@@ -22,7 +22,7 @@
       "title": "Engage-toi pour la sécurité de tous",
       "description": "Premiers secours, prévention, renfort lors d'événements, réserve… Tu es formé avant d'agir : quelques heures ou plusieurs années, tu choisis l'engagement qui te ressemble.",
       "image": {
-        "upload": "landings/securite-secours/hero-securite-secours.webp"
+        "upload": "landings/securite-secours/hero-securite-secours-v2.webp"
       },
       "imageTablette": {
         "upload": "landings/securite-secours/hero-securite-secours-tablette.webp"

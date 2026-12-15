@@ -205,3 +205,64 @@ describe("page liste du blog", () => {
     expect(result).toMatchObject({ page: 2, pageCount: 3 });
   });
 });
+
+describe("dispositifs", () => {
+  const list = (data: unknown[]) => ({ ok: true, status: 200, json: async () => ({ data, meta: { pagination: { pageCount: 1, total: data.length } } }) });
+
+  beforeEach(() => fetchMock.mockReset());
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("interroge /api/dispositifs sans peupler le hero, avec un cache séparé de celui des articles", async () => {
+    const { getCmsDispositif, getCmsArticle } = await load();
+    expect(await getCmsDispositif("a/b")).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    fetchMock.mockResolvedValue(published("a"));
+    await getCmsDispositif("a");
+    await getCmsDispositif("a");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][0]).toContain("/api/dispositifs?");
+    expect(fetchMock.mock.calls[0][0]).not.toContain("blocks.hero");
+    expect(fetchMock.mock.calls[0][0]).toContain("populate[keyFigures]=true");
+
+    await getCmsArticle("a"); // même slug, autre type : pas de collision de cache
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("trie la liste par ordre choisi dans le CMS et en exclut les noindex du sitemap", async () => {
+    const { getCmsDispositifList, getCmsDispositifSitemapUrls } = await load();
+    fetchMock.mockResolvedValue(
+      list([
+        { slug: "a", updatedAt: "2026-11-01T10:00:00.000Z", noindex: false },
+        { slug: "b", updatedAt: "2026-11-05T10:00:00.000Z", noindex: true },
+        { slug: "c", updatedAt: "2026-11-03T10:00:00.000Z", noindex: false },
+      ]),
+    );
+    expect((await getCmsDispositifList()).map((dispositif) => dispositif.slug)).toEqual(["a", "b", "c"]);
+    expect(fetchMock.mock.calls[0][0]).toContain("sort[0]=order:asc&sort[1]=name:asc");
+    expect(await getCmsDispositifSitemapUrls()).toEqual([
+      { path: "/dispositifs", lastmod: "2026-11-03" },
+      { path: "/dispositifs/a", lastmod: "2026-11-01" },
+      { path: "/dispositifs/c", lastmod: "2026-11-03" },
+    ]);
+    expect(fetchMock).toHaveBeenCalledTimes(1); // le sitemap relit la liste en cache
+  });
+
+  it("lit les textes de la page liste publiés (en cache), le brouillon en preview, et null tant qu'ils ne sont pas publiés", async () => {
+    const { getCmsDispositifsPage } = await load();
+    fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => ({ data: { title: "Titre" } }) });
+    expect(await getCmsDispositifsPage()).toEqual({ title: "Titre" });
+    await getCmsDispositifsPage();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await getCmsDispositifsPage({ draft: true });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls[1][0]).toContain("dispositifs-page?status=draft");
+
+    const fresh = await load();
+    fetchMock.mockResolvedValue({ ok: false, status: 404, json: async () => ({}) });
+    expect(await fresh.getCmsDispositifsPage()).toBeNull();
+  });
+});

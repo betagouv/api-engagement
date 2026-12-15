@@ -225,7 +225,7 @@ export const publisherService = (() => {
 
     if (params.diffuseurOf) {
       and.push({
-        diffusionRules: { some: { ...DIFFUSION_SCOPE_ROOT_CRITERIA, value: params.diffuseurOf } },
+        diffusionRules: { some: { ...DIFFUSION_SCOPE_ROOT_CRITERIA, value: params.diffuseurOf, deletedAt: null } },
       });
     }
 

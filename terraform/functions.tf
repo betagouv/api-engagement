@@ -12,7 +12,7 @@ data "archive_file" "sentry_webhook" {
 }
 
 resource "scaleway_function_namespace" "functions" {
-  count = var.enable_sentry_webhook ? 1 : 0
+  count = var.enable_sentry_webhook || var.enable_snu_redirect ? 1 : 0
 
   name        = "${var.workspace}-functions"
   description = "${var.workspace} functions namespace"
@@ -55,4 +55,47 @@ resource "scaleway_function" "sentry_webhook" {
 
 output "sentry_webhook_endpoint" {
   value = var.enable_sentry_webhook ? (var.sentry_webhook_hostname != "" ? "https://${var.sentry_webhook_hostname}" : "https://${scaleway_function.sentry_webhook[0].domain_name}") : ""
+}
+
+data "archive_file" "snu_redirect" {
+  count = var.enable_snu_redirect ? 1 : 0
+
+  type        = "zip"
+  source_file = "${path.module}/build/snu-redirect/handler.mjs"
+  output_path = "${path.module}/build/snu-redirect.zip"
+}
+
+resource "scaleway_function" "snu_redirect" {
+  count = var.enable_snu_redirect ? 1 : 0
+
+  name         = "snu-redirect"
+  description  = "Redirection des anciens sites SNU"
+  namespace_id = scaleway_function_namespace.functions[0].id
+  runtime      = "node26"
+  handler      = "handler.handle"
+  privacy      = "public"
+  http_option  = "redirected"
+  memory_limit = 128
+  min_scale    = 1
+  deploy       = true
+  zip_file     = data.archive_file.snu_redirect[0].output_path
+  zip_hash     = data.archive_file.snu_redirect[0].output_sha256
+
+  environment_variables = {
+    REDIRECT_URL_WWW       = var.snu_redirect_urls.www
+    REDIRECT_URL_MONCOMPTE = var.snu_redirect_urls.moncompte
+    REDIRECT_URL_ADMIN     = var.snu_redirect_urls.admin
+  }
+
+  lifecycle {
+    precondition {
+      condition     = var.snu_redirect_urls != null
+      error_message = "snu_redirect_urls doit être renseigné quand enable_snu_redirect est actif."
+    }
+  }
+}
+
+output "snu_redirect_cname_target" {
+  description = "Nom d’hôte Scaleway à cibler dans les CNAME du SNU."
+  value       = one(scaleway_function.snu_redirect[*].domain_name)
 }

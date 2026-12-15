@@ -1,7 +1,7 @@
 {
   "title": "Prends soin de la planète, à ton rythme",
   "slug": "environnement-animaux",
-  "collection": "Landing thématique domaine d’engagement",
+  "collection": "SEA - Landing thématique domaine d’engagement",
   "seoTitle": "Missions environnement et animaux | Trouve ta mission",
   "seoDescription": "Nettoyage de berges, jardins partagés, refuges pour animaux, suivi de la biodiversité… Quelques heures ou plusieurs mois, choisis la mission qui te ressemble.",
   "ogTitle": "Prends soin de la planète, à ton rythme",
@@ -22,7 +22,7 @@
       "title": "Prends soin de la planète, à ton rythme",
       "description": "Nettoyage de berges, jardins partagés, refuges pour animaux, suivi de la biodiversité… Pas besoin d'être expert : quelques heures ou plusieurs mois, tu choisis la mission qui te ressemble.",
       "image": {
-        "upload": "landings/environnement-animaux/hero-environnement.webp"
+        "upload": "landings/environnement-animaux/hero-environnement-v2.webp"
       },
       "imageTablette": {
         "upload": "landings/environnement-animaux/hero-environnement-tablette.webp"

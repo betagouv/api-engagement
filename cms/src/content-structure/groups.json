@@ -20,6 +20,12 @@
             { "type": "contentType", "uid": "api::page.page" },
             { "type": "contentType", "uid": "api::collection.collection" }
           ]
+        },
+        {
+          "id": "dispositifs",
+          "name": "Dispositifs",
+          "parent": null,
+          "children": [{ "type": "contentType", "uid": "api::dispositif.dispositif" }]
         }
       ]
     },

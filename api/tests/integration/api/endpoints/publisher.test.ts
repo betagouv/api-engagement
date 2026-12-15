@@ -80,6 +80,22 @@ describe("Dashboard publisher controller", () => {
     expect(res.body.data.map((publisher: { id: string }) => publisher.id)).toEqual([diffuseur.id]);
   });
 
+  it("excludes from POST /publisher/search diffuseursOf a diffuseur whose root was removed", async () => {
+    const { token: adminToken } = await createTestUser({ role: "admin" });
+    const annonceur = await createTestPublisher({ name: "Annonceur" });
+    const diffuseur = await createTestPublisher({ name: "Ancien diffuseur", publishers: [{ publisherId: annonceur.id }] });
+    await publisherDiffusionRuleService.syncScopeRoots(diffuseur.id, []);
+
+    const res = await request(app)
+      .post("/publisher/search")
+      .set({ Authorization: `jwt ${adminToken}` })
+      .send({ diffuseursOf: annonceur.id });
+
+    expect(res.status).toBe(200);
+    expect(res.body.data).toEqual([]);
+    expect(res.body.total).toBe(0);
+  });
+
   it("matches POST /publisher/search name filter against the publisher id", async () => {
     const { token: adminToken } = await createTestUser({ role: "admin" });
     const target = await createTestPublisher({ name: "Cible" });

@@ -63,6 +63,10 @@ export default [
   route("actualites/categorie/:slug", "routes/blog.tsx", { id: "blog-category" }),
   route("actualites/:slug", "routes/blog-article.tsx"),
 
+  // Dispositifs d'engagement (Strapi) : liste /dispositifs et page /dispositifs/<slug>. Avant le splat, comme le blog.
+  route("dispositifs", "routes/dispositifs.tsx"),
+  route("dispositifs/:slug", "routes/dispositif.tsx"),
+
   // CMS (Strapi) : pages composées de blocs (landings, pages éditoriales) servies à la racine, slug avec « / » possible.
   // Splat en dernier recours : toute route ci-dessus l'emporte. Premiers segments réservés : cms/src/api/page/reserved-slugs.ts.
   route("*", "routes/cms-page.tsx"),

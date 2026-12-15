@@ -1,4 +1,4 @@
-import { ProxyAgent } from "undici";
+import { fetch, ProxyAgent, RequestInit } from "undici";
 
 import { DEMARCHES_SIMPLIFIEES_TOKEN, PUBLIC_PROXY_URL } from "@/config";
 import { captureException } from "@/error";
@@ -25,14 +25,12 @@ const getProxyDispatcher = (): ProxyAgent | undefined => {
   return proxyDispatcher;
 };
 
-// `dispatcher` (option undici) n'existe pas dans le type RequestInit de lib.dom.
-type FetchInit = RequestInit & { dispatcher?: ProxyAgent };
-
 // fetch vers l'instance Démarche Numérique (`path` relatif à DEMARCHES_SIMPLIFIEES_BASE_URL), via le proxy s'il est configuré.
+// On utilise le fetch du paquet undici et non le fetch global : le ProxyAgent doit venir de la même version d'undici que le
+// fetch qui l'utilise, sinon l'appel échoue ("invalid onRequestStart method") dès que le paquet et Node divergent.
 export const fetchDemarchesSimplifiees = (path: string, init: RequestInit = {}) => {
   const dispatcher = getProxyDispatcher();
-  const fetchInit: FetchInit = dispatcher ? { ...init, dispatcher } : init;
-  return fetch(`${DEMARCHES_SIMPLIFIEES_BASE_URL}${path}`, fetchInit);
+  return fetch(`${DEMARCHES_SIMPLIFIEES_BASE_URL}${path}`, dispatcher ? { ...init, dispatcher } : init);
 };
 
 interface DemarchesSimplifieesSuccess<T> {
