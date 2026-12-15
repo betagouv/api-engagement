@@ -205,7 +205,7 @@ export const getMissionEmailSkipReason = (missionIds?: string[]): MissionEmailSk
 };
 
 // Le rattachement au quiz est enregistré côté serveur, indépendamment du consentement au tracking web.
-const recordMissionListingRequest = async (input: SendMissionEmailRequest, createdAt: Date, status: "sent" | "failed" | "skipped") => {
+const recordEmailRequest = async (input: SendMissionEmailRequest, campaign: MissionEmailCampaign, createdAt: Date, status: "sent" | "failed" | "skipped") => {
   try {
     await statEventService.createStatEvent({
       _id: randomUUID(),
@@ -224,7 +224,7 @@ const recordMissionListingRequest = async (input: SendMissionEmailRequest, creat
       isHuman: false,
       status: undefined,
       customAttributes: {
-        ...getMissionEmailUtms(MISSIONS_LISTING_CAMPAIGN),
+        ...getMissionEmailUtms(campaign),
         email_event: "send_request",
         email_status: status,
         ...(input.userScoringId ? { user_scoring_id: input.userScoringId } : {}),
@@ -269,6 +269,7 @@ export const sendMissionEmail = async (input: SendMissionEmailRequest): Promise<
   }
 
   const singleMission = input.missionIds?.length === 1;
+  const campaign = singleMission ? SINGLE_MISSION_CAMPAIGN : MISSIONS_LISTING_CAMPAIGN;
   const requestedAt = new Date();
 
   // Sans scoring (envoi depuis une landing), pas de réponses à rappeler, de ville ni de tags de matching.
@@ -284,13 +285,10 @@ export const sendMissionEmail = async (input: SendMissionEmailRequest): Promise<
   });
 
   if (!missionItems) {
-    if (!singleMission) {
-      await recordMissionListingRequest(input, requestedAt, "skipped");
-    }
+    await recordEmailRequest(input, campaign, requestedAt, "skipped");
     return { status: "skipped", reason: getMissionEmailSkipReason(input.missionIds) };
   }
 
-  const campaign = singleMission ? SINGLE_MISSION_CAMPAIGN : MISSIONS_LISTING_CAMPAIGN;
   const missions = missionItems.map((mission) => ({
     ...mission,
     url: addMissionEmailTracking(new URL(mission.url), campaign),
@@ -310,6 +308,7 @@ export const sendMissionEmail = async (input: SendMissionEmailRequest): Promise<
       },
       tags: ["mission-saved"],
     });
+    await recordEmailRequest(input, campaign, requestedAt, savedResult.ok ? "sent" : "failed");
     return savedResult.ok ? { status: "sent" } : { status: "failed" };
   }
 
@@ -326,12 +325,6 @@ export const sendMissionEmail = async (input: SendMissionEmailRequest): Promise<
     },
     tags: ["user-scoring", "mission-matching-results"],
   });
-
-  await recordMissionListingRequest(input, requestedAt, emailResult.ok ? "sent" : "failed");
-
-  if (!emailResult.ok) {
-    return { status: "failed" };
-  }
-
-  return { status: "sent" };
+  await recordEmailRequest(input, campaign, requestedAt, emailResult.ok ? "sent" : "failed");
+  return { status: emailResult.ok ? "sent" : "failed" };
 };

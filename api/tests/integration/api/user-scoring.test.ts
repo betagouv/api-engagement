@@ -873,6 +873,13 @@ describe("PUT /user-scoring/:userScoringId", () => {
     expect(brevoMock.sendTemplate.mock.calls[0][1].params.missionUrl).toBe(
       `http://localhost:4000/r/email/${mission.id}/${emailPublisher.id}?email_source=save_mission&utm_source=brevo&utm_medium=email&utm_content=transac&utm_campaign=ttm_mission_saved`
     );
+    const emailRequest = await prisma.statEvent.findFirstOrThrow({ where: { type: "print", source: "email", fromPublisherId: emailPublisher.id } });
+    expect(emailRequest.customAttributes).toMatchObject({
+      email_event: "send_request",
+      email_status: "sent",
+      email_source: "save_mission",
+      utm_campaign: "ttm_mission_saved",
+    });
   });
 
   it("should subscribe a mission detail contact to the same lists as a saved mission", async () => {
