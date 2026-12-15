@@ -273,7 +273,13 @@ function Block({ block, index, context }: { block: CmsBlock; index: number; cont
     case "blocks.etapes":
       return (
         <Etapes
-          etapes={block.items.map((item) => ({ ...item, icon: PICTOGRAMS[item.icon] }))}
+          description={block.description ?? undefined}
+          etapes={block.items.map((item) => ({
+            icon: PICTOGRAMS[item.icon],
+            title: item.title,
+            description: item.description,
+            link: item.linkLabel && item.linkUrl ? { label: item.linkLabel, url: item.linkUrl } : undefined,
+          }))}
           onStartQuiz={() => context.onStartQuiz("etapes")}
           ctaLabel={context.ctaLabel ?? undefined}
           cta={block.ctaLabel && block.ctaUrl ? <HeroButton link={{ label: block.ctaLabel, url: block.ctaUrl }} className="fr-btn--secondary fr-btn--lg" /> : undefined}
