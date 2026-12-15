@@ -6,13 +6,14 @@ const BREVO_API_URL = "https://api.brevo.com/v3";
 
 export const hasBrevoApiKey = () => Boolean(SENDINBLUE_APIKEY);
 
-export const requestBrevoApi = async <T = any>(path: string, body: BrevoRequestBody = {}, method: BrevoHttpMethod = "POST"): Promise<BrevoApiResponse<T>> => {
+export const requestBrevoApi = async <T = any>(path: string, body: BrevoRequestBody = {}, method: BrevoHttpMethod = "POST", signal?: AbortSignal): Promise<BrevoApiResponse<T>> => {
   if (!SENDINBLUE_APIKEY) {
     return { ok: false, data: "SENDINBLUE_APIKEY is undefined" as T };
   }
 
   const options: RequestInit = {
     method,
+    signal,
     headers: {
       "api-key": SENDINBLUE_APIKEY,
       "Content-Type": "application/json",
@@ -24,11 +25,9 @@ export const requestBrevoApi = async <T = any>(path: string, body: BrevoRequestB
   }
 
   const res = await fetch(`${BREVO_API_URL}${path}`, options);
-  if (res.headers.get("content-type")?.includes("application/json")) {
-    return { ok: res.ok, data: (await res.json()) as T };
-  }
+  const data = res.headers.get("content-type")?.includes("application/json") ? await res.json() : res;
 
-  return { ok: res.ok, data: res as T };
+  return { ok: res.ok, status: res.status, data: data as T };
 };
 
 export const api = requestBrevoApi;

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PUBLISHER_IDS } from "@/config";
 import { prisma } from "@/db/postgres";
+import { asyncTaskBus } from "@/services/async-task";
 import { CURRENT_MATCHING_ENGINE_VERSION } from "@/services/matching-engine/config";
 import type { MatchingEngineVersion } from "@/services/matching-engine/types";
 import { createTestMission, createTestPublisher } from "../../fixtures";
@@ -58,6 +59,7 @@ beforeEach(async () => {
   brevoMock.createOrUpdateContact.mockResolvedValue({ ok: true, data: { id: 1 } });
   brevoMock.sendTemplate.mockReset();
   brevoMock.sendTemplate.mockResolvedValue({ ok: true, data: { messageId: "message-id" } });
+  vi.mocked(asyncTaskBus.publish).mockClear();
 });
 
 describe("POST /user-scoring", () => {
@@ -576,7 +578,7 @@ describe("PUT /user-scoring/:userScoringId", () => {
     expect(brevoMock.sendTemplate).not.toHaveBeenCalled();
   });
 
-  it("should create or update Brevo contact and send matching email from the dedicated endpoint", async () => {
+  it("should queue the Brevo contact and send the matching email", async () => {
     const userScoringId = await createUserScoring();
     const matching = await createStoredMatchingResult(userScoringId);
     const emailPublisher = await createEmailPublisher();
@@ -599,13 +601,17 @@ describe("PUT /user-scoring/:userScoringId", () => {
       },
     });
 
-    expect(brevoMock.createOrUpdateContact).toHaveBeenCalledWith({
-      email: "user@example.com",
-      distinctId,
-      userScoringId,
-      missionAlertEnabled: true,
-      listIds: [23],
+    expect(asyncTaskBus.publish).toHaveBeenCalledWith({
+      type: "brevo.contact-sync",
+      payload: {
+        email: "user@example.com",
+        distinctId,
+        userScoringId,
+        missionAlertEnabled: true,
+        listIds: [23],
+      },
     });
+    expect(brevoMock.createOrUpdateContact).not.toHaveBeenCalled();
     expect(brevoMock.sendTemplate).toHaveBeenCalledTimes(1);
     const [templateId, payload] = brevoMock.sendTemplate.mock.calls[0];
     expect(templateId).toBe(0);
@@ -668,7 +674,10 @@ describe("PUT /user-scoring/:userScoringId", () => {
 
     expect(res.status).toBe(200);
     expect(res.body.data.email_sent).toBe(true);
-    expect(brevoMock.createOrUpdateContact).toHaveBeenCalledWith(expect.objectContaining({ signupSource: "quiz", userScoringId }));
+    expect(asyncTaskBus.publish).toHaveBeenCalledWith({
+      type: "brevo.contact-sync",
+      payload: expect.objectContaining({ signupSource: "quiz", userScoringId, listIds: [22, 23, 26] }),
+    });
 
     const { params } = brevoMock.sendTemplate.mock.calls[0][1];
     matching.missions.slice(0, 6).forEach((mission, index) => {
@@ -818,7 +827,7 @@ describe("PUT /user-scoring/:userScoringId", () => {
       },
     });
 
-    expect(brevoMock.createOrUpdateContact).not.toHaveBeenCalled();
+    expect(asyncTaskBus.publish).not.toHaveBeenCalledWith(expect.objectContaining({ type: "brevo.contact-sync" }));
     expect(brevoMock.sendTemplate).toHaveBeenCalledTimes(1);
     const [templateId, payload] = brevoMock.sendTemplate.mock.calls[0];
     expect(templateId).toBe(2);
@@ -834,7 +843,7 @@ describe("PUT /user-scoring/:userScoringId", () => {
     expect(missionUrl).toBe(`http://localhost:4000/r/email/${mission.id}/${emailPublisher.id}`);
   });
 
-  it("should subscribe a saved mission contact without user scoring", async () => {
+  it("should queue a saved mission contact without user scoring", async () => {
     const publisher = await createTestPublisher({ name: "Saved Mission Publisher" });
     const emailPublisher = await createEmailPublisher();
     const mission = await createTestMission({ publisherId: publisher.id, title: "Saved Mission" });
@@ -848,11 +857,14 @@ describe("PUT /user-scoring/:userScoringId", () => {
 
     expect(res.status).toBe(200);
     expect(res.body.data.email_sent).toBe(true);
-    expect(brevoMock.createOrUpdateContact).toHaveBeenCalledWith(expect.objectContaining({ listIds: [22, 23, 26], signupSource: "save_mission" }));
+    expect(asyncTaskBus.publish).toHaveBeenCalledWith({
+      type: "brevo.contact-sync",
+      payload: expect.objectContaining({ listIds: [22, 23, 26], signupSource: "save_mission" }),
+    });
     expect(brevoMock.sendTemplate.mock.calls[0][1].params.missionUrl).toBe(`http://localhost:4000/r/email/${mission.id}/${emailPublisher.id}?email_source=save_mission`);
   });
 
-  it("should subscribe a mission detail contact to the same lists as a saved mission", async () => {
+  it("should queue a mission detail contact with the same lists as a saved mission", async () => {
     const publisher = await createTestPublisher({ name: "Mission Detail Publisher" });
     const emailPublisher = await createEmailPublisher();
     const mission = await createTestMission({ publisherId: publisher.id, title: "Mission Detail" });
@@ -866,7 +878,10 @@ describe("PUT /user-scoring/:userScoringId", () => {
 
     expect(res.status).toBe(200);
     expect(res.body.data.email_sent).toBe(true);
-    expect(brevoMock.createOrUpdateContact).toHaveBeenCalledWith(expect.objectContaining({ listIds: [22, 23, 26], signupSource: "mission_detail" }));
+    expect(asyncTaskBus.publish).toHaveBeenCalledWith({
+      type: "brevo.contact-sync",
+      payload: expect.objectContaining({ listIds: [22, 23, 26], signupSource: "mission_detail" }),
+    });
   });
 
   it("should skip mission email when missionIds are not found", async () => {
@@ -886,7 +901,7 @@ describe("PUT /user-scoring/:userScoringId", () => {
         email_skip_reason: "MISSION_NOT_FOUND",
       },
     });
-    expect(brevoMock.createOrUpdateContact).not.toHaveBeenCalled();
+    expect(asyncTaskBus.publish).not.toHaveBeenCalledWith(expect.objectContaining({ type: "brevo.contact-sync" }));
     expect(brevoMock.sendTemplate).not.toHaveBeenCalled();
   });
 
@@ -910,7 +925,10 @@ describe("PUT /user-scoring/:userScoringId", () => {
         email_skip_reason: "NO_MATCHING_RESULT",
       },
     });
-    expect(brevoMock.createOrUpdateContact).toHaveBeenCalledTimes(1);
+    expect(asyncTaskBus.publish).toHaveBeenCalledWith({
+      type: "brevo.contact-sync",
+      payload: expect.objectContaining({ userScoringId }),
+    });
     expect(brevoMock.sendTemplate).not.toHaveBeenCalled();
   });
 
@@ -928,15 +946,15 @@ describe("PUT /user-scoring/:userScoringId", () => {
 
     expect(res.status).toBe(403);
     expect(res.body.ok).toBe(false);
-    expect(brevoMock.createOrUpdateContact).not.toHaveBeenCalled();
+    expect(asyncTaskBus.publish).not.toHaveBeenCalledWith(expect.objectContaining({ type: "brevo.contact-sync" }));
     expect(brevoMock.sendTemplate).not.toHaveBeenCalled();
   });
 
-  it("should still send the mission email when Brevo contact creation fails", async () => {
+  it("should still send the mission email without calling the Brevo contacts API if publication fails", async () => {
     const userScoringId = await createUserScoring();
     await createStoredMatchingResult(userScoringId);
     const emailPublisher = await createEmailPublisher();
-    brevoMock.createOrUpdateContact.mockResolvedValueOnce({ ok: false, data: { code: "internal_server_error" } });
+    vi.mocked(asyncTaskBus.publish).mockRejectedValueOnce(new Error("queue unavailable"));
 
     const res = await postMissionEmailRequest().send({
       distinctId,
@@ -953,6 +971,11 @@ describe("PUT /user-scoring/:userScoringId", () => {
         email_sent: true,
       },
     });
+    expect(asyncTaskBus.publish).toHaveBeenCalledWith({
+      type: "brevo.contact-sync",
+      payload: expect.objectContaining({ userScoringId }),
+    });
+    expect(brevoMock.createOrUpdateContact).not.toHaveBeenCalled();
     expect(brevoMock.sendTemplate).toHaveBeenCalledTimes(1);
 
     const userScoring = await prisma.userScoring.findUniqueOrThrow({ where: { id: userScoringId } });
@@ -981,7 +1004,10 @@ describe("PUT /user-scoring/:userScoringId", () => {
         email_sent: false,
       },
     });
-    expect(brevoMock.createOrUpdateContact).toHaveBeenCalledTimes(1);
+    expect(asyncTaskBus.publish).toHaveBeenCalledWith({
+      type: "brevo.contact-sync",
+      payload: expect.objectContaining({ userScoringId }),
+    });
     expect(brevoMock.sendTemplate).toHaveBeenCalledTimes(1);
   });
 

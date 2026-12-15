@@ -1,6 +1,7 @@
 import { PUBLISHER_IDS } from "@/config";
 import type { NewsletterListChoice, NewsletterSignupSource } from "@engagement/dto";
 import { createOrUpdateContact } from "./contact";
+import type { CreateOrUpdateContactParams } from "./types";
 
 const RECOMMENDATION_USERS_BREVO_LIST_ID = 22; // « Produit - Utilisateurs recommandations »
 const NEWSLETTER_BREVO_LIST_ID = 23; // « Newsletter »
@@ -30,7 +31,7 @@ const NEWSLETTER_BREVO_LISTS_BY_PUBLISHER: Record<string, { default: number[] } 
 
 type SubscribeResult = { ok: true } | { ok: false; reason: "publisher_not_allowed" | "brevo_failed" };
 
-export const subscribeToNewsletter = async (params: {
+type NewsletterSubscription = {
   email: string;
   publisherId: string;
   distinctId?: string;
@@ -38,20 +39,30 @@ export const subscribeToNewsletter = async (params: {
   missionAlertEnabled?: boolean;
   signupSource?: NewsletterSignupSource;
   newsletterLists?: NewsletterListChoice;
-}): Promise<SubscribeResult> => {
+};
+
+export const buildNewsletterContactParams = (params: NewsletterSubscription): CreateOrUpdateContactParams | null => {
   const lists = NEWSLETTER_BREVO_LISTS_BY_PUBLISHER[params.publisherId];
   if (!lists) {
-    return { ok: false, reason: "publisher_not_allowed" };
+    return null;
   }
 
-  const result = await createOrUpdateContact({
+  return {
     email: params.email,
     distinctId: params.distinctId,
     userScoringId: params.userScoringId,
     missionAlertEnabled: params.missionAlertEnabled ?? false,
     listIds: params.newsletterLists ? NEWSLETTER_BREVO_LISTS_BY_CHOICE[params.newsletterLists] : ((params.signupSource && lists[params.signupSource]) ?? lists.default),
     signupSource: params.signupSource,
-  });
+  };
+};
 
+export const subscribeToNewsletter = async (params: NewsletterSubscription): Promise<SubscribeResult> => {
+  const contact = buildNewsletterContactParams(params);
+  if (!contact) {
+    return { ok: false, reason: "publisher_not_allowed" };
+  }
+
+  const result = await createOrUpdateContact(contact);
   return result.ok ? { ok: true } : { ok: false, reason: "brevo_failed" };
 };

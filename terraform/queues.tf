@@ -53,6 +53,10 @@ resource "scaleway_mnq_sqs_credentials" "async_task_dlq_processor" {
 
 locals {
   async_task_queues = {
+    brevo_contact_sync = {
+      task_type = "brevo.contact-sync"
+      name      = "${var.workspace}-brevo-contact-sync"
+    }
     mission_enrichment = {
       task_type = "mission.enrichment"
       name      = "${var.workspace}-mission-enrichment"
