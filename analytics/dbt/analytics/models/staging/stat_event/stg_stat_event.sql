@@ -21,7 +21,7 @@ with base as (
     is_human::boolean as is_human,
     coalesce(click_id, '') as click_id
   from {{ source('analytics_raw', 'stat_event') }}
-  -- Les demandes d'envoi sont conservées dans le brut, hors des statistiques d'impressions.
+  -- Les demandes d'envoi restent dans le brut, hors des impressions.
   where not (type = 'print' and source = 'email')
 )
 
