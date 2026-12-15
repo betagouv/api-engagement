@@ -82,7 +82,11 @@ describe("missionToOffer — Service Civique", () => {
     expect(offer.Profil).toBe("<ul><li>Être motivé</li></ul>");
   });
 
-  it.each(["volontariat_service_civique", "volontariat_sapeurs_pompiers", "benevolat", null])("contrat Stage par défaut pour le type %s", (type) => {
+  it("SPV : contrat CDD", () => {
+    expect(missionToOffer({ ...scMission, type: "volontariat_sapeurs_pompiers" } as MissionRecord, PUBLISHER_IDS.JOBIJOBA)!.Criteres.CritereContrat).toBe("CDD");
+  });
+
+  it.each(["volontariat_service_civique", "benevolat", null])("contrat Stage par défaut pour le type %s", (type) => {
     expect(missionToOffer({ ...scMission, type } as MissionRecord, PUBLISHER_IDS.JOBIJOBA)!.Criteres.CritereContrat).toBe("Stage");
   });
 

@@ -1,11 +1,12 @@
 export const CONTRACT_TYPE_STAGE = "Stage";
-const CONTRACT_TYPE_RESERVE = "CDD";
+const CONTRACT_TYPE_CDD = "CDD";
 
 // Type de mission (dispositif) → `CritereContrat` du référentiel Hellowork (§ 3.4 du PDF) ; défaut : Stage.
-// Réserve (ROC, police, gendarmerie) : engagement à servir dans la réserve = durée déterminée.
+// Réserve (ROC, police, gendarmerie) et sapeurs-pompiers volontaires : engagement à durée déterminée.
 export const CONTRACT_TYPE_BY_MISSION_TYPE: Record<string, string> = {
   volontariat_service_civique: CONTRACT_TYPE_STAGE,
-  volontariat_reserve_operationnelle: CONTRACT_TYPE_RESERVE,
+  volontariat_reserve_operationnelle: CONTRACT_TYPE_CDD,
+  volontariat_sapeurs_pompiers: CONTRACT_TYPE_CDD,
 };
 export const DEFAULT_SECTOR = "Santé/Social/Association";
 

@@ -64,7 +64,7 @@ function resolveMission(mission: MissionRecord): HelloworkOffer["Mission"] {
 /**
  * Transforme une mission en offre Hellowork pour le diffuseur `diffuseurPublisherId` (Hellowork, Jobijoba…).
  * Le périmètre est décidé par les règles de diffusion ; seule la mise en forme dépend du dispositif :
- * Service Civique = titre préfixé + profil fixe, Réserve (type volontariat_reserve_operationnelle) = contrat CDD (cf. `CONTRACT_TYPE_BY_MISSION_TYPE`),
+ * Service Civique = titre préfixé + profil fixe, Réserve et SPV = contrat CDD (cf. `CONTRACT_TYPE_BY_MISSION_TYPE`),
  * autres = titre et prérequis de la mission tels quels.
  * Retourne null si la mission est ignorée : sans organisation, non localisable ou expirée.
  */
