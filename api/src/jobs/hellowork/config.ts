@@ -1,4 +1,6 @@
 export const CONTRACT_TYPE_STAGE = "Stage";
+// Réserve (police / gendarmerie) : engagement à servir dans la réserve = contrat à durée déterminée (§ 3.4 du PDF).
+export const CONTRACT_TYPE_RESERVE = "CDD";
 export const DEFAULT_SECTOR = "Santé/Social/Association";
 
 // Repli Hellowork : `Ville` est obligatoire, une mission 100 % à distance sans adresse est localisée à Paris.

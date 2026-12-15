@@ -1,5 +1,15 @@
 import { PUBLISHER_IDS } from "@/config";
-import { CONTRACT_TYPE_STAGE, DEFAULT_SECTOR, DOMAIN_SECTOR, REMOTE_ADDRESS, SALARY_PERIOD, SC_PROFIL_HTML, TELEWORK, TELEWORK_NONE } from "@/jobs/hellowork/config";
+import {
+  CONTRACT_TYPE_RESERVE,
+  CONTRACT_TYPE_STAGE,
+  DEFAULT_SECTOR,
+  DOMAIN_SECTOR,
+  REMOTE_ADDRESS,
+  SALARY_PERIOD,
+  SC_PROFIL_HTML,
+  TELEWORK,
+  TELEWORK_NONE,
+} from "@/jobs/hellowork/config";
 import { HelloworkAddress, HelloworkOffer } from "@/jobs/hellowork/types";
 import { buildScTitle, formatDate, listToHtml, textToHtml } from "@/jobs/hellowork/utils";
 import { MissionAddress, MissionRecord } from "@/types/mission";
@@ -54,7 +64,8 @@ function resolveMission(mission: MissionRecord): HelloworkOffer["Mission"] {
 /**
  * Transforme une mission en offre Hellowork pour le diffuseur `diffuseurPublisherId` (Hellowork, Jobijoba…).
  * Le périmètre est décidé par les règles de diffusion ; seule la mise en forme dépend du dispositif :
- * Service Civique = titre préfixé + profil fixe, autres = titre et prérequis de la mission tels quels.
+ * Service Civique = titre préfixé + profil fixe, Réserve (police / gendarmerie) = contrat CDD au lieu de Stage,
+ * autres = titre et prérequis de la mission tels quels.
  * Retourne null si la mission est ignorée : sans organisation, non localisable ou expirée.
  */
 export function missionToOffer(mission: MissionRecord, diffuseurPublisherId: string): HelloworkOffer | null {
@@ -62,6 +73,7 @@ export function missionToOffer(mission: MissionRecord, diffuseurPublisherId: str
     return null;
   }
   const isServiceCivique = mission.publisherId === PUBLISHER_IDS.SERVICE_CIVIQUE;
+  const isReserve = mission.publisherId === PUBLISHER_IDS.POLICE || mission.publisherId === PUBLISHER_IDS.GENDARMERIE;
   if (mission.endAt && mission.endAt.getTime() < Date.now()) {
     return null;
   }
@@ -89,7 +101,7 @@ export function missionToOffer(mission: MissionRecord, diffuseurPublisherId: str
     DateModification: formatDate(mission.updatedAt),
     Criteres: {
       CritereSecteur: DOMAIN_SECTOR[mission.domain ?? ""] ?? DEFAULT_SECTOR,
-      CritereContrat: CONTRACT_TYPE_STAGE,
+      CritereContrat: isReserve ? CONTRACT_TYPE_RESERVE : CONTRACT_TYPE_STAGE,
       Teletravail: TELEWORK[mission.remote ?? ""] ?? TELEWORK_NONE,
     },
     Mission: resolveMission(mission),

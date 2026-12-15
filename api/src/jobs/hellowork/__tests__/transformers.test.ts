@@ -70,6 +70,13 @@ describe("missionToOffer — Service Civique", () => {
     expect(offer.Url_Reponse).toBe("https://api/r/uuid-sc-1/jobijoba-id");
   });
 
+  it.each([PUBLISHER_IDS.POLICE, PUBLISHER_IDS.GENDARMERIE])("Réserve %s : contrat CDD, sans préfixe ni profil Service Civique", (publisherId) => {
+    const offer = missionToOffer({ ...scMission, publisherId } as MissionRecord, PUBLISHER_IDS.JOBIJOBA)!;
+    expect(offer.Criteres.CritereContrat).toBe("CDD");
+    expect(offer.Poste).toBe("Aider les personnes âgées");
+    expect(offer.Profil).toBe("<ul><li>Être motivé</li></ul>");
+  });
+
   it("ignore une mission sans organisation, non localisable ou expirée", () => {
     expect(missionToOffer({ ...scMission, organizationName: null } as MissionRecord, PUBLISHER_IDS.HELLOWORK)).toBeNull();
     expect(missionToOffer({ ...scMission, addresses: [{ city: "Lyon", postalCode: null } as any] } as MissionRecord, PUBLISHER_IDS.HELLOWORK)).toBeNull();
