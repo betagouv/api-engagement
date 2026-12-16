@@ -22,8 +22,8 @@ const TABLE_HEADER = [
 const IMPORT_ERROR_EXPLANATIONS = {
   empty_xml: "Votre flux est accessible mais ne contient aucune mission : vérifiez que votre export génère bien vos missions.",
   fetch_failed: "Notre plateforme n’arrive pas à joindre votre serveur : vérifiez que l’adresse du flux est correcte et que votre serveur est en ligne.",
-  http_auth:
-    "Votre serveur refuse l’accès à notre plateforme : vérifiez l’identifiant et le mot de passe de votre flux. Si vous avez changé vos identifiants, pensez à nous les envoyer pour rétablir l’accès.",
+  http_auth_with_credentials: "Le serveur du flux refuse les identifiants enregistrés. Vérifiez l'identifiant et le mot de passe, ou contactez le partenaire.",
+  http_auth_without_credentials: "Le serveur du flux demande des identifiants. Ajoutez-les ci-dessus.",
   http_client_error: "Votre serveur refuse notre demande : vérifiez l’adresse du flux et qu’aucune règle de votre serveur n’en bloque l’accès.",
   http_not_found: "L’adresse de votre flux n’existe plus : communiquez-nous sa nouvelle adresse.",
   http_server_error: "Votre serveur renvoie une erreur : vérifiez qu’il fonctionne et que l’adresse du flux s’ouvre dans un navigateur.",
@@ -93,7 +93,10 @@ const Flux = () => {
 
   const lastSync = lastImport && new Date(lastImport.finishedAt ?? lastImport.startedAt);
   const errorMessage = lastImport?.error?.trim();
-  const errorType = lastImport?.status === "FAILED" ? getImportErrorType(errorMessage) : null;
+  let errorType = lastImport?.status === "FAILED" ? getImportErrorType(errorMessage) : null;
+  if (errorType === "http_auth") {
+    errorType = publisher.feedUsername || publisher.hasFeedPassword ? "http_auth_with_credentials" : "http_auth_without_credentials";
+  }
   const hasFeed = Boolean(publisher.feed?.trim());
   const isLate = lastSync && lastSync.getTime() < Date.now() - 24 * 60 * 60 * 1000;
 
@@ -131,6 +134,10 @@ const Flux = () => {
             {user.role === "admin" && <ModifyModal />}
           </div>
         </div>
+
+        <div className="h-px w-full bg-gray-900" />
+
+        <FeedCredentials />
 
         <div className="h-px w-full bg-gray-900" />
 
@@ -196,6 +203,87 @@ const Flux = () => {
         </Table>
       </div>
     </div>
+  );
+};
+
+const FeedCredentials = () => {
+  const { publisher, setPublisher } = useStore();
+  const [username, setUsername] = useState(publisher.feedUsername ?? "");
+  const [password, setPassword] = useState("");
+  const [editingPassword, setEditingPassword] = useState(!publisher.hasFeedPassword);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    setUsername(publisher.feedUsername ?? "");
+    setPassword("");
+    setEditingPassword(!publisher.hasFeedPassword);
+  }, [publisher.feedUsername, publisher.hasFeedPassword]);
+
+  // Le mot de passe n'est envoyé que s'il est saisi ; null = suppression.
+  const save = async (body, message) => {
+    try {
+      setLoading(true);
+      const res = await api.put(`/publisher/${publisher.id}/feed-credentials`, body);
+      if (!res.ok) throw res;
+      toast.success(message);
+      setPublisher(res.data);
+    } catch (error) {
+      captureError(error, { extra: { publisherId: publisher.id } });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const body = { feedUsername: username.trim() || null };
+    if (editingPassword) body.feedPassword = password || null;
+    save(body, "Identifiants du flux enregistrés");
+  };
+
+  const passwordDate = publisher.feedPasswordUpdatedAt ? new Date(publisher.feedPasswordUpdatedAt).toLocaleDateString("fr") : null;
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div>
+        <h3 className="font-semibold">Flux protégé par identifiants</h3>
+        <p className="text-sm">Facultatif : à renseigner uniquement si l'accès à votre flux nécessite un identifiant et un mot de passe.</p>
+      </div>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+        <label htmlFor="feed-username" className="sm:w-[35%] sm:flex-none">
+          Identifiant
+        </label>
+        <input id="feed-username" className="input min-w-0 flex-1" autoComplete="off" value={username} onChange={(e) => setUsername(e.target.value)} />
+      </div>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+        <label htmlFor="feed-password" className="sm:w-[35%] sm:flex-none">
+          Mot de passe
+        </label>
+        {editingPassword ? (
+          <input id="feed-password" type="password" className="input min-w-0 flex-1" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        ) : (
+          <div className="flex min-w-0 flex-1 items-center gap-4">
+            <p id="feed-password">Mot de passe enregistré{passwordDate ? ` (modifié le ${passwordDate})` : ""}</p>
+            <button type="button" className="tertiary-btn" onClick={() => setEditingPassword(true)}>
+              Modifier
+            </button>
+            <button type="button" className="tertiary-btn" disabled={loading} onClick={() => save({ feedPassword: null }, "Mot de passe supprimé")}>
+              Supprimer
+            </button>
+          </div>
+        )}
+      </div>
+      <div className="flex justify-end gap-6">
+        {(publisher.feedUsername || publisher.hasFeedPassword) && (
+          <button type="button" className="tertiary-btn" disabled={loading} onClick={() => save({ feedUsername: null, feedPassword: null }, "Identifiants supprimés")}>
+            Supprimer les identifiants
+          </button>
+        )}
+        <button type="submit" className="primary-btn" disabled={loading}>
+          {loading ? <Loader className="mr-2" /> : "Enregistrer"}
+        </button>
+      </div>
+    </form>
   );
 };
 

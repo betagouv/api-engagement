@@ -67,7 +67,8 @@ export interface PublisherRecord {
   lead: string | null;
   feed: string | null;
   feedUsername: string | null;
-  feedPassword: string | null;
+  hasFeedPassword: boolean;
+  feedPasswordUpdatedAt: Date | null;
   hasDemarcheSimplifieeToken: boolean;
   apikey: string | null;
   description: string;
@@ -92,7 +93,7 @@ export type PublisherRecordWithRelations = PublisherRecord & {
   diffusionRules?: PublisherDiffusionRuleRecord[] | null;
 };
 
-export type PublicPublisherRecord = Omit<PublisherRecord, "apikey" | "feedUsername" | "feedPassword">;
+export type PublicPublisherRecord = Omit<PublisherRecord, "apikey" | "feedUsername" | "hasFeedPassword" | "feedPasswordUpdatedAt">;
 
 export interface PublisherSearchParams {
   diffuseurOf?: string;
