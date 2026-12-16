@@ -11,16 +11,15 @@ Le script n'utilise que des requêtes GET, sans dépendance (Python 3). Il n'aff
 
 ## Configuration
 
-Il faut un token personnel Sentry (User Settings → Auth Tokens, scope `event:read` + `project:read`), placé au choix :
-
-- dans `~/.sentryclirc` (le même fichier que `sentry-cli`) :
-  ```ini
-  [defaults]
-  url = https://sentry.incubateur.net/
-  [auth]
-  token = <token>
-  ```
-- ou dans la variable d'environnement `SENTRY_AUTH_TOKEN`.
+1. Le host Sentry dans la variable d'environnement `SENTRY_URL` (par exemple dans `~/.zshrc`) :
+   ```bash
+   export SENTRY_URL=https://sentry.incubateur.net
+   ```
+2. Un token personnel Sentry (User Settings → Auth Tokens, scopes `event:read` + `project:read`) dans un fichier `.sentryclirc` **à la racine du projet** (ignoré par git) :
+   ```ini
+   [auth]
+   token = <token>
+   ```
 
 Ne jamais afficher ni committer le token.
 

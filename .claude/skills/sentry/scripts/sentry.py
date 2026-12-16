@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Lecture seule des erreurs Sentry (sentry.incubateur.net) du projet API Engagement.
 
-Le token est lu dans $SENTRY_AUTH_TOKEN, sinon dans ~/.sentryclirc (section [auth]).
+Le host est lu dans $SENTRY_URL, le token dans le .sentryclirc a la racine du projet (section [auth]).
 Aucune donnee utilisateur (email, ip, body) n'est affichee.
 """
 
@@ -11,21 +11,24 @@ import os
 import sys
 import urllib.parse
 import urllib.request
+from pathlib import Path
 
-HOST = 'https://sentry.incubateur.net'
+HOST = os.environ.get('SENTRY_URL', '').rstrip('/')
+CONFIG_PATH = Path(__file__).resolve().parents[4] / '.sentryclirc'
 ORG = 'betagouv'
 PROJECTS = ['api', 'app', 'jobs', 'plateform', 'widget']
 
 
+if not HOST:
+    sys.exit("SENTRY_URL n'est pas defini (ex. export SENTRY_URL=https://sentry.incubateur.net)")
+
+
 def getToken():
-    token = os.environ.get('SENTRY_AUTH_TOKEN')
-    if token:
-        return token
     config = configparser.ConfigParser()
-    config.read(os.path.expanduser('~/.sentryclirc'))
+    config.read(CONFIG_PATH)
     token = config.get('auth', 'token', fallback=None)
     if not token:
-        sys.exit('Aucun token Sentry : definir SENTRY_AUTH_TOKEN ou ajouter [auth] token=... dans ~/.sentryclirc')
+        sys.exit(f'Aucun token Sentry : ajouter [auth] token=... dans {CONFIG_PATH}')
     return token
 
 
