@@ -22,11 +22,14 @@ HOST = config.get('defaults', 'url', fallback='').rstrip('/')
 TOKEN = config.get('auth', 'token', fallback='')
 if not HOST or not TOKEN:
     sys.exit(f'Configuration Sentry incomplete : il faut [defaults] url=... et [auth] token=... dans {CONFIG_PATH}')
+if not HOST.startswith('https://'):
+    sys.exit(f'[defaults] url doit commencer par https:// dans {CONFIG_PATH}')
 
 
 def request(path):
     headers = {'Authorization': f'Bearer {TOKEN}'}
-    with urllib.request.urlopen(urllib.request.Request(f'{HOST}/api/0/{path}', headers=headers)) as response:
+    # HOST est verifie en https:// au chargement : pas de file:// possible.
+    with urllib.request.urlopen(urllib.request.Request(f'{HOST}/api/0/{path}', headers=headers)) as response:  # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
         return json.loads(response.read())
 
 
