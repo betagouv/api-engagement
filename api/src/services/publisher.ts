@@ -93,7 +93,9 @@ export const publisherService = (() => {
     lead: publisher.lead ?? null,
     feed: publisher.feed ?? null,
     feedUsername: publisher.feedUsername ?? null,
-    feedPassword: publisher.feedPassword ?? null,
+    // Le mot de passe n'est jamais renvoyé : on indique seulement s'il est configuré (cf. findFeedPassword pour le job d'import).
+    hasFeedPassword: Boolean(publisher.feedPassword),
+    feedPasswordUpdatedAt: publisher.feedPasswordUpdatedAt ?? null,
     // Le token est chiffré en base et n'est jamais renvoyé : on indique seulement s'il est configuré.
     hasDemarcheSimplifieeToken: Boolean(publisher.demarcheSimplifieeToken),
     apikey: publisher.apikey ?? null,
@@ -139,11 +141,11 @@ export const publisherService = (() => {
   const toPublisherRecordWithDiffusions = async (publisher: Publisher): Promise<PublisherRecordWithRelations> => (await toPublisherRecords([publisher]))[0];
 
   /**
-   * Retire les champs secrets (`apikey`, `feedUsername`, `feedPassword`) d'un record :
+   * Retire les champs secrets (`apikey`, `feedUsername`, `hasFeedPassword`) d'un record :
    * à utiliser pour toute réponse accordée via une relation de diffusion (et non un accès direct).
    */
   const toPublicPublisher = (publisher: PublisherRecord): PublicPublisherRecord => {
-    const { apikey, feedUsername, feedPassword, ...publicPublisher } = publisher;
+    const { apikey, feedUsername, hasFeedPassword, feedPasswordUpdatedAt, ...publicPublisher } = publisher;
     return publicPublisher;
   };
 
@@ -276,6 +278,7 @@ export const publisherService = (() => {
       feed: normalizeOptionalString(input.feed),
       feedUsername: normalizeOptionalString(input.feedUsername),
       feedPassword: normalizeOptionalString(input.feedPassword),
+      feedPasswordUpdatedAt: normalizeOptionalString(input.feedPassword) ? new Date() : null,
       demarcheSimplifieeToken: input.demarcheSimplifieeToken?.trim() ? encrypt(input.demarcheSimplifieeToken.trim()) : null,
       apikey: normalizeOptionalString(input.apikey),
       description: normalizeOptionalString(input.description) ?? "",
@@ -360,6 +363,12 @@ export const publisherService = (() => {
   const findOnePublisherById = async (id: string): Promise<PublisherRecord | null> => {
     const publisher = await publisherRepository.findUnique({ where: { id } });
     return publisher ? toPublisherRecordWithDiffusions(publisher) : null;
+  };
+
+  /** Mot de passe du flux en clair, réservé au job d'import. */
+  const findFeedPassword = async (id: string): Promise<string | null> => {
+    const publisher = await publisherRepository.findUnique({ where: { id }, select: { feedPassword: true } });
+    return publisher?.feedPassword ?? null;
   };
 
   const hasPublisherRelationAccess = async (publisherId: string, accessiblePublisherIds: string[]): Promise<boolean> => {
@@ -478,6 +487,7 @@ export const publisherService = (() => {
     }
     if (patch.feedPassword !== undefined) {
       data.feedPassword = normalizeOptionalString(patch.feedPassword);
+      data.feedPasswordUpdatedAt = data.feedPassword ? new Date() : null;
     }
     if (patch.demarcheSimplifieeToken !== undefined) {
       data.demarcheSimplifieeToken = patch.demarcheSimplifieeToken?.trim() ? encrypt(patch.demarcheSimplifieeToken.trim()) : null;
@@ -584,6 +594,7 @@ export const publisherService = (() => {
     publisherExistsByName,
     enqueuePublisherDiffusion,
     findOnePublisherByApiKey,
+    findFeedPassword,
     findOnePublisherById,
     findOnePublisherByName,
     findPublishers,

@@ -142,7 +142,7 @@ async function importMissionssForPublisher(publisher: PublisherRecord, start: Da
 
   try {
     // PARSE XML
-    const xml = await fetchXML(publisher);
+    const xml = await fetchXML(publisher, publisher.hasFeedPassword ? await publisherService.findFeedPassword(publisher.id) : null);
     if (!xml.ok) {
       console.log(`[${publisher.name}] Failed to fetch xml`);
       obj.finishedAt = new Date();

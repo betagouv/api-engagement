@@ -6,6 +6,7 @@ export type AuditAction =
   | "access.denied"
   | "user.login_as"
   | "publisher.api_key.regenerate"
+  | "publisher.feed_credentials.update"
   | "publisher.update"
   | "publisher.demarche_simplifiee_token.update"
   | "widget.update"
