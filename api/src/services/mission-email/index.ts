@@ -26,12 +26,12 @@ import { buildAnswersContentHtml, buildListMissionCardsParams, buildSavedMission
 import {
   addMissionEmailTracking,
   getMissionEmailUtms,
-  MISSION_BUTTON_CONTENT,
-  MISSION_CARD_CONTENT,
+  MISSION_BUTTON_LINK,
+  MISSION_CARD_LINK,
   MISSIONS_LISTING_CAMPAIGN,
   SINGLE_MISSION_CAMPAIGN,
   type MissionEmailCampaign,
-  type MissionEmailContent,
+  type MissionEmailLink,
 } from "./tracking";
 
 const USER_SCORING_EMAIL_MISSION_LIMIT = 6;
@@ -305,11 +305,11 @@ export const sendMissionEmail = async (input: SendMissionEmailRequest): Promise<
   }
 
   // Une seule mission demandée (cœur d'une carte, fiche mission) : grande carte, dont l'encadré et le bouton
-  // « Voir la mission » pointent vers la mission avec un utm_content distinct. Sinon : la sélection de résultats en grille.
+  // « Voir la mission » pointent vers la mission avec un email_link distinct. Sinon : la sélection de résultats en grille.
   if (singleMission) {
     const [missionItem] = missionItems;
-    const mission = { ...missionItem, url: addMissionEmailTracking(new URL(missionItem.url), campaign, MISSION_CARD_CONTENT) };
-    const missionButtonUrl = addMissionEmailTracking(new URL(missionItem.url), campaign, MISSION_BUTTON_CONTENT);
+    const mission = { ...missionItem, url: addMissionEmailTracking(new URL(missionItem.url), campaign, MISSION_CARD_LINK) };
+    const missionButtonUrl = addMissionEmailTracking(new URL(missionItem.url), campaign, MISSION_BUTTON_LINK);
     const savedResult = await sendTemplate(TEMPLATE_IDS.TTM_MISSION_SAVED, {
       emailTo: [input.email],
       params: {
@@ -327,7 +327,7 @@ export const sendMissionEmail = async (input: SendMissionEmailRequest): Promise<
   // Chaque carte porte son numéro (carte-mission-1 à carte-mission-6) pour distinguer les clics selon la position.
   const missions = missionItems.map((mission, index) => ({
     ...mission,
-    url: addMissionEmailTracking(new URL(mission.url), campaign, `carte-mission-${index + 1}` as MissionEmailContent),
+    url: addMissionEmailTracking(new URL(mission.url), campaign, `carte-mission-${index + 1}` as MissionEmailLink),
   }));
 
   // Les réponses neutres (« peu importe », « une cause qui me tient à cœur »…) ne sont pas enregistrées : elles ne sont pas rappelées.

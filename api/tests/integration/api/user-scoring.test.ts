@@ -689,9 +689,10 @@ describe("PUT /user-scoring/:userScoringId", () => {
         email_status: "sent",
         user_scoring_id: userScoringId,
         email_source: "quiz",
-        utm_source: "trouvetamission",
+        utm_source: "brevo",
         utm_medium: "email",
-        utm_campaign: "mail-selection-missions",
+        utm_content: "transac",
+        utm_campaign: "ttm_missions_listing",
       },
     });
     expect(await statEventService.findStatEvents({ fromPublisherId: emailPublisher.id, type: "print" })).toEqual([]);
@@ -699,11 +700,13 @@ describe("PUT /user-scoring/:userScoringId", () => {
     const { params } = brevoMock.sendTemplate.mock.calls[0][1];
     matching.missions.slice(0, 6).forEach((mission, index) => {
       expect(params[`mission${index + 1}`]).toContain(`http://localhost:4000/r/email/${mission.id}/${emailPublisher.id}?user_scoring_id=${userScoringId}&email_source=quiz`);
-      expect(params[`mission${index + 1}`]).toContain(`utm_source=trouvetamission&utm_medium=email&utm_campaign=mail-selection-missions&utm_content=carte-mission-${index + 1}`);
+      expect(params[`mission${index + 1}`]).toContain(
+        `utm_source=brevo&utm_medium=email&utm_content=transac&utm_campaign=ttm_missions_listing&email_link=carte-mission-${index + 1}`
+      );
     });
     expect(params.mission7).toBeUndefined();
     const { resultUrl } = params;
-    expect(resultUrl).toBe(`http://localhost:3005/results/${userScoringId}?utm_source=trouvetamission&utm_medium=email&utm_campaign=mail-selection-missions`);
+    expect(resultUrl).toBe(`http://localhost:3005/results/${userScoringId}?utm_source=brevo&utm_medium=email&utm_content=transac&utm_campaign=ttm_missions_listing`);
   });
 
   it("should send the quiz answers and the searched city with the selection", async () => {
@@ -859,10 +862,10 @@ describe("PUT /user-scoring/:userScoringId", () => {
     expect(contentHtml).toContain("620\u00a0€ par mois");
     expect(contentHtml).not.toContain("Détails");
     expect(contentHtml).toContain(
-      `http://localhost:4000/r/email/${mission.id}/${emailPublisher.id}?utm_source=trouvetamission&utm_medium=email&utm_campaign=mail-mission-gardee&utm_content=carte-mission"`
+      `http://localhost:4000/r/email/${mission.id}/${emailPublisher.id}?utm_source=brevo&utm_medium=email&utm_content=transac&utm_campaign=ttm_mission_saved&email_link=carte-mission"`
     );
     expect(missionUrl).toBe(
-      `http://localhost:4000/r/email/${mission.id}/${emailPublisher.id}?utm_source=trouvetamission&utm_medium=email&utm_campaign=mail-mission-gardee&utm_content=bouton-voir-mission`
+      `http://localhost:4000/r/email/${mission.id}/${emailPublisher.id}?utm_source=brevo&utm_medium=email&utm_content=transac&utm_campaign=ttm_mission_saved&email_link=bouton-voir-mission`
     );
     expect(contentHtml).toContain(`<a href="${missionUrl}"`);
   });
@@ -886,14 +889,14 @@ describe("PUT /user-scoring/:userScoringId", () => {
       payload: expect.objectContaining({ listIds: [22, 23, 26], signupSource: "save_mission" }),
     });
     expect(brevoMock.sendTemplate.mock.calls[0][1].params.missionUrl).toBe(
-      `http://localhost:4000/r/email/${mission.id}/${emailPublisher.id}?email_source=save_mission&utm_source=trouvetamission&utm_medium=email&utm_campaign=mail-mission-gardee&utm_content=bouton-voir-mission`
+      `http://localhost:4000/r/email/${mission.id}/${emailPublisher.id}?email_source=save_mission&utm_source=brevo&utm_medium=email&utm_content=transac&utm_campaign=ttm_mission_saved&email_link=bouton-voir-mission`
     );
     const emailRequest = await prisma.statEvent.findFirstOrThrow({ where: { type: "print", source: "email", fromPublisherId: emailPublisher.id } });
     expect(emailRequest.customAttributes).toMatchObject({
       email_event: "send_request",
       email_status: "sent",
       email_source: "save_mission",
-      utm_campaign: "mail-mission-gardee",
+      utm_campaign: "ttm_mission_saved",
     });
   });
 

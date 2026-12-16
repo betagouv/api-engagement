@@ -8,7 +8,7 @@ import { ipRateLimiter } from "@/middlewares/rate-limit";
 import { campaignService } from "@/services/campaign";
 import { generateDemarcheNumeriqueDossierUrl } from "@/services/demarches-simplifiees/utils";
 import { missionService } from "@/services/mission";
-import { addMissionEmailTracking, getMissionEmailUtms, MISSION_EMAIL_CAMPAIGNS, MISSION_EMAIL_CONTENTS } from "@/services/mission-email/tracking";
+import { addMissionEmailTracking, getMissionEmailUtms, MISSION_EMAIL_CAMPAIGNS, MISSION_EMAIL_LINKS } from "@/services/mission-email/tracking";
 import { publisherService } from "@/services/publisher";
 import { statBotService } from "@/services/stat-bot";
 import { statEventService } from "@/services/stat-event";
@@ -535,9 +535,9 @@ router.get("/email/:missionId/:publisherId", cors({ origin: "*" }), async (req, 
     const userScoringId = query.data.user_scoring_id;
     const emailSource = query.data.email_source;
     const campaign = zod.enum(MISSION_EMAIL_CAMPAIGNS).safeParse(req.query.utm_campaign);
-    // Zone de clic (carte ou bouton) : reprise telle quelle vers l'annonceur et dans le clic enregistré.
-    const content = zod.enum(MISSION_EMAIL_CONTENTS).optional().catch(undefined).parse(req.query.utm_content);
-    const emailUtms = campaign.success ? getMissionEmailUtms(campaign.data, content) : undefined;
+    const emailUtms = campaign.success ? getMissionEmailUtms(campaign.data) : undefined;
+    // Zone de clic dans l'email (carte ou bouton) : enregistrée avec le clic, pas transmise à l'annonceur.
+    const emailLink = zod.enum(MISSION_EMAIL_LINKS).optional().catch(undefined).parse(req.query.email_link);
 
     const mission = await missionService.findOneMission(params.data.missionId);
     if (!mission) {
@@ -576,6 +576,7 @@ router.get("/email/:missionId/:publisherId", cors({ origin: "*" }), async (req, 
         ...(userScoringId ? { user_scoring_id: userScoringId } : {}),
         ...(emailSource ? { email_source: emailSource } : {}),
         ...emailUtms,
+        ...(emailLink ? { email_link: emailLink } : {}),
       },
       createdAt: new Date(),
       missionId: mission.id,
@@ -593,7 +594,7 @@ router.get("/email/:missionId/:publisherId", cors({ origin: "*" }), async (req, 
     });
 
     // Conserve les MTM historiques de Service Civique et applique les UTM de l'email.
-    res.redirect(302, campaign.success ? addMissionEmailTracking(url, campaign.data, content) : url.href);
+    res.redirect(302, campaign.success ? addMissionEmailTracking(url, campaign.data) : url.href);
     redirected = true;
 
     await updateBotFlagAfterRedirect(identity.user, clickId);

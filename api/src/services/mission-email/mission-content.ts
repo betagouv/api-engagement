@@ -96,7 +96,7 @@ const buildFooter = (mission: MissionContent, withDetailsLink: boolean) => {
 const CARD_STYLE = `table-layout: fixed; border-collapse: separate; background: #ffffff; border: 1px solid #dddddd; font-family: ${FONT_FAMILY};`;
 
 // Mission sauvegardée (cœur) : grande carte avec lieu, rythme et indemnité, terminée par le lien « Voir la mission → ».
-// L'encadré (image, titre) et ce lien pointent tous deux vers la mission, avec un utm_content différent (buttonUrl).
+// L'encadré (image, titre) et ce lien pointent tous deux vers la mission, avec un email_link différent (buttonUrl).
 const SAVED_MISSION_IMAGE_WIDTH = 534;
 const SAVED_MISSION_IMAGE_HEIGHT = 200;
 
