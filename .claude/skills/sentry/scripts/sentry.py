@@ -1,39 +1,31 @@
 #!/usr/bin/env python3
 """Lecture seule des erreurs Sentry (sentry.incubateur.net) du projet API Engagement.
 
-Le host est lu dans $SENTRY_URL, le token dans le .sentryclirc a la racine du projet (section [auth]).
+Le host ([defaults] url) et le token ([auth] token) sont lus dans le .sentryclirc a la racine du projet.
 Aucune donnee utilisateur (email, ip, body) n'est affichee.
 """
 
 import configparser
 import json
-import os
 import sys
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
-HOST = os.environ.get('SENTRY_URL', '').rstrip('/')
 CONFIG_PATH = Path(__file__).resolve().parents[4] / '.sentryclirc'
 ORG = 'betagouv'
 PROJECTS = ['api', 'app', 'jobs', 'plateform', 'widget']
 
-
-if not HOST:
-    sys.exit("SENTRY_URL n'est pas defini (ex. export SENTRY_URL=https://sentry.incubateur.net)")
-
-
-def getToken():
-    config = configparser.ConfigParser()
-    config.read(CONFIG_PATH)
-    token = config.get('auth', 'token', fallback=None)
-    if not token:
-        sys.exit(f'Aucun token Sentry : ajouter [auth] token=... dans {CONFIG_PATH}')
-    return token
+config = configparser.ConfigParser()
+config.read(CONFIG_PATH)
+HOST = config.get('defaults', 'url', fallback='').rstrip('/')
+TOKEN = config.get('auth', 'token', fallback='')
+if not HOST or not TOKEN:
+    sys.exit(f'Configuration Sentry incomplete : il faut [defaults] url=... et [auth] token=... dans {CONFIG_PATH}')
 
 
 def request(path):
-    headers = {'Authorization': f'Bearer {getToken()}'}
+    headers = {'Authorization': f'Bearer {TOKEN}'}
     with urllib.request.urlopen(urllib.request.Request(f'{HOST}/api/0/{path}', headers=headers)) as response:
         return json.loads(response.read())
 
