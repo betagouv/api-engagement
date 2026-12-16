@@ -266,3 +266,30 @@ describe("dispositifs", () => {
     expect(await fresh.getCmsDispositifsPage()).toBeNull();
   });
 });
+
+describe("getCmsNavigation", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("lit la navigation publiée, avec les slugs des cibles", async () => {
+    const { getCmsNavigation } = await load();
+    fetchMock.mockReset();
+    fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => ({ data: { items: [{ label: "A", type: "url", url: "/quiz" }] } }) });
+    expect(await getCmsNavigation()).toEqual({ items: [{ label: "A", type: "url", url: "/quiz" }] });
+    const url = fetchMock.mock.calls[0][0] as string;
+    expect(url).toContain("navigation?status=published");
+    expect(url).toContain("populate[items][populate][children][populate][dispositif][fields][0]=slug");
+  });
+
+  it("renvoie null quand la navigation n'est pas publiée ou le CMS en panne", async () => {
+    const { getCmsNavigation } = await load();
+    fetchMock.mockReset();
+    fetchMock.mockResolvedValue({ ok: false, status: 404, json: async () => ({}) });
+    expect(await getCmsNavigation()).toBeNull();
+    const second = await load();
+    fetchMock.mockRejectedValue(new Error("panne"));
+    expect(await second.getCmsNavigation()).toBeNull();
+  });
+});

@@ -1,7 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 
 import { dropIncomplete } from "~/services/cms-components.server";
-import type { CmsArticle, CmsDispositif, CmsDispositifsPage, CmsMedia, CmsPage, CmsTag } from "~/types/cms";
+import type { CmsArticle, CmsDispositif, CmsDispositifsPage, CmsMedia, CmsNavigation, CmsPage, CmsTag } from "~/types/cms";
 
 // Client serveur du CMS (Strapi) : lit les landings depuis les loaders SSR. Jamais importé côté navigateur (`.server`).
 // Sans CMS_API_TOKEN, le CMS est considéré comme non configuré (ex. environnement sans CMS) : les landings répondent 404.
@@ -300,6 +300,23 @@ export async function getCmsDispositifsPage({ draft = false } = {}): Promise<Cms
   if (!CMS_API_TOKEN) return null;
   const load = async () => (await getJson<{ data: CmsDispositifsPage }>(`dispositifs-page?status=${draft ? "draft" : "published"}`)).body?.data ?? null;
   return draft ? load() : cachedRead("dispositifs-page", load);
+}
+
+// Cibles des relations d'une entrée de navigation : seul le slug sert à construire l'URL.
+const NAV_TARGETS = ["page", "article", "dispositif"];
+const NAV_POPULATE = [
+  ...NAV_TARGETS.map((target) => `populate[items][populate][${target}][fields][0]=slug`),
+  ...NAV_TARGETS.map((target) => `populate[items][populate][children][populate][${target}][fields][0]=slug`),
+].join("&");
+
+// Navigation du header, publiée uniquement (cache de 60 s). Non publiée, absente ou CMS indisponible sans version connue : null (aucune navigation affichée).
+export async function getCmsNavigation(): Promise<CmsNavigation | null> {
+  if (!CMS_API_TOKEN) return null;
+  try {
+    return await cachedRead("navigation", async () => (await getJson<{ data: CmsNavigation }>(`navigation?status=published&${NAV_POPULATE}`)).body?.data ?? null);
+  } catch {
+    return null;
+  }
 }
 
 // Pages des dispositifs pour le sitemap : liste et pages hors noindex, avec leur dernière modification. Panne du CMS : aucune.
