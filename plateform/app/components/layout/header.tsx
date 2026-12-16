@@ -1,9 +1,8 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef } from "react";
 import { Link, useLocation, useRouteLoaderData } from "react-router";
 
 import TtmLogoSvg from "~/assets/svg/ttm-logo.svg";
 import MainNavigation from "~/components/layout/main-navigation";
-import { useFocusTrap } from "~/hooks/useFocusTrap";
 import type { loader } from "~/root";
 import { isNavigationVisible } from "~/utils/navigation";
 
@@ -16,13 +15,19 @@ export default function Header() {
   const items = useRouteLoaderData<typeof loader>("root")?.navigation ?? [];
   const hasNavigation = isNavigationVisible(items, pathname);
   const menuId = useId();
-  const menuRef = useRef<HTMLDivElement>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const closeMenu = () => setMenuOpen(false);
-  // Tablette et mobile : menu en modale (focus piégé, Échap, retour du focus sur le bouton). Sur desktop le bouton est masqué par le DSFR.
-  // ponytail : un menu resté ouvert puis agrandi en desktop garde son état « ouvert » ; sans effet visible, le DSFR l'affiche en barre.
-  useFocusTrap(menuRef, menuOpen, closeMenu);
-  useEffect(closeMenu, [pathname]);
+  const burgerRef = useRef<HTMLButtonElement>(null);
+  // Lien d'évitement « Menu » : tant que le menu est replié derrière le burger (tablette, mobile), il l'ouvre au lieu de viser une cible masquée.
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      const link = event.target instanceof Element ? event.target.closest('a[href="#navigation"]') : null;
+      if (link && burgerRef.current?.offsetParent) {
+        event.preventDefault();
+        burgerRef.current.click();
+      }
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
 
   // Retour SIG : même header sur toutes les pages, quiz compris, en mobile comme en desktop.
   // Le DSFR passe le nom du service sous le bloc marque en mobile. Les liens « Retour » vivent dans les pages.
@@ -46,13 +51,14 @@ export default function Header() {
                 {hasNavigation && (
                   <div className="fr-header__navbar">
                     <button
+                      ref={burgerRef}
                       type="button"
                       className="fr-btn--menu fr-btn"
+                      id={`${menuId}-burger`}
+                      data-fr-opened="false"
                       aria-controls={menuId}
-                      aria-haspopup="dialog"
-                      aria-expanded={menuOpen}
+                      aria-haspopup="menu"
                       title="Menu"
-                      onClick={() => setMenuOpen(true)}
                     >
                       Menu
                     </button>
@@ -70,20 +76,12 @@ export default function Header() {
         </div>
       </div>
       {hasNavigation && (
-        <div
-          ref={menuRef}
-          id={menuId}
-          tabIndex={-1}
-          role={menuOpen ? "dialog" : undefined}
-          aria-modal={menuOpen ? true : undefined}
-          aria-label={menuOpen ? "Menu" : undefined}
-          className={`fr-header__menu fr-modal${menuOpen ? " fr-modal--opened" : ""}`}
-        >
+        <div id={menuId} className="fr-header__menu fr-modal" aria-labelledby={`${menuId}-burger`}>
           <div className="fr-container">
-            <button type="button" className="fr-btn--close fr-btn" aria-controls={menuId} title="Fermer" onClick={closeMenu}>
+            <button type="button" className="fr-btn--close fr-btn" aria-controls={menuId} title="Fermer">
               Fermer
             </button>
-            <MainNavigation items={items} onNavigate={closeMenu} />
+            <MainNavigation items={items} />
           </div>
         </div>
       )}
