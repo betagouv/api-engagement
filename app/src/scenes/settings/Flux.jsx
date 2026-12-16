@@ -244,46 +244,59 @@ const FeedCredentials = () => {
   const passwordDate = publisher.feedPasswordUpdatedAt ? new Date(publisher.feedPasswordUpdatedAt).toLocaleDateString("fr") : null;
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <div>
-        <h3 className="font-semibold">Flux protégé par identifiants</h3>
-        <p className="text-sm">Facultatif : à renseigner uniquement si l'accès à votre flux nécessite un identifiant et un mot de passe.</p>
-      </div>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
-        <label htmlFor="feed-username" className="sm:w-[35%] sm:flex-none">
-          Identifiant
-        </label>
-        <input id="feed-username" className="input min-w-0 flex-1" autoComplete="off" value={username} onChange={(e) => setUsername(e.target.value)} />
-      </div>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
-        <label htmlFor="feed-password" className="sm:w-[35%] sm:flex-none">
-          Mot de passe
-        </label>
-        {editingPassword ? (
-          <input id="feed-password" type="password" className="input min-w-0 flex-1" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-        ) : (
-          <div className="flex min-w-0 flex-1 items-center gap-4">
-            <p id="feed-password">Mot de passe enregistré{passwordDate ? ` (modifié le ${passwordDate})` : ""}</p>
-            <button type="button" className="tertiary-btn" onClick={() => setEditingPassword(true)}>
-              Modifier
+    <details className="group">
+      <summary className="cursor-pointer font-semibold">Flux protégé par identifiants (facultatif)</summary>
+      <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+        <p className="text-sm">À renseigner uniquement si l'accès à votre flux nécessite un identifiant et un mot de passe.</p>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+          <label htmlFor="feed-username" className="sm:w-[35%] sm:flex-none">
+            Identifiant
+          </label>
+          <input
+            id="feed-username"
+            className="input border-blue-france-925 bg-blue-france-975 min-w-0 flex-1 border"
+            autoComplete="off"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+          />
+        </div>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+          <label htmlFor="feed-password" className="sm:w-[35%] sm:flex-none">
+            Mot de passe
+          </label>
+          {editingPassword ? (
+            <input
+              id="feed-password"
+              type="password"
+              className="input border-blue-france-925 bg-blue-france-975 min-w-0 flex-1 border"
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          ) : (
+            <div className="flex min-w-0 flex-1 items-center gap-4">
+              <p id="feed-password">Mot de passe enregistré{passwordDate ? ` (modifié le ${passwordDate})` : ""}</p>
+              <button type="button" className="tertiary-btn" onClick={() => setEditingPassword(true)}>
+                Modifier
+              </button>
+              <button type="button" className="tertiary-btn" disabled={loading} onClick={() => save({ feedPassword: null }, "Mot de passe supprimé")}>
+                Supprimer
+              </button>
+            </div>
+          )}
+        </div>
+        <div className="flex justify-end gap-6">
+          {(publisher.feedUsername || publisher.hasFeedPassword) && (
+            <button type="button" className="tertiary-btn" disabled={loading} onClick={() => save({ feedUsername: null, feedPassword: null }, "Identifiants supprimés")}>
+              Supprimer les identifiants
             </button>
-            <button type="button" className="tertiary-btn" disabled={loading} onClick={() => save({ feedPassword: null }, "Mot de passe supprimé")}>
-              Supprimer
-            </button>
-          </div>
-        )}
-      </div>
-      <div className="flex justify-end gap-6">
-        {(publisher.feedUsername || publisher.hasFeedPassword) && (
-          <button type="button" className="tertiary-btn" disabled={loading} onClick={() => save({ feedUsername: null, feedPassword: null }, "Identifiants supprimés")}>
-            Supprimer les identifiants
+          )}
+          <button type="submit" className="primary-btn" disabled={loading}>
+            {loading ? <Loader className="mr-2" /> : "Enregistrer"}
           </button>
-        )}
-        <button type="submit" className="primary-btn" disabled={loading}>
-          {loading ? <Loader className="mr-2" /> : "Enregistrer"}
-        </button>
-      </div>
-    </form>
+        </div>
+      </form>
+    </details>
   );
 };
 
