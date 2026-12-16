@@ -1,6 +1,15 @@
+{{ config(
+  materialized = 'incremental',
+  unique_key = 'tracking_session_id',
+  incremental_strategy = 'delete+insert',
+  on_schema_change = 'sync_all_columns',
+  indexes = [{'columns': ['tracking_session_id'], 'unique': true}],
+  post_hook = 'delete from {{ this }} where is_deleted'
+) }}
+
 -- Session de tracking PostHog sur Trouve Ta Mission, une ligne par
 -- `tracking_session_id`. Contrairement à `int_tracking_quiz_session` (qui part
--- de `quiz.started`), cette vue part de l'ATTERRISSAGE : les visiteurs qui
+-- de `quiz.started`), ce modèle part de l'ATTERRISSAGE : les visiteurs qui
 -- n'ont jamais lancé le quiz sont comptés. Clé de session :
 -- `posthog_session_id`, avec repli `distinct_id || ':' || date` pour les rares
 -- events sans session PostHog (~1 %, tous porteurs d'un `distinct_id`).
@@ -52,44 +61,109 @@ with events as (
   where {{ exclude_internal_distinct_ids('distinct_id') }}
 ),
 
+-- L'attribution d'un quiz se décide sur tout l'historique, même
+-- lorsque seules certaines visites doivent être recalculées.
+quiz_owners as (
+  select distinct on (quiz_session_id)
+    quiz_session_id,
+    tracking_session_id
+  from events
+  where quiz_session_id is not null and tracking_session_id is not null
+  order by quiz_session_id, event_at, event_uuid
+),
+
+session_events as (
+  select
+    e.*,
+    coalesce(q.tracking_session_id = e.tracking_session_id, false)
+      as is_owned_quiz_session
+  from events as e
+  left join quiz_owners as q on e.quiz_session_id = q.quiz_session_id
+  where e.tracking_session_id is not null
+),
+
+-- Comparer les entrées plutôt qu'un seuil de date détecte aussi les
+-- corrections, les exclusions internes et les changements de propriétaire.
+event_fingerprints as (
+  select
+    e.tracking_session_id,
+    md5(to_jsonb(e.*)::text) as event_fingerprint
+  from session_events as e
+),
+
+department_fingerprint as (
+  select
+    md5(string_agg(to_jsonb(d.*)::text, ',' order by d.department_code))
+      as fingerprint
+  from {{ ref('department_codes') }} as d
+),
+
+session_fingerprints as (
+  select
+    tracking_session_id,
+    md5(string_agg(event_fingerprint, '' order by event_fingerprint))
+      as events_fingerprint
+  from event_fingerprints
+  group by tracking_session_id
+),
+
+current_sessions as (
+  select
+    s.tracking_session_id,
+    md5(jsonb_build_array(s.events_fingerprint, d.fingerprint)::text)
+      as session_fingerprint
+  from session_fingerprints as s
+  cross join department_fingerprint as d
+),
+
+changed_sessions as (
+  select
+    {% if is_incremental() %}
+      coalesce(c.tracking_session_id, p.tracking_session_id)
+        as tracking_session_id,
+      c.tracking_session_id is null as is_deleted,
+    {% else %}
+      c.tracking_session_id,
+      false as is_deleted,
+    {% endif %}
+    c.session_fingerprint
+  from current_sessions as c
+  {% if is_incremental() %}
+    full outer join {{ this }} as p
+      on c.tracking_session_id = p.tracking_session_id
+    where
+      c.tracking_session_id is null
+      or p.tracking_session_id is null
+      or c.session_fingerprint is distinct from p.session_fingerprint
+  {% endif %}
+),
+
 ordered as (
   select
-    *,
+    e.*,
     row_number() over (
-      partition by tracking_session_id order by event_at, event_uuid
+      partition by e.tracking_session_id order by e.event_at, e.event_uuid
     ) as event_rank,
     -- UTM de repli : premier événement de la session ayant un `utm_source`.
     row_number() over (
-      partition by tracking_session_id
-      order by (utm_source is null), event_at, event_uuid
+      partition by e.tracking_session_id
+      order by (e.utm_source is null), e.event_at, e.event_uuid
     ) as utm_rank,
     -- Page précédente dans la session, pour compter les pages vues.
-    lag(pathname) over (
-      partition by tracking_session_id order by event_at, event_uuid
+    lag(e.pathname) over (
+      partition by e.tracking_session_id order by e.event_at, e.event_uuid
     ) as previous_pathname,
     -- Géolocalisation de repli : premier événement de la session portant un
     -- pays (les événements sans consentement n'en portent jamais).
     row_number() over (
-      partition by tracking_session_id
-      order by (geo_country_code is null), event_at, event_uuid
-    ) as geo_rank,
-    -- Session « propriétaire » d'un `quiz_session_id` : celle où il est vu
-    -- pour la première fois. La super property persiste entre les visites
-    -- d'une même personne ; sans ce rattachement unique, les conversions
-    -- backend seraient comptées sur chaque visite ultérieure.
-    first_value(tracking_session_id) over (
-      partition by quiz_session_id order by event_at, event_uuid
-    ) as quiz_session_owner_id
-  from events
-  where tracking_session_id is not null
-),
-
-owned as (
-  select
-    *,
-    quiz_session_id is not null
-    and quiz_session_owner_id = tracking_session_id as is_owned_quiz_session
-  from ordered
+      partition by e.tracking_session_id
+      order by (e.geo_country_code is null), e.event_at, e.event_uuid
+    ) as geo_rank
+  from session_events as e
+  where e.tracking_session_id in (
+    select s.tracking_session_id from changed_sessions as s
+    where not s.is_deleted
+  )
 ),
 
 landing as (
@@ -178,12 +252,12 @@ agg as (
       array_agg(quiz_session_id order by event_at, event_uuid)
       filter (where is_owned_quiz_session)
     )[1] as first_quiz_session_id
-  from owned
+  from ordered
   group by tracking_session_id
 )
 
 select
-  a.tracking_session_id,
+  s.tracking_session_id,
   a.posthog_session_id,
   a.distinct_id,
   a.landing_at,
@@ -224,10 +298,15 @@ select
   dc.department_name as geo_department_name,
   g.geo_city,
   a.page_view_count,
-  a.unique_page_view_count
-from agg as a
-inner join landing as l on a.tracking_session_id = l.tracking_session_id
-inner join utm as u on a.tracking_session_id = u.tracking_session_id
-inner join geo as g on a.tracking_session_id = g.tracking_session_id
+  a.unique_page_view_count,
+  s.session_fingerprint,
+  s.is_deleted
+-- Une session disparue garde sa clé pour delete+insert, puis le post-hook
+-- retire sa ligne de remplacement dans la même transaction.
+from changed_sessions as s
+left join agg as a on s.tracking_session_id = a.tracking_session_id
+left join landing as l on s.tracking_session_id = l.tracking_session_id
+left join utm as u on s.tracking_session_id = u.tracking_session_id
+left join geo as g on s.tracking_session_id = g.tracking_session_id
 left join {{ ref('department_codes') }} as dc
   on g.geo_department_code = dc.department_code

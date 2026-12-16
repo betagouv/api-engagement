@@ -262,7 +262,8 @@ models:
     description: >
       Session de tracking PostHog sur Trouve Ta Mission, une ligne par `tracking_session_id`. Point d'entrée
       du suivi de campagne : contrairement à `int_tracking_quiz_session` (qui part de `quiz.started`), cette
-      vue part de l'ATTERRISSAGE, donc les visiteurs qui n'ont jamais lancé le quiz sont comptés. Clé de
+      table incrémentale part de l'ATTERRISSAGE, donc les visiteurs qui n'ont jamais lancé le quiz sont comptés.
+      Les visites sont recalculées si leurs événements ou leur attribution de quiz changent. Clé de
       session : `posthog_session_id`, avec repli `distinct_id || ':' || date` pour les rares events sans
       session PostHog (~1 % des events, tous porteurs d'un `distinct_id`). Les colonnes `landing_*`, les UTM
       et `landing_click_id` sont lus sur le PREMIER événement de la session (jamais le dernier) : les UTM sont
