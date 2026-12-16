@@ -219,7 +219,7 @@ const FeedCredentials = () => {
     setEditingPassword(!publisher.hasFeedPassword);
   }, [publisher.feedUsername, publisher.hasFeedPassword]);
 
-  // Le mot de passe n'est envoyé que s'il est saisi ; null = suppression.
+  // null = suppression.
   const save = async (body, message) => {
     try {
       setLoading(true);
@@ -227,6 +227,8 @@ const FeedCredentials = () => {
       if (!res.ok) throw res;
       toast.success(message);
       setPublisher(res.data);
+      setPassword("");
+      setEditingPassword(!res.data.hasFeedPassword);
     } catch (error) {
       captureError(error, { extra: { publisherId: publisher.id } });
     } finally {
@@ -237,7 +239,8 @@ const FeedCredentials = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     const body = { feedUsername: username.trim() || null };
-    if (editingPassword) body.feedPassword = password || null;
+    // Un champ vide ne supprime jamais le mot de passe : utiliser « Supprimer ».
+    if (password) body.feedPassword = password;
     save(body, "Identifiants du flux enregistrés");
   };
 
