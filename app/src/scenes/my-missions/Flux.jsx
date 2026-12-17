@@ -90,7 +90,8 @@ const Flux = ({ moderated }) => {
       } catch (error) {
         captureError(error, { extra: { filters } });
       }
-      setLoading(false);
+      // une requête annulée ne doit pas couper le loader de la suivante
+      if (!controller.signal.aborted) setLoading(false);
     };
 
     fetchData();

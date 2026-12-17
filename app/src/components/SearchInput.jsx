@@ -12,6 +12,8 @@ const SearchInput = ({ id, label = "Rechercher", value, onChange, className, pla
   }, [value]);
 
   useEffect(() => {
+    // pas d'appel au montage / sans changement : évite un double fetch côté parent
+    if (input === value) return;
     const handler = setTimeout(() => {
       onChange(input);
     }, timeout);
