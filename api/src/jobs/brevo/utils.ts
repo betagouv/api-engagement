@@ -1,9 +1,10 @@
 import { captureException } from "@/error";
+import { BrevoContact } from "@/jobs/brevo/types";
 import Brevo from "@/services/brevo";
 import { publisherService } from "@/services/publisher";
 import { userService } from "@/services/user";
+import type { UserRecord } from "@/types/user";
 import { slugify } from "@/utils";
-import { BrevoContact } from "@/jobs/brevo/types";
 
 const BREVO_CONTACTS_LIMIT = 1000;
 
@@ -37,17 +38,19 @@ export const syncContact = async () => {
 
     console.log(`[Brevo Contacts] Fetched ${contacts.length} contacts`);
 
-    const toUpdate = users
-      .filter((user) => user.deletedAt === null)
-      .filter((user) => contacts.some((contact) => contact.email?.toLowerCase().trim() === user.email.toLowerCase().trim()));
-    const toCreate = users
-      .filter((user) => user.deletedAt === null)
-      .filter((user) => !contacts.some((contact) => contact.email?.toLowerCase().trim() === user.email.toLowerCase().trim()));
+    // Contact retrouvé par email, sinon par id (brevoContactId ou EXT_ID) quand l'email du compte a changé depuis la dernière synchro.
+    const findContactByEmail = (user: UserRecord) => contacts.find((contact) => contact.email?.toLowerCase().trim() === user.email.toLowerCase().trim());
+    const findContactById = (user: UserRecord) => contacts.find((contact) => contact.id === user.brevoContactId || contact.attributes.EXT_ID === user.id);
+
+    const activeUsers = users.filter((user) => user.deletedAt === null);
+    const toUpdate = activeUsers.filter((user) => findContactByEmail(user) || findContactById(user));
+    const toCreate = activeUsers.filter((user) => !findContactByEmail(user) && !findContactById(user));
 
     console.log(`[Brevo Contacts] Updating ${toUpdate.length} contacts`);
 
     for (const user of toUpdate) {
-      const contact = contacts.find((contact) => contact.email?.toLowerCase().trim() === user.email.toLowerCase().trim());
+      const contactByEmail = findContactByEmail(user);
+      const contact = contactByEmail ?? findContactById(user);
       if (!contact) {
         toCreate.push(user);
         continue;
@@ -58,6 +61,9 @@ export const syncContact = async () => {
         ext_id: undefined as string | undefined,
       };
 
+      if (!contactByEmail) {
+        updates.attributes.EMAIL = user.email;
+      }
       if (contact.attributes.PRENOM !== user.firstname && user.firstname) {
         updates.attributes.PRENOM = user.firstname;
       }
