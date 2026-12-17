@@ -40,6 +40,11 @@
       "type": "boolean",
       "default": false
     },
+    "hideNavigation": {
+      "type": "boolean",
+      "default": false,
+      "description": "Masque la navigation principale du header sur cette page (ex. : landing d'une campagne ciblée). Affichée par défaut."
+    },
     "collection": {
       "type": "relation",
       "relation": "manyToOne",

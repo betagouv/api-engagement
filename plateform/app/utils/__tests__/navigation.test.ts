@@ -50,13 +50,18 @@ describe("resolveNavigation", () => {
 
 describe("isNavigationVisible", () => {
   const items = [{ label: "A", href: "/a", newTab: false }];
-  it("affiche la navigation hors quiz", () => {
-    expect(isNavigationVisible(items, "/")).toBe(true);
-    expect(isNavigationVisible(items, "/quizz")).toBe(true);
+  it("affiche la navigation sur les pages du site, la liste des missions et les pages du CMS", () => {
+    for (const path of ["/", "/missions", "/plan-du-site", "/accessibilite", "/statistiques", "/defis-engagement", "/dispositifs/service-civique", "/quizz"]) {
+      expect(isNavigationVisible(items, path)).toBe(true);
+    }
   });
-  it("la masque sur le quiz et quand elle est vide", () => {
-    expect(isNavigationVisible(items, "/quiz")).toBe(false);
-    expect(isNavigationVisible(items, "/quiz/age")).toBe(false);
+  it("la masque sur le quiz, les résultats et la fiche mission", () => {
+    for (const path of ["/quiz", "/quiz/age", "/results/abc", "/results/abc/missions/m1", "/missions/m1"]) {
+      expect(isNavigationVisible(items, path)).toBe(false);
+    }
+  });
+  it("la masque quand la page du CMS le demande, ou quand elle est vide", () => {
+    expect(isNavigationVisible(items, "/engagement-securite", true)).toBe(false);
     expect(isNavigationVisible([], "/")).toBe(false);
   });
 });

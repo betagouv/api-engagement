@@ -44,8 +44,10 @@ export function resolveNavigation(navigation: CmsNavigation | null): NavItem[] {
   return items;
 }
 
-// Le quiz est un parcours guidé : pas de navigation. Sans entrée à afficher, ni menu, ni burger, ni lien d'évitement.
-export const isNavigationVisible = (items: NavItem[], pathname: string): boolean => items.length > 0 && !/^\/quiz(\/|$)/.test(pathname);
+// Pas de navigation sur les parcours guidés : quiz, résultats et fiche mission (/missions/<id>, /results/<id>/missions/<id>). Une page du CMS
+// peut aussi la masquer (`hideNavigation`). Sans entrée à afficher, ni menu, ni burger, ni lien d'évitement.
+const NO_NAVIGATION_PATH = /^\/(quiz|results)(\/|$)|^\/missions\/./;
+export const isNavigationVisible = (items: NavItem[], pathname: string, hiddenByPage = false): boolean => items.length > 0 && !hiddenByPage && !NO_NAVIGATION_PATH.test(pathname);
 
 // Lien de la page courante (adresse identique, hors paramètres et ancre) : « Comparer les dispositifs » (/dispositifs) ne reste donc pas actif sur chaque dispositif.
 export const isNavLeafActive = (leaf: NavLeaf, pathname: string): boolean => leaf.href.split(/[?#]/)[0] === pathname;

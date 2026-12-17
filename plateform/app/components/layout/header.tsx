@@ -1,19 +1,15 @@
 import { useEffect, useId, useRef } from "react";
-import { Link, useLocation, useRouteLoaderData } from "react-router";
+import { Link } from "react-router";
 
 import TtmLogoSvg from "~/assets/svg/ttm-logo.svg";
 import MainNavigation from "~/components/layout/main-navigation";
-import type { loader } from "~/root";
-import { isNavigationVisible } from "~/utils/navigation";
+import { useNavigationVisible } from "~/hooks/useNavigationVisible";
 
 export const SERVICE_TITLE = "TrouveTaMission.gouv.fr";
 export const SERVICE_TAGLINE = "Tout l’engagement public à portée de clic";
 
 export default function Header() {
-  const { pathname } = useLocation();
-  // Absent quand la route racine elle-même échoue : pas de navigation.
-  const items = useRouteLoaderData<typeof loader>("root")?.navigation ?? [];
-  const hasNavigation = isNavigationVisible(items, pathname);
+  const { items, visible: hasNavigation } = useNavigationVisible();
   const menuId = useId();
   const burgerRef = useRef<HTMLButtonElement>(null);
   // Lien d'évitement « Menu » : tant que le menu est replié derrière le burger (tablette, mobile), il l'ouvre au lieu de viser une cible masquée.

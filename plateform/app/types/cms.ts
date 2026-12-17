@@ -145,6 +145,8 @@ export type CmsPage = {
   ogTitle: string | null;
   ogDescription: string | null;
   noindex: boolean;
+  // Masque la navigation du header sur cette page (affichée par défaut).
+  hideNavigation?: boolean;
   ctaLabel: string | null;
   // Listes alimentées par les inscriptions faites sur la page ; vide : newsletter seule.
   listesNewsletter?: NewsletterListChoice | null;

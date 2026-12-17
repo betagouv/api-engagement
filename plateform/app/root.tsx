@@ -8,12 +8,13 @@ import Footer, { FooterContent } from "~/components/layout/footer";
 import Header from "~/components/layout/header";
 import InternalUserFlagIndicator from "~/components/layout/internal-user-flag-indicator";
 import SkipLinks from "~/components/layout/skip-links";
+import { useNavigationVisible } from "~/hooks/useNavigationVisible";
 import { canonicalHostMiddleware } from "~/middlewares/canonical-host";
 import { getCmsNavigation } from "~/services/cms.server";
 import { PUBLISHER_ID } from "~/services/config";
 import { getCookieConsentPreferences } from "~/services/cookie-consent";
 import { isBetaBannerDismissed } from "~/utils/beta-banner";
-import { isNavigationVisible, resolveNavigation } from "~/utils/navigation";
+import { resolveNavigation } from "~/utils/navigation";
 import { serializeForInlineScript } from "~/utils/string";
 import type { Route } from "./+types/root";
 import "./main.css";
@@ -59,6 +60,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   // Absent quand la route racine elle-même échoue : le bandeau cookies retombe alors sur la lecture après montage.
   const rootData = useRouteLoaderData<typeof loader>("root");
+  const { visible: hasNavigation } = useNavigationVisible();
 
   return (
     <html lang="fr" data-fr-scheme="system" suppressHydrationWarning>
@@ -75,7 +77,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <Links />
       </head>
       <body className="flex flex-col min-h-screen">
-        {!isCmsTool(pathname) && <SkipLinks hasMenu={isNavigationVisible(rootData?.navigation ?? [], pathname)} />}
+        {!isCmsTool(pathname) && <SkipLinks hasMenu={hasNavigation} />}
         {children}
         {!isCmsTool(pathname) && <CookieConsentManager initialPreferences={rootData?.consentPreferences ?? null} />}
         <ScrollRestoration />
