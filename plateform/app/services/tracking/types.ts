@@ -68,7 +68,12 @@ export type LandingCta = { to: string; label: string; onClick: () => void };
 // --- mission.clicked ---
 // Surface d'où provient le clic sur une carte mission. Sur les résultats : `list` (liste paginée) et
 // `map` (clic sur la carte de prévisualisation de la mission sur la map).
-export type MissionClickedSection = "list" | "map" | "homepage_examples" | "missions_list" | "similar" | "mission_detail" | LandingName;
+// Sur une landing, la section est le type de bloc (la page est dans `entry_page`) : `missions_carousel` ou `missions_browser`.
+export type MissionClickedSection = "list" | "map" | "homepage_examples" | "missions_list" | "similar" | "mission_detail" | "missions_carousel" | "missions_browser";
+// Ordre de la liste au moment du clic : emplacements par dispositif (sans filtre), date (avec filtres) ou distance (avec localisation).
+export type MissionListOrder = "slots" | "recent" | "distance";
+// Origine d'une mission du carrousel : emplacement choisi dans le CMS ou tirage au hasard.
+export type CarouselSlotType = "fixed" | "random";
 // Page sur laquelle se trouve l'utilisateur au moment du clic. `mission_detail` : clic sur le CTA
 // "Découvrir la mission" de la fiche (redirige vers le site annonceur).
 export type MissionClickedEntryPage = "results" | "homepage" | "missions_list" | "mission_detail" | LandingName;
@@ -92,6 +97,15 @@ export interface MissionClickedPayload {
   // Distance user ↔ mission fournie par le backend. Null hors résultats géolocalisés (list/map).
   distance_km: number | null;
   entry_page: MissionClickedEntryPage;
+  // Index du bloc dans la page CMS (landings), pour distinguer plusieurs listes de missions sur une même page.
+  block_index?: number | null;
+  // Position de la carte dans la page de la liste, carte d'alertes comprise (1 = première). Null hors liste paginée.
+  position_in_page?: number | null;
+  list_order?: MissionListOrder | null;
+  // Carrousel uniquement.
+  slot_type?: CarouselSlotType | null;
+  // Filtres actifs de la liste au moment du clic, ex. ["dispositif:service_civique"].
+  active_filters?: string[];
 }
 
 // --- quiz ---

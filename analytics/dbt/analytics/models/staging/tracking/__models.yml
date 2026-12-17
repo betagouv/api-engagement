@@ -210,7 +210,8 @@ models:
         description: >
           Section d'où provient le clic. Résultats classés : `pinned` / `other` jusqu'à la refonte du
           17/09/2026, puis `list` (liste paginée) / `map` (carte). Aussi `similar`, `homepage_examples`,
-          `missions_list`, `mission_detail` et les sections de landing `landing_*` (dynamiques, exclues du test).
+          `missions_list`, `mission_detail`, et sur les landings `missions_carousel` / `missions_browser` (type de bloc ;
+          avant ce changement, le nom de la landing `landing_*`, dynamique, exclu du test).
         tests:
           - accepted_values:
               arguments:
@@ -223,6 +224,8 @@ models:
                   - "missions_list"
                   - "similar"
                   - "mission_detail"
+                  - "missions_carousel"
+                  - "missions_browser"
               config:
                 where: "section not like 'landing%'"
       - name: rank
@@ -238,6 +241,16 @@ models:
         tests:
           - accepted_values:
               values: ["results", "homepage", "missions_list"]
+      - name: block_index
+        description: Landings : index du bloc dans la page CMS, pour distinguer plusieurs listes de missions sur une même page. Null ailleurs.
+      - name: position_in_page
+        description: Landings, liste paginée : place de la carte dans la page (1 = première), carte d'alertes comprise. Différent de `rank`, qui est global. Null ailleurs.
+      - name: list_order
+        description: Landings et /missions, liste paginée : ordre de la liste au clic, `slots` (emplacements par dispositif, sans filtre), `recent` (date) ou `distance` (localisation). Null ailleurs.
+      - name: slot_type
+        description: Landings, carrousel : `fixed` (emplacement choisi dans le CMS) ou `random` (tirage au hasard, rang sans signification). Null ailleurs.
+      - name: active_filters
+        description: Landings et /missions, liste paginée : filtres actifs au clic (jsonb, ex. `["dispositif:service_civique"]`). Null sans filtre.
 
   - name: stg_tracking__mission_detail_viewed
     description: Consultation d'une fiche mission (`mission_detail.viewed`).

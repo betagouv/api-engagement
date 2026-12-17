@@ -32,7 +32,12 @@ with clicks as (
     mission_type,
     opens_external,
     distance_km,
-    entry_page
+    entry_page,
+    block_index,
+    position_in_page,
+    list_order,
+    slot_type,
+    active_filters
   from {{ ref('stg_tracking__mission_clicked') }}
   where {{ exclude_internal_distinct_ids('distinct_id') }}
 ),
@@ -143,6 +148,11 @@ select
   c.opens_external,
   c.distance_km,
   c.entry_page,
+  c.block_index,
+  c.position_in_page,
+  c.list_order,
+  c.slot_type,
+  c.active_filters,
   ranked.backend_rank,
   case
     when ranked.backend_rank is not null then c.matching_engine_version

@@ -3,12 +3,12 @@ import { useLoaderData, useSearchParams } from "react-router";
 
 import Newsletter from "~/components/layout/newsletter";
 import Partners from "~/components/layout/partners";
-import MissionsBrowser, { FILTER_TYPES } from "~/components/missions/missions-browser";
+import MissionsBrowser from "~/components/missions/missions-browser";
 import GradientBg from "~/components/ui/gradient-bg";
 import { browseMissions } from "~/services/api/missions";
 import { STATE_PARTNERS, STATE_PARTNERS_TITLE } from "~/config/partners";
 import { trackPageViewed } from "~/services/tracking/events";
-import { buildLandingBrowseFilters, getDiversitySlots, getSelectedValues, type LandingMissionsConfig } from "~/utils/landing-missions";
+import { buildLandingBrowseFilters, getActiveFilters, getDiversitySlots, getListOrder, type LandingMissionsConfig } from "~/utils/landing-missions";
 import { pageMeta } from "~/utils/seo";
 
 import type { Route } from "./+types/missions";
@@ -30,17 +30,18 @@ export async function loader({ request }: Route.LoaderArgs) {
   const { searchParams } = new URL(request.url);
   const filters = buildLandingBrowseFilters(searchParams, MISSIONS_CONFIG);
   const page = filters.page ?? 1;
+  const order = getListOrder(filters);
 
   try {
     const res = await browseMissions(filters, request);
-    return { missions: res.data, total: res.total, page };
+    return { missions: res.data, total: res.total, page, order };
   } catch {
-    return { missions: [], total: 0, page };
+    return { missions: [], total: 0, page, order };
   }
 }
 
 export default function MissionsPage() {
-  const { missions, total, page } = useLoaderData<typeof loader>();
+  const { missions, total, page, order } = useLoaderData<typeof loader>();
   const [searchParams] = useSearchParams();
   const pageViewedFired = useRef(false);
 
@@ -48,7 +49,7 @@ export default function MissionsPage() {
     if (pageViewedFired.current) return;
     pageViewedFired.current = true;
     // Filtres actifs au chargement (issus de l'URL, ex. arrivée depuis une landing pré-filtrée sur les mineurs).
-    const activeFilters = MISSIONS_CONFIG.filters.flatMap((key) => getSelectedValues(searchParams, key).map((value) => `${FILTER_TYPES[key]}:${value}`));
+    const activeFilters = getActiveFilters(searchParams, MISSIONS_CONFIG.filters);
     trackPageViewed({ pageName: "missions_list", activeFilters, filtersPreselected: activeFilters.length > 0 });
   }, []);
 
@@ -61,7 +62,7 @@ export default function MissionsPage() {
           <p className="fr-text--lead mb-6!">{`${total.toLocaleString("fr-FR")} mission${total > 1 ? "s" : ""} disponible${total > 1 ? "s" : ""}`}</p>
         </div>
       </GradientBg>
-      <MissionsBrowser missions={missions} total={total} page={page} filters={MISSIONS_CONFIG.filters} pageName="missions_list" backTo="/missions" />
+      <MissionsBrowser missions={missions} total={total} page={page} listOrder={order} filters={MISSIONS_CONFIG.filters} pageName="missions_list" backTo="/missions" />
       {/* Regroupés pour que le `gap` du <main> ne s'applique pas entre la newsletter et le bandeau des dispositifs. */}
       <div>
         <Newsletter
