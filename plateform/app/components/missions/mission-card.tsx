@@ -1,8 +1,10 @@
 import { Link } from "react-router";
 
 // Présentation unique des cartes mission (résultats de matching, liste /missions, landings) : image
-// sans surimpression, tag domaine, titre, tags et annonceur, plus un bouton email optionnel. Seul le
-// lien « Détails » mène à la fiche (retour SIG : pas d'action sur le visuel ni de carte cliquable).
+// sans surimpression, tag domaine, titre, tags et annonceur, plus un bouton email optionnel.
+// Le titre est le seul vrai lien vers la fiche (clavier et lecteur d'écran). La photo et « Détails » y mènent aussi à la
+// souris et au doigt, mais sont retirés du parcours (`tabIndex={-1}` + `aria-hidden`) : pas de lien redondant à chaque carte.
+// La carte n'est pas cliquable en entier (DSFR : le cœur est une seconde action) ; « Détails » signale qu'elle l'est (retour SIG).
 // Les appelants n'ont pas les mêmes données (matching vs browse) ni le même tracking : la carte ne
 // reçoit que du déjà mis en forme et ne calcule ni les tags ni le lien.
 export default function MissionCard({
@@ -31,8 +33,19 @@ export default function MissionCard({
   return (
     // Avec tags : hauteur fixe dès md (grilles, cartes alignées), au contenu en mobile (liste sur 1 colonne ; les carrousels étirent à la plus haute).
     // Sans tags (cartes d’exemple de la home et des landings) : hauteur au contenu.
-    <div className={`border-border-default-grey bg-background shadow-card flex w-full flex-col border ${tags ? "h-full md:h-90" : "h-full"}`}>
-      {image ? <img className="h-30 w-full object-cover" src={image} alt="" loading="lazy" /> : <div className="bg-beige-gris-galet h-30 w-full" />}
+    // Focus clavier du titre affiché sur toute la carte (style de focus DSFR) ; le cœur garde son propre focus.
+    <div
+      className={`border-border-default-grey bg-background shadow-card flex w-full flex-col border has-[h3_a:focus-visible]:outline-2 has-[h3_a:focus-visible]:outline-offset-2 has-[h3_a:focus-visible]:outline-[#0a76f6] ${tags ? "h-full md:h-90" : "h-full"}`}
+    >
+      {to ? (
+        <Link to={to} state={state} onClick={onClick} tabIndex={-1} aria-hidden="true" className="block bg-none!">
+          {image ? <img className="h-30 w-full object-cover" src={image} alt="" loading="lazy" /> : <div className="bg-beige-gris-galet h-30 w-full" />}
+        </Link>
+      ) : image ? (
+        <img className="h-30 w-full object-cover" src={image} alt="" loading="lazy" />
+      ) : (
+        <div className="bg-beige-gris-galet h-30 w-full" />
+      )}
 
       <div className="relative flex flex-1 flex-col px-4 py-3 gap-4">
         {/* Cœur en absolute au-dessus du titre : le titre garde toute la largeur de la carte. */}
@@ -57,7 +70,13 @@ export default function MissionCard({
           )}
           {/* title : intitulé complet au survol quand il est tronqué (3 lignes avec tags, 1 ligne sans : carte de 215 px de la maquette). */}
           <h3 title={title} className={`text-blue-france-sun! m-0! font-bold! text-base! leading-6! ${tags ? "line-clamp-3" : "line-clamp-1"} ${onEmailClick ? "mt-1!" : ""}`}>
-            {title}
+            {to ? (
+              <Link to={to} state={state} onClick={onClick} className="bg-none! outline-none! hover:underline">
+                {title}
+              </Link>
+            ) : (
+              title
+            )}
           </h3>
         </div>
 
@@ -84,8 +103,8 @@ export default function MissionCard({
             <span />
           )}
           {to && (
-            <Link to={to} state={state} onClick={onClick} className="fr-link fr-icon-arrow-right-line fr-link--icon-right shrink-0">
-              Détails<span className="fr-sr-only"> de la mission : {title}</span>
+            <Link to={to} state={state} onClick={onClick} tabIndex={-1} aria-hidden="true" className="fr-link fr-icon-arrow-right-line fr-link--icon-right shrink-0">
+              Détails
             </Link>
           )}
         </div>
