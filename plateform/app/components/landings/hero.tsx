@@ -5,7 +5,7 @@ export const HERO_MIN_HEIGHT = "md:min-h-120 lg:min-h-170";
 export const HERO_IMAGE_CLASS = "block h-auto w-full md:absolute md:right-0 md:bottom-0 md:w-[52%] lg:w-[56%] lg:max-w-[812px]";
 
 // Hero partagé par les landings : texte et CTA quiz à gauche, visuel (`children`) sous le texte sur mobile.
-// Le visuel se positionne lui-même à partir de la tablette (calé en bas à droite de la section, cf. `HERO_IMAGE_CLASS`) ;
+// Le visuel se positionne lui-même à partir de la tablette (calé en bas à droite de la zone du visuel, 1440 px max, cf. `HERO_IMAGE_CLASS`) ;
 // `className` porte le fond et, avec un visuel, `HERO_MIN_HEIGHT`.
 export default function Hero({
   badge,
@@ -72,7 +72,8 @@ export default function Hero({
         {action}
       </div>
 
-      {children}
+      {/* Zone du visuel limitée à la largeur de la maquette desktop et centrée : au-delà de 1440 px, le visuel reste près du texte au lieu de coller au bord de l'écran. */}
+      <div className="md:absolute md:inset-0 md:mx-auto md:max-w-[1440px]">{children}</div>
     </section>
   );
 }
