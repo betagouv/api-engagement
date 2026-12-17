@@ -86,14 +86,15 @@ const Annonceur = ({ values, onChange, errors }) => {
           <p className="text-base">
             {data.length} diffuseurs diffusent les missions de {values.name}
           </p>
-          <Table caption="Diffuseurs du partenaire" header={[{ title: "Partenaires" }]} className="h-96">
+          {data.length > 5 && <p className="text-text-mention text-sm">5 premiers sur {data.length}</p>}
+          <Table caption="Diffuseurs du partenaire" header={[{ title: "Partenaires" }]} className="h-96" pagination={false}>
             {data.slice(0, 5).map((item, index) => (
               <tr key={index} className={`${index % 2 === 0 ? "bg-table-even" : "bg-table-odd"} table-row`}>
                 <td className="p-4">{item.name}</td>
               </tr>
             ))}
           </Table>
-          <DiffuseurModal data={data} />
+          <DiffuseurModal data={data} name={values.name} />
           <div className="h-px w-full bg-gray-900" />
           <div className="flex items-center gap-2">
             <Checkbox
@@ -116,19 +117,19 @@ const Annonceur = ({ values, onChange, errors }) => {
   );
 };
 
-const DiffuseurModal = ({ data }) => {
+const DiffuseurModal = ({ data, name }) => {
   const [open, setOpen] = useState(false);
 
   return (
     <>
       <button onClick={() => setOpen(true)} className="text-blue-france border-blue-france flex w-fit items-center gap-2 border-b">
-        <span>Tous les diffuseurs</span>
+        <span>Voir tous les diffuseurs de {name}</span>
         <ExportSvg className="h-4 w-4" aria-hidden="true" />
       </button>
-      <Modal open={open} onClose={() => setOpen(false)} title="Diffuseurs">
+      <Modal open={open} onClose={() => setOpen(false)} title={`Diffuseurs de ${name}`}>
         <p className="text-lg font-semibold">{data.length} diffuseurs</p>
 
-        <Table caption="Diffuseurs du partenaire" header={[{ title: "Partenaires" }]} className="h-96">
+        <Table caption="Diffuseurs du partenaire" header={[{ title: "Partenaires" }]} className="h-96" pagination={false}>
           {data.map((item, index) => (
             <tr key={index} className={`${index % 2 === 0 ? "bg-table-even" : "bg-table-odd"} table-row`}>
               <td className="p-4">{item.name}</td>
