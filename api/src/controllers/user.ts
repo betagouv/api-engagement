@@ -672,7 +672,7 @@ router.put("/:id", passport.authenticate("admin", { session: false }), async (re
     const body = zod
       .object({
         firstname: zod.string().optional(),
-        lastname: zod.string().optional(),
+        lastname: zod.string().nullable().optional(),
         email: zod.email().optional(),
         publishers: zod.array(zod.string()).min(1).optional(),
         role: zod.enum(["admin", "user"]).optional(),
