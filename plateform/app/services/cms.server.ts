@@ -302,11 +302,14 @@ export async function getCmsDispositifsPage({ draft = false } = {}): Promise<Cms
   return draft ? load() : cachedRead("dispositifs-page", load);
 }
 
-// Cibles des relations d'une entrée de navigation : seul le slug sert à construire l'URL.
+// Cibles des relations d'une entrée de navigation : le slug construit l'URL, le documentId identifie l'entrée de façon stable (tracking).
 const NAV_TARGETS = ["page", "article", "dispositif"];
 const NAV_POPULATE = [
-  ...NAV_TARGETS.map((target) => `populate[items][populate][${target}][fields][0]=slug`),
-  ...NAV_TARGETS.map((target) => `populate[items][populate][children][populate][${target}][fields][0]=slug`),
+  ...NAV_TARGETS.flatMap((target) => [`populate[items][populate][${target}][fields][0]=slug`, `populate[items][populate][${target}][fields][1]=documentId`]),
+  ...NAV_TARGETS.flatMap((target) => [
+    `populate[items][populate][children][populate][${target}][fields][0]=slug`,
+    `populate[items][populate][children][populate][${target}][fields][1]=documentId`,
+  ]),
 ].join("&");
 
 // Navigation du header, publiée uniquement (cache de 60 s). Non publiée, absente ou CMS indisponible sans version connue : null (aucune navigation affichée).

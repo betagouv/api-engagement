@@ -1,6 +1,7 @@
 import type { CmsNavLink, CmsNavigation } from "~/types/cms";
 
-export type NavLeaf = { label: string; href: string; newTab: boolean };
+// `id` : identifiant stable pour le tracking (cible du CMS ou URL), indépendant du libellé et du slug.
+export type NavLeaf = { id: string; label: string; href: string; newTab: boolean; slug?: string };
 // Une entrée est un lien, ou un dépliant (sans lien propre) qui regroupe des liens.
 export type NavItem = NavLeaf | { label: string; children: NavLeaf[] };
 
@@ -9,24 +10,27 @@ export const isNavGroup = (item: NavItem): item is { label: string; children: Na
 // Chemin du site ou adresse https : tout autre schéma (javascript:…) ou « //hote » (URL absolue pour le navigateur) est refusé.
 const SAFE_URL = /^(\/(?!\/)|https:\/\/)\S*$/;
 
-function resolveHref(link: CmsNavLink): string | null {
+// Adresse + identifiant stable : le documentId de la cible survit à un renommage de page (slug) ; une URL libre est son propre identifiant.
+function resolveTarget(link: CmsNavLink): { href: string; id: string; slug?: string } | null {
+  const target = (type: string, path: string, entry: CmsNavLink["page"]) =>
+    entry ? { href: `${path}${entry.slug}`, id: `${type}:${entry.documentId ?? entry.slug}`, slug: entry.slug } : null;
   switch (link.type) {
     case "page":
-      return link.page ? `/${link.page.slug}` : null;
+      return target("page", "/", link.page);
     case "article":
-      return link.article ? `/actualites/${link.article.slug}` : null;
+      return target("article", "/actualites/", link.article);
     case "dispositif":
-      return link.dispositif ? `/dispositifs/${link.dispositif.slug}` : null;
+      return target("dispositif", "/dispositifs/", link.dispositif);
     case "url":
-      return link.url && SAFE_URL.test(link.url) ? link.url : null;
+      return link.url && SAFE_URL.test(link.url) ? { href: link.url, id: `url:${link.url}` } : null;
     default:
       return null;
   }
 }
 
 const toLeaf = (link: CmsNavLink): NavLeaf | null => {
-  const href = resolveHref(link);
-  return href ? { label: link.label, href, newTab: Boolean(link.openInNewTab) } : null;
+  const target = resolveTarget(link);
+  return target ? { ...target, label: link.label, newTab: Boolean(link.openInNewTab) } : null;
 };
 
 // Navigation du CMS → entrées affichables. Une cible non publiée est écartée, et un dépliant sans lien restant disparaît avec elle.

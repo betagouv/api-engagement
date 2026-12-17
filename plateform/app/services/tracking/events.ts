@@ -44,6 +44,7 @@ import { buildQuizPath, countAnsweredSteps, resolveAnswerValue, resolveGeoProps 
 export const EVENT_CATALOG = {
   "page.viewed": "lifecycle",
   "cta.clicked": "feature_usage",
+  "nav.clicked": "feature_usage",
   "quiz.started": "lifecycle",
   "quiz.step_completed": "core_value",
   "quiz.completed": "core_value",
@@ -95,6 +96,18 @@ export function trackCtaClicked(params: { pageName: CtaPageName; ctaSection: Cta
     cta_label: params.ctaLabel,
     cta_destination: params.ctaDestination,
     destination_path: params.destinationPath,
+  });
+}
+
+// `nav.clicked` (feature_usage) : clic sur une entrée de la navigation principale. `nav_item` est stable (cible du CMS ou URL),
+// `nav_label` et `nav_slug` suivent le libellé et le slug courants pour la lecture ; `origin_page` = chemin de la page d'où part le clic.
+export function trackNavClicked(params: { navItem: string; navLabel: string; navSlug?: string; destinationPath: string; originPage: string }): void {
+  track("nav.clicked", {
+    nav_item: params.navItem,
+    nav_label: params.navLabel,
+    nav_slug: params.navSlug,
+    destination_path: params.destinationPath,
+    origin_page: params.originPage,
   });
 }
 

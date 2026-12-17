@@ -69,7 +69,7 @@ export function resolveGeoProps(answer: ScreenAnswer | undefined): {
 // Résolveurs d'entry_source
 // ============================================================================
 
-const QUIZ_ENTRY_SOURCES = new Set<QuizEntrySource>(["homepage_cta", "direct", "missions_list", "change_results_cta", "my_profile_modal", "external"]);
+const QUIZ_ENTRY_SOURCES = new Set<QuizEntrySource>(["homepage_cta", "direct", "missions_list", "change_results_cta", "my_profile_modal", "external", "navigation"]);
 
 // Priorité à l'état de navigation (CTA in-app qui le transmet), sinon on déduit direct/external
 // depuis le referrer du document. (Le referrer ne reflète pas la navigation SPA interne, d'où le
