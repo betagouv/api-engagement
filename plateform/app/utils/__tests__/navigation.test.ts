@@ -5,6 +5,12 @@ import { isNavLeafActive, isNavigationVisible, resolveNavigation } from "../navi
 const link = (extra: Partial<CmsNavLink>): CmsNavLink => ({ label: "Lien", ...extra });
 
 describe("resolveNavigation", () => {
+  it("garde le même id quand le libellé ou le slug de la cible change", () => {
+    const id = (label: string, slug: string) => resolveNavigation({ items: [link({ label, type: "page", page: { slug, documentId: "abc" } })] })[0];
+    expect(id("Avant", "ancien-slug")).toMatchObject({ id: "page:abc", slug: "ancien-slug", href: "/ancien-slug" });
+    expect(id("Après", "nouveau-slug")).toMatchObject({ id: "page:abc", href: "/nouveau-slug" });
+  });
+
   it("construit l'URL de chaque type de cible", () => {
     const items = resolveNavigation({
       items: [
@@ -29,7 +35,7 @@ describe("resolveNavigation", () => {
         link({ type: "url", url: "https://ok.tld" }),
       ],
     });
-    expect(items).toEqual([{ label: "Lien", href: "https://ok.tld", newTab: false }]);
+    expect(items).toEqual([{ id: "url:https://ok.tld", label: "Lien", href: "https://ok.tld", newTab: false }]);
   });
 
   it("garde les enfants publiés d'un dépliant et supprime le dépliant sans enfant restant", () => {
@@ -39,7 +45,7 @@ describe("resolveNavigation", () => {
         link({ label: "B", children: [link({ type: "dispositif", dispositif: null })] }),
       ],
     });
-    expect(items).toEqual([{ label: "A", children: [{ label: "A2", href: "/dispositifs", newTab: false }] }]);
+    expect(items).toEqual([{ label: "A", children: [{ id: "url:/dispositifs", label: "A2", href: "/dispositifs", newTab: false }] }]);
   });
 
   it("ne renvoie rien sans navigation", () => {
@@ -49,7 +55,7 @@ describe("resolveNavigation", () => {
 });
 
 describe("isNavigationVisible", () => {
-  const items = [{ label: "A", href: "/a", newTab: false }];
+  const items = [{ id: "url:/a", label: "A", href: "/a", newTab: false }];
   it("affiche la navigation sur les pages du site, la liste des missions et les pages du CMS", () => {
     for (const path of ["/", "/missions", "/plan-du-site", "/accessibilite", "/statistiques", "/defis-engagement", "/dispositifs/service-civique", "/quizz"]) {
       expect(isNavigationVisible(items, path)).toBe(true);
@@ -68,7 +74,7 @@ describe("isNavigationVisible", () => {
 
 describe("isNavLeafActive", () => {
   it("compare l'adresse exacte, hors paramètres", () => {
-    const leaf = { label: "x", href: "/dispositifs", newTab: false };
+    const leaf = { id: "url:/dispositifs", label: "x", href: "/dispositifs", newTab: false };
     expect(isNavLeafActive(leaf, "/dispositifs")).toBe(true);
     expect(isNavLeafActive(leaf, "/dispositifs/service-civique")).toBe(false);
     expect(isNavLeafActive({ ...leaf, href: "/missions?a=1" }, "/missions")).toBe(true);

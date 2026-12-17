@@ -222,7 +222,7 @@ export type CmsDispositifsPage = {
 
 // Navigation principale du header (type unique `navigation` du CMS). Une entrée est un lien (`type` + cible) ou déplie un
 // sous-menu (`children`, sans cible propre). La cible d'une relation est absente quand elle n'est pas publiée.
-type CmsNavTarget = { slug: string } | null;
+type CmsNavTarget = { slug: string; documentId?: string } | null;
 export type CmsNavLink = {
   label: string;
   type?: "page" | "article" | "dispositif" | "url" | null;

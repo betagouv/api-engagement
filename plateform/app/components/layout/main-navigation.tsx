@@ -1,24 +1,36 @@
 import { useEffect, useId } from "react";
 import { Link, useLocation } from "react-router";
+import { trackNavClicked } from "~/services/tracking/events";
+import { useQuizStore } from "~/stores/quiz";
 import { isNavGroup, isNavLeafActive, type NavItem, type NavLeaf } from "~/utils/navigation";
+
+const QUIZ_PATH = "/quiz/age";
 
 // Navigation principale DSFR (fr-nav) : le JS du DSFR (chargé dans entry.client) gère l'ouverture des dépliants, Échap, le clic en dehors
 // et le focus à partir du balisage (aria-controls) : pas d'état React ici, il entrerait en conflit avec lui.
 function NavLink({ leaf, pathname }: { leaf: NavLeaf; pathname: string }) {
   const current = isNavLeafActive(leaf, pathname) ? ("page" as const) : undefined;
-  if (leaf.newTab) {
+  const isQuiz = leaf.href === QUIZ_PATH;
+  const onClick = () => {
+    // Quiz : reset avant de tracer, pour que nav.clicked porte le quiz_attempt_id du nouveau funnel (comme les CTA des pages).
+    if (isQuiz) useQuizStore.getState().reset();
+    // Le menu replié (tablette, mobile) rend les mêmes liens : un seul point de tracking pour tous les formats.
+    trackNavClicked({ navItem: leaf.id, navLabel: leaf.label, navSlug: leaf.slug, destinationPath: leaf.href, originPage: pathname });
+  };
+  // Le quiz s'ouvre toujours dans l'onglet courant : la provenance passe par le state de navigation, perdu dans un nouveau document.
+  if (leaf.newTab && !isQuiz) {
     return (
-      <a className="fr-nav__link" aria-current={current} href={leaf.href} target="_blank" rel="noopener noreferrer" title={`${leaf.label} - nouvelle fenêtre`}>
+      <a className="fr-nav__link" aria-current={current} href={leaf.href} target="_blank" rel="noopener noreferrer" title={`${leaf.label} - nouvelle fenêtre`} onClick={onClick}>
         {leaf.label}
       </a>
     );
   }
   return leaf.href.startsWith("/") ? (
-    <Link className="fr-nav__link" aria-current={current} to={leaf.href}>
+    <Link className="fr-nav__link" aria-current={current} to={leaf.href} state={isQuiz ? { entrySource: "navigation" } : undefined} onClick={onClick}>
       {leaf.label}
     </Link>
   ) : (
-    <a className="fr-nav__link" aria-current={current} href={leaf.href}>
+    <a className="fr-nav__link" aria-current={current} href={leaf.href} onClick={onClick}>
       {leaf.label}
     </a>
   );
