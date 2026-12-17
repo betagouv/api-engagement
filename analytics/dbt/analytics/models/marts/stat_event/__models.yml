@@ -330,3 +330,64 @@ models:
         description: Marqueur des emails transactionnels (`transac`).
       - name: utm_campaign
         description: Clé du template de l'email transactionnel (`ttm_missions_listing` ou `ttm_mission_saved`).
+
+  - name: email_send_request
+    description: >
+      Journal des demandes d'envoi des e-mails transactionnels de Trouve Ta Mission (TTM)
+      (« Liste de missions », « Une mission »), journalisées par l'API depuis le 16/12/2026
+      (`stat_event` de type `print`, source `email`). Grain : une ligne par demande d'envoi.
+      Statut, gabarit, point de collecte et quiz d'origine sont enregistrés côté serveur,
+      visiteurs sans cookies compris. Incrémental sur `updated_at`, upsert sur
+      `stat_event_id`.
+    columns:
+      - name: stat_event_id
+        description: Identifiant `stat_event` de la demande d'envoi (clé d'origine).
+        tests:
+          - not_null
+          - unique
+      - name: created_at
+        description: Horodatage (UTC) de la demande d'envoi.
+        tests:
+          - not_null
+      - name: email_event
+        description: Événement journalisé (`send_request`).
+        tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - send_request
+              config:
+                severity: warn
+      - name: email_status
+        description: >
+          Issue de la demande : `sent` envoyé à Brevo, `failed` refusé par Brevo,
+          `skipped` aucune mission à envoyer.
+        tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - sent
+                  - failed
+                  - skipped
+              config:
+                severity: warn
+      - name: utm_campaign
+        description: >
+          Gabarit de l'e-mail : `ttm_missions_listing` (« Liste de missions ») ou
+          `ttm_mission_saved` (« Une mission »).
+        tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - ttm_missions_listing
+                  - ttm_mission_saved
+              config:
+                severity: warn
+      - name: email_source
+        description: >
+          Source de la saisie d'adresse qui a déclenché l'e-mail (`signup_source` de
+          `email_capture.submitted` : quiz, result_list, save_mission, mission_detail…).
+      - name: user_scoring_id
+        description: >
+          Quiz d'origine, nul pour un envoi sans quiz (cœur ou fiche mission hors
+          résultats).
