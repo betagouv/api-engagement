@@ -145,6 +145,8 @@ export type CmsPage = {
   ogTitle: string | null;
   ogDescription: string | null;
   noindex: boolean;
+  // Masque la navigation du header sur cette page (affichée par défaut).
+  hideNavigation?: boolean;
   ctaLabel: string | null;
   // Listes alimentées par les inscriptions faites sur la page ; vide : newsletter seule.
   listesNewsletter?: NewsletterListChoice | null;
@@ -217,3 +219,18 @@ export type CmsDispositifsPage = {
   ogTitle: string | null;
   ogDescription: string | null;
 };
+
+// Navigation principale du header (type unique `navigation` du CMS). Une entrée est un lien (`type` + cible) ou déplie un
+// sous-menu (`children`, sans cible propre). La cible d'une relation est absente quand elle n'est pas publiée.
+type CmsNavTarget = { slug: string } | null;
+export type CmsNavLink = {
+  label: string;
+  type?: "page" | "article" | "dispositif" | "url" | null;
+  page?: CmsNavTarget;
+  article?: CmsNavTarget;
+  dispositif?: CmsNavTarget;
+  url?: string | null;
+  openInNewTab?: boolean | null;
+  children?: CmsNavLink[] | null;
+};
+export type CmsNavigation = { items: CmsNavLink[] };

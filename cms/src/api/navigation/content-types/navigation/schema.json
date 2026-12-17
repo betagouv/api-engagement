@@ -1,0 +1,21 @@
+{
+  "kind": "singleType",
+  "collectionName": "navigations",
+  "info": {
+    "singularName": "navigation",
+    "pluralName": "navigations",
+    "displayName": "Navigation",
+    "description": "Menu principal du header. Non publiée ou vide : aucune navigation n'est affichée."
+  },
+  "options": { "draftAndPublish": true },
+  "pluginOptions": {},
+  "attributes": {
+    "items": {
+      "type": "component",
+      "repeatable": true,
+      "component": "items.nav-link",
+      "max": 6,
+      "description": "Entrées du menu, dans l'ordre d'affichage. Une entrée est un lien, ou déplie un sous-menu (jamais les deux)."
+    }
+  }
+}
