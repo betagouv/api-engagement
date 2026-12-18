@@ -8,6 +8,7 @@ import { DemarcheSimplifieeFieldType } from "@/db/core";
 import { FORBIDDEN, INVALID_BODY, INVALID_PARAMS, NOT_FOUND, RESSOURCE_ALREADY_EXIST, captureException } from "@/error";
 import { requireDirectPublisherAccess, requirePublisherRelationAccess } from "@/middlewares/authorization";
 import { ipRateLimiter } from "@/middlewares/rate-limit";
+import missionRepository from "@/repositories/mission";
 import { PublisherDiffusionPartnerNotFoundError, PublisherExpectedApplicationsRequiredError, PublisherNotFoundError, publisherService } from "@/services/publisher";
 import publisherDiffusionRuleService from "@/services/publisher-diffusion-rule";
 import { OBJECT_ACL, putObject } from "@/services/s3";
@@ -51,6 +52,7 @@ router.post("/search", passport.authenticate(["user", "admin"], { session: false
         role: zod.string().optional(),
         sendReport: zod.boolean().optional(),
         missionType: zod.enum(PublisherMissionType).nullable().optional(),
+        withMissionCount: zod.boolean().optional(),
       })
       .safeParse(req.body);
 
@@ -83,7 +85,20 @@ router.post("/search", passport.authenticate(["user", "admin"], { session: false
 
     const { data, total } = await publisherService.findPublishersWithCount(filters);
 
-    return res.status(200).send({ ok: true, data: data.map((publisher) => publisherService.toPublicPublisher(publisher)), total });
+    let missionCounts = new Map<string, number>();
+    if (body.data.withMissionCount && data.length) {
+      const rows = await missionRepository.groupBy(["publisherId"], { publisherId: { in: data.map((publisher) => publisher.id) }, deletedAt: null, statusCode: "ACCEPTED" });
+      missionCounts = new Map(rows.map((row: any) => [row.publisherId, row._count]));
+    }
+
+    return res.status(200).send({
+      ok: true,
+      data: data.map((publisher) => {
+        const publicPublisher = publisherService.toPublicPublisher(publisher);
+        return body.data.withMissionCount ? { ...publicPublisher, missionCount: missionCounts.get(publisher.id) ?? 0 } : publicPublisher;
+      }),
+      total,
+    });
   } catch (error) {
     next(error);
   }
