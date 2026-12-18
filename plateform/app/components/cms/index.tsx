@@ -24,8 +24,9 @@ import RichText from "./rich-text";
 import Stories from "./stories";
 import Table from "./table";
 import Testimonials from "./testimonials";
-import type { CtaSection, LandingCta, LandingName, QuizEntrySection } from "~/services/tracking/types";
+import type { CtaSection, LandingCta, LandingName, MissionListOrder, QuizEntrySection } from "~/services/tracking/types";
 import type { CmsBlock } from "~/types/cms";
+import type { CarouselMission } from "~/utils/cms-missions";
 
 import { PICTOGRAMS } from "./pictograms";
 
@@ -36,14 +37,14 @@ const HIGHLIGHTS = { jaune: HIGHLIGHT_YELLOW, vert: HIGHLIGHT_GREEN } as const;
 const BACKGROUNDS = { creme: "bg-brown-cafe-creme-975", galet: "bg-beige-gris-galet-975" } as const;
 
 // Page de résultats chargée par le loader pour le bloc « Liste de missions filtrable ».
-export type CmsBrowserResults = { missions: MissionBrowse[]; total: number; page: number };
+export type CmsBrowserResults = { missions: MissionBrowse[]; total: number; page: number; order: MissionListOrder };
 
 // Contexte partagé par les blocs : nom de la page (tracking), chemin de retour depuis une fiche mission, missions
 // chargées par le loader (par index de bloc), CTA.
 export type CmsBlocksContext = {
   landing: LandingName;
   path: string;
-  missionsByBlock: Record<number, MissionBrowse[]>;
+  missionsByBlock: Record<number, CarouselMission[]>;
   missionDetailsByBlock: Record<number, MissionDetailResponse>;
   browsersByBlock: Record<number, CmsBrowserResults>;
   // La page contient une liste de missions filtrable (le hero affiche alors la recherche par localisation).
@@ -263,6 +264,7 @@ function Block({ block, index, context }: { block: CmsBlock; index: number; cont
           title={<InlineText text={block.title} highlightClassName={HIGHLIGHT_GREEN} />}
           description={block.description}
           landing={context.landing}
+          blockIndex={index}
           backTo={context.path}
           examples={block.examples}
           className={block.background === "creme" ? BACKGROUNDS.creme : undefined}
@@ -370,6 +372,8 @@ function Block({ block, index, context }: { block: CmsBlock; index: number; cont
           missions={results.missions}
           total={results.total}
           page={results.page}
+          listOrder={results.order}
+          blockIndex={index}
           filters={filters}
           include={include}
           alertCard={alertCard}

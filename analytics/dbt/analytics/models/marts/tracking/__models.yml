@@ -576,7 +576,7 @@ models:
           restent dans `analytics_raw.tracking_event` si besoin. Sur tous les événements, si présentes :
           `landing_origin` (landing d'arrivée du visiteur), `utm_term`, `utm_content`. Par événement
           (source : `plateform/app/services/tracking/events.ts`) :
-          `page.viewed` : `page_name`, `active_filters` (filtres actifs au chargement de /missions),
+          `page.viewed` : `page_name`, `active_filters` (filtres actifs au chargement de /missions ou d'une landing),
           `filters_preselected` ;
           `cta.clicked` : `page_name`, `cta_section`, `cta_label`, `cta_destination`, `destination_path` ;
           `nav.clicked` : `nav_item` (stable : cible du CMS ou URL), `nav_label`, `nav_slug` (slug courant, cibles du CMS), `destination_path`, `origin_page` ;
@@ -601,7 +601,8 @@ models:
           `results.recap_opened` : aucune propriété (modale « Ton profil » des résultats) ;
           `mission.clicked` : `mission_id`, `publisher_id`, `publisher_name`, `section`, `rank`,
           `page_number`, `mission_domain`, `mission_type`, `opens_external`, `distance_km`, `entry_page`
-          (préférer `tracking_mission_click`) ;
+          et, sur les landings, `block_index`, `position_in_page`, `list_order`, `slot_type`,
+          `active_filters` (préférer `tracking_mission_click`) ;
           `mission_detail.viewed` : `mission_id`, `publisher_id`, `publisher_name`, `entry_source`,
           `rank` ;
           `missions_filter.applied` : `filter_type`, `filter_value`, `active_filter_count`,

@@ -1,5 +1,7 @@
 import type { MissionBrowseFilters, MissionBrowseSlot, MissionBrowseTaxonomyParams } from "@engagement/dto";
 
+import type { MissionListOrder, MissionsFilterType } from "~/services/tracking/types";
+
 // Filtres proposables sur la liste de missions d'une landing. La clé est aussi le param d'URL et la clé
 // de taxonomie ; `departmentCode` est renvoyé par l'API sous la facette `departmentCodes`.
 export type LandingFilterKey = "departmentCode" | "tranche_age" | "activite" | "domaine_engagement" | "dispositif" | "type_mission";
@@ -42,7 +44,27 @@ export const getPage = (searchParams: URLSearchParams): number => {
   return Number.isNaN(page) ? 1 : Math.max(1, page);
 };
 
+// filter_type de la spec tracking (departmentCode → departement).
+export const FILTER_TYPES: Record<LandingFilterKey, MissionsFilterType> = {
+  departmentCode: "departement",
+  tranche_age: "tranche_age",
+  activite: "activite",
+  domaine_engagement: "domaine_engagement",
+  dispositif: "dispositif",
+  type_mission: "type_mission",
+};
+
 export const getSelectedValues = (searchParams: URLSearchParams, key: LandingFilterKey): string[] => searchParams.getAll(key);
+
+// Filtres cochés dans l'URL, au format du tracking (ex. ["dispositif:service_civique"]).
+export const getActiveFilters = (searchParams: URLSearchParams, keys: LandingFilterKey[]): string[] =>
+  keys.flatMap((key) => getSelectedValues(searchParams, key).map((value) => `${FILTER_TYPES[key]}:${value}`));
+
+// Ordre de la liste, lu sur les paramètres envoyés à l'API : distance (localisation), emplacements (sans filtre) ou date.
+export const getListOrder = (filters: MissionBrowseFilters): MissionListOrder => {
+  if (filters.lat !== undefined && filters.lon !== undefined) return "distance";
+  return filters.slots?.length ? "slots" : "recent";
+};
 
 // Ordre par défaut des premiers résultats, pour que chaque dispositif apparaisse en première page (11 emplacements).
 const DIVERSITY_ORDER = [

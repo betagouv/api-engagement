@@ -10,6 +10,7 @@ import type { CtaSection, LandingCta, LandingName, MissionDetailNavState, QuizEn
 import { useQuizStore } from "~/stores/quiz";
 import type { CmsBlock } from "~/types/cms";
 import { resolveCmsButton, type CmsCustomButton } from "~/utils/cms-missions";
+import { getActiveFilters, getLandingMissionsConfig } from "~/utils/landing-missions";
 import { buildMissionBrowseHref } from "~/utils/mission";
 
 const MISSIONS_CTA = { to: "/quiz/age", label: "Trouver ma mission" };
@@ -20,7 +21,7 @@ type Data = Pick<CmsBlocksContext, "missionsByBlock" | "missionDetailsByBlock" |
 // Contexte des blocs d'un contenu du CMS (page ou article) : tracking de la vue, CTA vers le quiz et les missions, recherche par adresse.
 // `origin` identifie le contenu dans le tracking (« chacun_pour_tous » → landing_chacun_pour_tous).
 export function useCmsBlocksContext(origin: string, content: Content, data: Data): CmsBlocksContext {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const navigate = useNavigate();
   const reset = useQuizStore((s) => s.reset);
   // Dernier contenu tracé : le composant est réutilisé d'une page du CMS à l'autre, un booléen ignorerait la suivante.
@@ -31,7 +32,11 @@ export function useCmsBlocksContext(origin: string, content: Content, data: Data
     if (trackedOrigin.current === origin) return;
     trackedOrigin.current = origin;
     registerLandingOrigin(origin);
-    trackPageViewed({ pageName: landing });
+    // Filtres de la liste de missions déjà cochés à l'arrivée (URL partagée) ; ceux cochés ensuite relèvent de missions_filter.applied.
+    const browserBlock = content.blocks.find((block) => block.__component === "blocks.missions-browser");
+    const activeFilters =
+      browserBlock?.__component === "blocks.missions-browser" ? getActiveFilters(new URLSearchParams(search), getLandingMissionsConfig(browserBlock).filters) : undefined;
+    trackPageViewed({ pageName: landing, activeFilters, filtersPreselected: activeFilters ? activeFilters.length > 0 : undefined });
   }, [origin, landing]);
 
   const onStartQuiz = (section: QuizEntrySection) => {
