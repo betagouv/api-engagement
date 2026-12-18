@@ -28,7 +28,7 @@ const AnnonceursModal = ({ annonceurs, selected, onClose, onSubmit }) => {
       <p className="text-base" aria-live="polite">
         {selectedIds.length} annonceurs sélectionnés
       </p>
-      <Table caption="Liste des annonceurs" header={[{ title: "Annonceurs" }]} className="max-h-96">
+      <Table caption="Liste des annonceurs" header={[{ title: "Annonceurs" }, { title: "Missions actives", position: "right" }]} className="max-h-96">
         {filteredAnnonceurs.map((item, index) => (
           <tr key={item.id} className={`${index % 2 === 0 ? "bg-gray-100" : "bg-gray-50"} table-row`}>
             <td className="p-4">
@@ -43,6 +43,7 @@ const AnnonceursModal = ({ annonceurs, selected, onClose, onSubmit }) => {
                 <label htmlFor={`annonceur-${item.id}`}>{item.name}</label>
               </div>
             </td>
+            <td className="p-4 text-right">{(item.missionCount ?? 0).toLocaleString("fr-FR")}</td>
           </tr>
         ))}
       </Table>
