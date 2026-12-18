@@ -287,8 +287,8 @@ models:
       - name: landing_referring_domain
         description: >
           `referring_domain` PostHog (`$referring_domain`) du premier événement, brut : domaine, nom de
-          package d'appli Android (`com.google.android.gm`), `$direct` ou null. Base du canal d'acquisition
-          (`tracking_campaign_session.acquisition_channel`).
+          package d'appli Android (`com.google.android.gm`), `$direct` ou null. Base du canal d'acquisition,
+          avec `utm_source` et `utm_medium` (`tracking_campaign_session.acquisition_channel`).
       - name: utm_source
         description: >
           UTM du premier événement ; si `utm_source` y est null, UTM du premier événement de la session
