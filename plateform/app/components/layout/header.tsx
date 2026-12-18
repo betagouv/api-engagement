@@ -42,7 +42,7 @@ export default function Header() {
                   </p>
                 </div>
                 <div className="fr-header__operator">
-                  <img src={TtmLogoSvg} alt="TrouveTaMission.gouv.fr" width={149} height={78} className="h-auto w-24 lg:w-38" />
+                  <img src={TtmLogoSvg} alt="TrouveTaMission.gouv.fr" width={626} height={316} className="h-auto w-24 lg:w-38" />
                 </div>
                 {hasNavigation && (
                   <div className="fr-header__navbar">
