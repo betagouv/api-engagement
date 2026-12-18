@@ -125,6 +125,8 @@ describe("OpenAPI spec compliance", () => {
         .send({
           clientId: `spec-test-${Date.now()}`,
           title: "Mission de test spec",
+          description: "Description de test",
+          applicationUrl: "https://example.com/apply",
           addresses: [{ city: "Paris", postalCode: "75001", country: "France" }],
         });
       expect(res.status).toBe(201);
