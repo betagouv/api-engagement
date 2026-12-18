@@ -8,7 +8,7 @@ import { ipRateLimiter } from "@/middlewares/rate-limit";
 import { campaignService } from "@/services/campaign";
 import { generateDemarcheNumeriqueDossierUrl } from "@/services/demarches-simplifiees/utils";
 import { missionService } from "@/services/mission";
-import { addMissionEmailTracking, getMissionEmailUtms, MISSION_EMAIL_CAMPAIGNS } from "@/services/mission-email/tracking";
+import { addMissionEmailTracking, getMissionEmailUtms, MISSION_EMAIL_CAMPAIGNS, MISSION_EMAIL_LINKS } from "@/services/mission-email/tracking";
 import { publisherService } from "@/services/publisher";
 import { statBotService } from "@/services/stat-bot";
 import { statEventService } from "@/services/stat-event";
@@ -536,6 +536,8 @@ router.get("/email/:missionId/:publisherId", cors({ origin: "*" }), async (req, 
     const emailSource = query.data.email_source;
     const campaign = zod.enum(MISSION_EMAIL_CAMPAIGNS).safeParse(req.query.utm_campaign);
     const emailUtms = campaign.success ? getMissionEmailUtms(campaign.data) : undefined;
+    // Zone de clic dans l'email (carte ou bouton) : enregistrée avec le clic, pas transmise à l'annonceur.
+    const emailLink = zod.enum(MISSION_EMAIL_LINKS).optional().catch(undefined).parse(req.query.email_link);
 
     const mission = await missionService.findOneMission(params.data.missionId);
     if (!mission) {
@@ -574,6 +576,7 @@ router.get("/email/:missionId/:publisherId", cors({ origin: "*" }), async (req, 
         ...(userScoringId ? { user_scoring_id: userScoringId } : {}),
         ...(emailSource ? { email_source: emailSource } : {}),
         ...emailUtms,
+        ...(emailLink ? { email_link: emailLink } : {}),
       },
       createdAt: new Date(),
       missionId: mission.id,

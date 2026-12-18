@@ -330,3 +330,8 @@ models:
         description: Marqueur des emails transactionnels (`transac`).
       - name: utm_campaign
         description: Clé du template de l'email transactionnel (`ttm_missions_listing` ou `ttm_mission_saved`).
+      - name: email_link
+        description: >
+          Zone de clic dans l'email transactionnel, hors UTM et non transmise à l'annonceur :
+          `carte-mission` ou `bouton-voir-mission` (mission gardée), `carte-mission-1` à `carte-mission-6`
+          (sélection de missions). Vide avant décembre 2026.

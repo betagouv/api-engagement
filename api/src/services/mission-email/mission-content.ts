@@ -54,12 +54,13 @@ const buildTags = (tags: string[]) =>
   `<div style="max-height: ${TAGS_MAX_HEIGHT}px; overflow: hidden;">${tags.map((tag) => `<span style="${TAG_STYLE} margin: 0 8px 8px 0; background: #eeeeee; color: #161616;">${escapeBrevoHtml(tag)}</span>`).join("")}</div>`;
 
 // Titre limité à 3 lignes : hauteur maximale pour tous les clients, line-clamp en plus pour ceux qui le gèrent (« … »).
-const buildTitle = (title: string, fontSize: number, lineHeight: number) =>
-  `<div style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; max-height: ${3 * lineHeight}px; overflow: hidden; font-family: ${FONT_FAMILY}; font-size: ${fontSize}px; font-weight: 700; line-height: ${lineHeight}px; color: ${BLUE_FRANCE};">${escapeBrevoHtml(title)}</div>`;
+// L'image et le titre forment l'encadré cliquable de la carte : ils pointent vers la mission.
+const buildTitle = (title: string, url: string, fontSize: number, lineHeight: number) =>
+  `<div style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; max-height: ${3 * lineHeight}px; overflow: hidden; font-family: ${FONT_FAMILY}; font-size: ${fontSize}px; font-weight: 700; line-height: ${lineHeight}px; color: ${BLUE_FRANCE};"><a href="${url}" style="color: ${BLUE_FRANCE}; text-decoration: none;">${escapeBrevoHtml(title)}</a></div>`;
 
 const buildImageRow = (mission: MissionContent, width: number, height: number) => {
   const image = mission.imageUrl
-    ? `<img src="${buildCardImageUrl(mission.imageUrl, width, height)}" alt="" width="${width}" height="${height}" style="display: block; width: 100%; height: ${height}px; object-fit: cover; border: 0;" />`
+    ? `<a href="${mission.url}" style="display: block;"><img src="${buildCardImageUrl(mission.imageUrl, width, height)}" alt="" width="${width}" height="${height}" style="display: block; width: 100%; height: ${height}px; object-fit: cover; border: 0;" /></a>`
     : "&nbsp;";
   return `
     <tr>
@@ -74,6 +75,7 @@ const preventAutoLink = (escapedText: string) => escapedText.replace(/\./g, ".&#
 // Bas de carte : logo et nom de l'annonceur, puis le lien « Détails → » aligné à droite (carte de la liste uniquement).
 // RGAA 1.1 (comme sur la plateforme) : sans nom d'annonceur, on n'affiche pas son logo.
 const DETAILS_LINK_WIDTH = 80;
+const LINK_STYLE = `font-family: ${FONT_FAMILY}; font-size: 16px; font-weight: 400; line-height: 24px; color: ${BLUE_FRANCE}; text-decoration: underline;`;
 const buildFooter = (mission: MissionContent, withDetailsLink: boolean) => {
   const logo =
     mission.publisherName && mission.publisherLogo
@@ -81,7 +83,7 @@ const buildFooter = (mission: MissionContent, withDetailsLink: boolean) => {
       : "";
   const name = `<td style="vertical-align: middle;"><div style="overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-family: ${FONT_FAMILY}; font-size: 14px; line-height: 24px; color: #666666;">${preventAutoLink(escapeBrevoHtml(mission.publisherName))}</div></td>`;
   const detailsLink = withDetailsLink
-    ? `<td width="${DETAILS_LINK_WIDTH}" align="right" style="width: ${DETAILS_LINK_WIDTH}px; vertical-align: middle; text-align: right; white-space: nowrap;"><a href="${mission.url}" style="font-family: ${FONT_FAMILY}; font-size: 16px; font-weight: 400; line-height: 24px; color: ${BLUE_FRANCE}; text-decoration: underline;">Détails&nbsp;&rarr;</a></td>`
+    ? `<td width="${DETAILS_LINK_WIDTH}" align="right" style="width: ${DETAILS_LINK_WIDTH}px; vertical-align: middle; text-align: right; white-space: nowrap;"><a href="${mission.url}" style="${LINK_STYLE}">Détails&nbsp;&rarr;</a></td>`
     : "";
   return `
         <table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation" style="table-layout: fixed;">
@@ -93,19 +95,19 @@ const buildFooter = (mission: MissionContent, withDetailsLink: boolean) => {
 
 const CARD_STYLE = `table-layout: fixed; border-collapse: separate; background: #ffffff; border: 1px solid #dddddd; font-family: ${FONT_FAMILY};`;
 
-// Mission sauvegardée (cœur) : grande carte avec lieu, rythme et indemnité. Pas de lien « Détails » : le bouton
-// du template, juste en dessous, pointe déjà vers la mission.
+// Mission sauvegardée (cœur) : grande carte avec lieu, rythme et indemnité, terminée par le lien « Voir la mission → ».
+// L'encadré (image, titre) et ce lien pointent tous deux vers la mission, avec un email_link différent (buttonUrl).
 const SAVED_MISSION_IMAGE_WIDTH = 534;
 const SAVED_MISSION_IMAGE_HEIGHT = 200;
 
 // Chaque tag porte 8 px d'espacement en dessous : l'espace qui suit les tags est réduit d'autant.
-export const buildSavedMissionContentHtml = (mission: MissionContent) => {
+export const buildSavedMissionContentHtml = (mission: MissionContent, buttonUrl: string) => {
   const hasTags = mission.tags.length > 0;
   const spaceAfterContent = hasTags ? 8 : 16;
   const footer = mission.publisherName
     ? `
     <tr>
-      <td style="padding: ${spaceAfterContent}px 24px 24px;">${buildFooter(mission, false)}
+      <td style="padding: ${spaceAfterContent}px 24px 0;">${buildFooter(mission, false)}
       </td>
     </tr>`
     : "";
@@ -113,12 +115,15 @@ export const buildSavedMissionContentHtml = (mission: MissionContent) => {
   <table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation" style="${CARD_STYLE}">
     ${buildImageRow(mission, SAVED_MISSION_IMAGE_WIDTH, SAVED_MISSION_IMAGE_HEIGHT)}
     <tr>
-      <td style="padding: 16px 24px ${mission.publisherName ? 0 : spaceAfterContent + 8}px; vertical-align: top;">
+      <td style="padding: 16px 24px 0; vertical-align: top;">
         ${mission.domainLabel ? `<div style="margin-bottom: 8px;">${buildDomainTag(mission.domainLabel)}</div>` : ""}
-        ${buildTitle(mission.title, 20, 28)}
+        ${buildTitle(mission.title, mission.url, 20, 28)}
         ${hasTags ? `<div style="margin-top: 16px;">${buildTags(mission.tags)}</div>` : ""}
       </td>
     </tr>${footer}
+    <tr>
+      <td style="padding: ${mission.publisherName ? 16 : spaceAfterContent}px 24px 24px;"><a href="${buttonUrl}" style="${LINK_STYLE}">Voir la mission&nbsp;&rarr;</a></td>
+    </tr>
   </table>`;
 };
 
@@ -137,7 +142,7 @@ export const buildListMissionCardHtml = (mission: MissionContent) => `
       <td height="${LIST_MISSION_CONTENT_HEIGHT}" style="height: ${LIST_MISSION_CONTENT_HEIGHT}px; padding: 12px 16px 0; vertical-align: top;">
         <div style="height: ${LIST_MISSION_CONTENT_HEIGHT}px; overflow: hidden;">
           <div style="height: 24px; margin-bottom: 8px; overflow: hidden;">${mission.domainLabel ? buildDomainTag(mission.domainLabel) : "&nbsp;"}</div>
-          ${buildTitle(mission.title, 16, 24)}
+          ${buildTitle(mission.title, mission.url, 16, 24)}
           <div style="margin-top: 16px;">${buildTags(mission.tags)}</div>
         </div>
       </td>
