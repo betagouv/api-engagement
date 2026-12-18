@@ -8,7 +8,6 @@ import { DemarcheSimplifieeFieldType } from "@/db/core";
 import { FORBIDDEN, INVALID_BODY, INVALID_PARAMS, NOT_FOUND, RESSOURCE_ALREADY_EXIST, captureException } from "@/error";
 import { requireDirectPublisherAccess, requirePublisherRelationAccess } from "@/middlewares/authorization";
 import { ipRateLimiter } from "@/middlewares/rate-limit";
-import missionRepository from "@/repositories/mission";
 import { PublisherDiffusionPartnerNotFoundError, PublisherExpectedApplicationsRequiredError, PublisherNotFoundError, publisherService } from "@/services/publisher";
 import publisherDiffusionRuleService from "@/services/publisher-diffusion-rule";
 import { OBJECT_ACL, putObject } from "@/services/s3";
@@ -85,20 +84,9 @@ router.post("/search", passport.authenticate(["user", "admin"], { session: false
 
     const { data, total } = await publisherService.findPublishersWithCount(filters);
 
-    let missionCounts = new Map<string, number>();
-    if (body.data.withMissionCount && data.length) {
-      const rows = await missionRepository.groupBy(["publisherId"], { publisherId: { in: data.map((publisher) => publisher.id) }, deletedAt: null, statusCode: "ACCEPTED" });
-      missionCounts = new Map(rows.map((row: any) => [row.publisherId, row._count]));
-    }
+    const publicPublishers = data.map((publisher) => publisherService.toPublicPublisher(publisher));
 
-    return res.status(200).send({
-      ok: true,
-      data: data.map((publisher) => {
-        const publicPublisher = publisherService.toPublicPublisher(publisher);
-        return body.data.withMissionCount ? { ...publicPublisher, missionCount: missionCounts.get(publisher.id) ?? 0 } : publicPublisher;
-      }),
-      total,
-    });
+    return res.status(200).send({ ok: true, data: body.data.withMissionCount ? await publisherService.withMissionCounts(publicPublishers) : publicPublishers, total });
   } catch (error) {
     next(error);
   }
