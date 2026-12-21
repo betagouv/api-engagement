@@ -2741,7 +2741,7 @@ dept,name,street,postalCode,city,lat,lon
 45,Marcilly-en-Villette,250 rue Henry Deschamps,45240,Marcilly-en-Villette,47.766604,2.024425
 45,Menestreau-en-Villette,395 route de Saint-Martin,45240,Ménestreau-en-Villette,47.702325,2.024924
 45,Meung-sur-Loire,55 rue de Châteaudun,45130,Meung-sur-Loire,47.830980,1.681872
-45,Montargis,28 rue du Maréchal de Lattre de Tassigny,45701,Villemandeur,47.973758,2.712243
+45,Montargis,28 rue du Maréchal de Lattre de Tassigny,45700,Villemandeur,47.973758,2.712243
 45,Montcresson,2 Chemin du Canal,45700,Montcresson,47.907593,2.808340
 45,Neuville-aux-Bois,1 Rue des Mitouflets,45170,Neuville-aux-Bois,48.063340,2.045448
 45,Nogent-sur-Vernisson,104 rue Georges Bannery,45290,Nogent-sur-Vernisson,47.854998,2.740201
@@ -2770,8 +2770,8 @@ dept,name,street,postalCode,city,lat,lon
 45,Tavers,7 bis rue Menneret,45190,Tavers,47.756560,1.607066
 45,Trainou,Rue Motte Moreau,45470,Traînou,47.977033,2.100840
 45,Valclery,53 rue de la Croix Ferra,45320,Chantecoq,48.055333,2.972558
-45,Varennes-Changy,15 Route de Lorris,45920,Varennes-Changy,47.865593,2.657296
-45,Vennecy,5 Rue de Maison Rouge,45460,Vennecy,47.789339,2.372239
+45,Varennes-Changy,15 Route de Lorris,45290,Varennes-Changy,47.865593,2.657296
+45,Vennecy,5 Rue de Maison Rouge,45760,Vennecy,47.954607,2.054482
 45,Vienne-Tigy,20 Rue de Sologne,45510,Tigy,47.793371,2.198057
 45,Vitry-aux-Loges,Rue de l’égalité,45530,Vitry-aux-Loges,47.940125,2.265439
 46,Centre d'incendie et de secours de Bagnac-sur-Célé,10 Avenue du Quercy,46270,Bagnac-sur-Célé,44.665171,2.156037
@@ -5228,7 +5228,7 @@ dept,name,street,postalCode,city,lat,lon
 83,Cotignac,Rue Saint Jean,83570,Cotignac,43.526464,6.151020
 83,Cuers,Chemin du Pouverel,83390,Cuers,43.236394,6.084723
 83,Gareoult,4 Impasse Emile Zola,83136,Garéoult,43.332478,6.056660
-83,Ginasservis,Place Rene Cassin,83560,Ginasservis,43.607932,5.757227
+83,Ginasservis,Place Rene Cassin,83560,Ginasservis,43.669432,5.849416
 83,Gonfaron,Chemin de Repenti,83590,Gonfaron,43.323626,6.295030
 83,Hyeres,113 Chemin de la Source,83400,Hyères,43.110864,6.113180
 83,La Londe les Maures,Avenue du Docteur Alfred Henry,83250,La Londe-les-Maures,43.144638,6.239398
@@ -5240,7 +5240,7 @@ dept,name,street,postalCode,city,lat,lon
 83,Plan D´aups,Chemin de la Peyriere,83640,Plan-d'Aups-Sainte-Baume,43.330142,5.714411
 83,Pourrieres,Chemin de la Halte,83910,Pourrières,43.496424,5.733184
 83,Puget Ville,Route de Rocbaron,83390,Puget-Ville,43.290345,6.134053
-83,Rians,Avenue Franklin Roosevelt,83820,Rians,43.607932,5.757227
+83,Rians,Avenue Franklin Roosevelt,83560,Rians,43.607932,5.757227
 83,Saint Maximin,456 Chemin du Moulin,83470,Saint-Maximin-la-Sainte-Baume,43.455718,5.871350
 83,Saint Zacharie,Avenue Paul Gaimard,83640,Saint-Zacharie,43.387483,5.706645
 83,Tourves,Rue Rouguiere,83170,Tourves,43.406915,5.931174
@@ -5255,7 +5255,7 @@ dept,name,street,postalCode,city,lat,lon
 83,Grimaud,D14,83310,Grimaud,43.268526,6.535301
 83,La Garde Freinet,53 Chemin du Debat,83680,La Garde-Freinet,43.314535,6.470402
 83,Le Muy,171 Avenue Sainte Anne,83490,Le Muy,43.472734,6.564352
-83,Le Rayol Canadel,Avenue du Colonel Bouvet,83630,Rayol-Canadel-sur-Mer,43.160834,6.467344
+83,Le Rayol Canadel,Avenue du Colonel Bouvet,83820,Rayol-Canadel-sur-Mer,43.160834,6.467344
 83,Les Adrets,Rd837,83600,Les Adrets-de-l'Estérel,43.530110,6.821205
 83,Les Arcs sur Argens,Boulevard de la Liberte,83460,Les Arcs,43.462405,6.485631
 83,Lorgues,110 Route de Sauveclare,83510,Lorgues,43.493231,6.369608
@@ -5390,7 +5390,7 @@ dept,name,street,postalCode,city,lat,lon
 85,Barbatre,Rue des Sapeurs-Pompiers,85630,Barbâtre,46.942637,-2.178238
 85,Beauvoir sur Mer,Rue des Tamaris,85230,Beauvoir-sur-Mer,46.910931,-2.045906
 85,Bouin,Boulevard de la Reynerie,85230,Bouin,46.973975,-1.991534
-85,Brem sur Mer,22 Rue du Moulin,85017,Brem-sur-Mer,46.610101,-1.826780
+85,Brem sur Mer,22 Rue du Moulin,85470,Brem-sur-Mer,46.610101,-1.826780
 85,Challans,75 Boulevard Albert Schweitzer,85300,Challans,46.837666,-1.883957
 85,Champ Saint Pere,13 Place du Pigre,85540,Le Champ-Saint-Père,46.506927,-1.349144
 85,Coex,2 Rue des Aveneaux,85220,Coëx,46.693685,-1.765991
