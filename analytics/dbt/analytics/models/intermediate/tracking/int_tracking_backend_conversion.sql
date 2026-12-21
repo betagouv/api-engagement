@@ -1,7 +1,9 @@
 -- Réconciliation backend d'une session quiz (`user_scoring_id`) : clics
--- sortants trackés côté `stat_event` (porteurs de
--- `custom_attributes.user_scoring_id`) et candidatures (`apply`) rattachées à
--- ces clics via `click_id`. Grain : une ligne par `quiz_session_id`.
+-- sortants lus dans les marts `click`, `apply` et `click_pde_attrs` (déjà
+-- construits par le run), pour ne plus parcourir `stat_event` à chaque
+-- exécution (porteurs de `custom_attributes.user_scoring_id`) et candidatures
+-- (`apply`) rattachées à ces clics via `click_id`. Grain : une ligne par
+-- `quiz_session_id`.
 with backend_clicks as (
   select
     c.stat_event_id,
@@ -9,9 +11,9 @@ with backend_clicks as (
     c.created_at as clicked_at,
     c.mission_id,
     c.source as click_channel
-  from {{ ref('stg_stat_event__click') }} as c
-  inner join {{ ref('click_pde_attrs') }} as pde
-    on c.stat_event_id = pde.click_id
+  from {{ ref('click_pde_attrs') }} as pde
+  inner join {{ ref('click') }} as c
+    on pde.click_id = c.stat_event_id
   where
     not c.is_bot
     and pde.user_scoring_id is not null
@@ -22,7 +24,7 @@ applies as (
     bc.quiz_session_id,
     a.stat_event_id as apply_id,
     a.created_at as applied_at
-  from {{ ref('stg_stat_event__apply') }} as a
+  from {{ ref('apply') }} as a
   inner join backend_clicks as bc on a.click_id = bc.stat_event_id
 ),
 
