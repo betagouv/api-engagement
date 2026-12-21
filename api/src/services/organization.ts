@@ -1,4 +1,5 @@
 import { randomBytes } from "crypto";
+import { isDeepStrictEqual } from "node:util";
 
 import { Prisma } from "@/db/core";
 import { organizationRepository } from "@/repositories/organization";
@@ -460,12 +461,7 @@ export const organizationService = (() => {
     });
   };
 
-  const bulkUpsertByRna = async (records: OrganizationUpsertInput[], options: { chunkSize?: number } = {}): Promise<void> => {
-    if (!records.length) {
-      return;
-    }
-
-    // Deduplicate by RNA to avoid multiple upserts with the same unique key inside a transaction
+  const bulkUpsertByRna = async (records: OrganizationUpsertInput[], options: { chunkSize?: number } = {}): Promise<number> => {
     const byRna = new Map<string, OrganizationUpsertInput>();
     for (const record of records) {
       const rna = normalizeOptionalString(record.rna);
@@ -474,39 +470,53 @@ export const organizationService = (() => {
       }
       byRna.set(rna, { ...record, rna });
     }
-    if (!byRna.size) {
-      return;
-    }
+    let written = 0;
+    const validRecords = Array.from(byRna.values()).filter((record) => {
+      if (record.title?.trim()) {
+        return true;
+      }
+      console.warn(`[OrganizationUpsert] Skipping record with RNA=${record.rna}: Organization title is required`);
+      return false;
+    });
 
-    const chunkSize = options.chunkSize ?? 10;
-    const chunkedRecords = chunk(Array.from(byRna.values()), chunkSize);
-    for (const chunkRecords of chunkedRecords) {
-      for (const record of chunkRecords) {
-        try {
-          const normalizedRna = normalizeOptionalString(record.rna);
-          const normalizedSiret = normalizeOptionalString(record.siret);
-          const normalizedSiren = normalizeOptionalString(record.siren);
-          const normalizedShortTitle = normalizeOptionalString(record.shortTitle);
-          await organizationRepository.upsert({
-            where: { rna: record.rna as string },
-            create: mapCreateInput(record),
-            update: {
-              ...mapUpdateInput(record),
-              searchText: buildOrganizationSearchText({
-                title: record.title,
-                shortTitle: normalizedShortTitle,
-                rna: normalizedRna,
-                siret: normalizedSiret,
-                siren: normalizedSiren,
-              }),
-            },
-          });
-        } catch (error) {
-          // Skip invalid records while logging the issue to keep the batch moving
-          console.warn(`[OrganizationUpsert] Skipping record with RNA=${record.rna}:`, error);
+    for (const batch of chunk(validRecords, options.chunkSize ?? 1000)) {
+      const current = await organizationRepository.findMany({ where: { rna: { in: batch.map(({ rna }) => rna) } } });
+      const currentByRna = new Map(current.map((organization) => [organization.rna, organization]));
+      const existing = batch.filter(({ rna }) => currentByRna.has(rna));
+      const missing = batch.filter(({ rna }) => !currentByRna.has(rna));
+
+      if (missing.length) {
+        const { count } = await organizationRepository.createMany({ data: missing.map(mapCreateInput), skipDuplicates: true });
+        written += count;
+        if (count < missing.length) {
+          // Un autre import a pu créer ces fiches entre la lecture et l'insertion.
+          const concurrent = await organizationRepository.findMany({ where: { rna: { in: missing.map(({ rna }) => rna) } } });
+          for (const organization of concurrent) {
+            currentByRna.set(organization.rna, organization);
+          }
+          existing.push(...missing);
         }
       }
+
+      const updates: Prisma.OrganizationUpsertArgs[] = [];
+      for (const record of existing) {
+        const stored = currentByRna.get(record.rna);
+        const update = { ...mapUpdateInput(record), searchText: buildOrganizationSearchText(record) };
+        const changes = Object.entries(update).filter(([field, value]) => field !== "syncAt" && !isDeepStrictEqual(stored?.[field as keyof NonNullable<typeof stored>], value));
+        if (!stored || changes.length) {
+          updates.push({
+            where: { rna: record.rna },
+            create: mapCreateInput(record),
+            update: { ...Object.fromEntries(changes), updatedAt: update.updatedAt, syncAt: update.syncAt },
+          });
+        }
+      }
+      for (const group of chunk(updates, 8)) {
+        await Promise.all(group.map((update) => organizationRepository.upsert(update)));
+        written += group.length;
+      }
     }
+    return written;
   };
 
   const findOrganizationsByExportBacklog = async (limit: number, afterId?: string | null): Promise<OrganizationExportCandidate[]> => {
