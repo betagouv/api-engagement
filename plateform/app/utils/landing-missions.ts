@@ -56,10 +56,6 @@ export const FILTER_TYPES: Record<LandingFilterKey, MissionsFilterType> = {
 
 export const getSelectedValues = (searchParams: URLSearchParams, key: LandingFilterKey): string[] => searchParams.getAll(key);
 
-// Filtres cochés dans l'URL, au format du tracking (ex. ["dispositif:service_civique"]).
-export const getActiveFilters = (searchParams: URLSearchParams, keys: LandingFilterKey[]): string[] =>
-  keys.flatMap((key) => getSelectedValues(searchParams, key).map((value) => `${FILTER_TYPES[key]}:${value}`));
-
 // Ordre de la liste, lu sur les paramètres envoyés à l'API : distance (localisation), emplacements (sans filtre) ou date.
 export const getListOrder = (filters: MissionBrowseFilters): MissionListOrder => {
   if (filters.lat !== undefined && filters.lon !== undefined) return "distance";
@@ -96,8 +92,18 @@ export const getDiversitySlots = (dispositifs?: string[] | null, priority: SlotP
   }));
 };
 
+// Valeurs de l'URL réellement appliquées : un filtre sur un critère du périmètre le restreint, sans jamais en sortir.
+const getAppliedValues = (searchParams: URLSearchParams, key: LandingFilterKey, include: LandingMissionsConfig["include"]): string[] => {
+  const scope = include?.[key];
+  return getSelectedValues(searchParams, key).filter((value) => !scope || [scope].flat().includes(value));
+};
+
+// Filtres appliqués à la liste, au format du tracking (ex. ["dispositif:service_civique"]).
+export const getActiveFilters = (searchParams: URLSearchParams, { filters, include }: Pick<LandingMissionsConfig, "filters" | "include">): string[] =>
+  filters.flatMap((key) => getAppliedValues(searchParams, key, include).map((value) => `${FILTER_TYPES[key]}:${value}`));
+
 // Paramètres de `/missions/browse` pour une landing : seuls les filtres affichés sont lus dans l'URL,
-// la liste est triée par date. Un filtre sur un critère du périmètre le restreint, sans jamais en sortir.
+// la liste est triée par date.
 export const buildLandingBrowseFilters = (searchParams: URLSearchParams, config: LandingMissionsConfig): MissionBrowseFilters => {
   const page = getPage(searchParams);
   const filters: MissionBrowseFilters = {
@@ -109,8 +115,7 @@ export const buildLandingBrowseFilters = (searchParams: URLSearchParams, config:
   };
   let hasSelection = false;
   for (const key of config.filters) {
-    const scope = config.include?.[key];
-    const values = getSelectedValues(searchParams, key).filter((value) => !scope || [scope].flat().includes(value));
+    const values = getAppliedValues(searchParams, key, config.include);
     if (values.length) {
       filters[key] = values;
       hasSelection = true;

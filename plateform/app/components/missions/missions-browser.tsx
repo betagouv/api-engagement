@@ -403,7 +403,7 @@ export default function MissionsBrowser({
                         // Place visuelle dans la page : la carte d'alertes occupe un emplacement de la page 1.
                         positionInPage: index + 1 + (alertCard && page === 1 && index > alertCardAfterIndex ? 1 : 0),
                         listOrder,
-                        activeFilters: getActiveFilters(searchParams, filters),
+                        activeFilters: getActiveFilters(searchParams, { filters, include }),
                       })
                     }
                     tags={buildMissionBrowseTags(mission)}

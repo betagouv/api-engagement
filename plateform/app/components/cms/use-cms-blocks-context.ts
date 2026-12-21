@@ -35,7 +35,7 @@ export function useCmsBlocksContext(origin: string, content: Content, data: Data
     // Filtres de la liste de missions déjà cochés à l'arrivée (URL partagée) ; ceux cochés ensuite relèvent de missions_filter.applied.
     const browserBlock = content.blocks.find((block) => block.__component === "blocks.missions-browser");
     const activeFilters =
-      browserBlock?.__component === "blocks.missions-browser" ? getActiveFilters(new URLSearchParams(search), getLandingMissionsConfig(browserBlock).filters) : undefined;
+      browserBlock?.__component === "blocks.missions-browser" ? getActiveFilters(new URLSearchParams(search), getLandingMissionsConfig(browserBlock)) : undefined;
     trackPageViewed({ pageName: landing, activeFilters, filtersPreselected: activeFilters ? activeFilters.length > 0 : undefined });
   }, [origin, landing]);
 

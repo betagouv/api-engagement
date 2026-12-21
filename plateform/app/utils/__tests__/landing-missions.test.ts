@@ -210,6 +210,16 @@ describe("getListOrder", () => {
 describe("getActiveFilters", () => {
   it("liste les filtres de l'URL au format du tracking, en ignorant les autres paramètres", () => {
     const params = new URLSearchParams("dispositif=benevolat&dispositif=service_civique&departmentCode=75&page=2&utm_source=x");
-    expect(getActiveFilters(params, ["departmentCode", "dispositif", "tranche_age"])).toEqual(["departement:75", "dispositif:benevolat", "dispositif:service_civique"]);
+    expect(getActiveFilters(params, { filters: ["departmentCode", "dispositif", "tranche_age"] })).toEqual([
+      "departement:75",
+      "dispositif:benevolat",
+      "dispositif:service_civique",
+    ]);
+  });
+
+  it("écarte les valeurs hors du périmètre du bloc, comme la recherche", () => {
+    const config = getLandingMissionsConfig({ dispositifs: ["benevolat", "service_civique"] });
+    const params = new URLSearchParams("dispositif=service_civique&dispositif=reserve_armees");
+    expect(getActiveFilters(params, config)).toEqual(["dispositif:service_civique"]);
   });
 });

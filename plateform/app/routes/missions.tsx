@@ -49,7 +49,7 @@ export default function MissionsPage() {
     if (pageViewedFired.current) return;
     pageViewedFired.current = true;
     // Filtres actifs au chargement (issus de l'URL, ex. arrivée depuis une landing pré-filtrée sur les mineurs).
-    const activeFilters = getActiveFilters(searchParams, MISSIONS_CONFIG.filters);
+    const activeFilters = getActiveFilters(searchParams, MISSIONS_CONFIG);
     trackPageViewed({ pageName: "missions_list", activeFilters, filtersPreselected: activeFilters.length > 0 });
   }, []);
 
