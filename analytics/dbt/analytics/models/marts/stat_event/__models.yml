@@ -391,3 +391,8 @@ models:
         description: >
           Quiz d'origine, nul pour un envoi sans quiz (cœur ou fiche mission hors
           résultats).
+      - name: email_link
+        description: >
+          Zone de clic dans l'email transactionnel, hors UTM et non transmise à l'annonceur :
+          `carte-mission` ou `bouton-voir-mission` (mission gardée), `carte-mission-1` à `carte-mission-6`
+          (sélection de missions). Vide avant décembre 2026.

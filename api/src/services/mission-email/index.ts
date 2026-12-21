@@ -23,7 +23,16 @@ import {
 import { getMissionCardTag, TAXONOMY } from "@engagement/taxonomy";
 
 import { buildAnswersContentHtml, buildListMissionCardsParams, buildSavedMissionContentHtml, type MissionContent } from "./mission-content";
-import { addMissionEmailTracking, getMissionEmailUtms, MISSIONS_LISTING_CAMPAIGN, SINGLE_MISSION_CAMPAIGN, type MissionEmailCampaign } from "./tracking";
+import {
+  addMissionEmailTracking,
+  getMissionEmailUtms,
+  MISSION_BUTTON_LINK,
+  MISSION_CARD_LINK,
+  MISSIONS_LISTING_CAMPAIGN,
+  SINGLE_MISSION_CAMPAIGN,
+  type MissionEmailCampaign,
+  type MissionEmailLink,
+} from "./tracking";
 
 const USER_SCORING_EMAIL_MISSION_LIMIT = 6;
 
@@ -295,20 +304,17 @@ export const sendMissionEmail = async (input: SendMissionEmailRequest): Promise<
     return { status: "skipped", reason: getMissionEmailSkipReason(input.missionIds) };
   }
 
-  const missions = missionItems.map((mission) => ({
-    ...mission,
-    url: addMissionEmailTracking(new URL(mission.url), campaign),
-  }));
-
-  // Une seule mission demandée (cœur d'une carte, fiche mission) : grande carte, et le CTA « Découvrir la mission »
-  // du template pointe vers la mission. Sinon : la sélection de résultats en grille.
+  // Une seule mission demandée (cœur d'une carte, fiche mission) : grande carte, dont l'encadré et le bouton
+  // « Voir la mission » pointent vers la mission avec un email_link distinct. Sinon : la sélection de résultats en grille.
   if (singleMission) {
-    const [mission] = missions;
+    const [missionItem] = missionItems;
+    const mission = { ...missionItem, url: addMissionEmailTracking(new URL(missionItem.url), campaign, MISSION_CARD_LINK) };
+    const missionButtonUrl = addMissionEmailTracking(new URL(missionItem.url), campaign, MISSION_BUTTON_LINK);
     const savedResult = await sendTemplate(TEMPLATE_IDS.TTM_MISSION_SAVED, {
       emailTo: [input.email],
       params: {
-        contentHtml: buildSavedMissionContentHtml(mission),
-        missionUrl: mission.url,
+        contentHtml: buildSavedMissionContentHtml(mission, missionButtonUrl),
+        missionUrl: missionButtonUrl,
         missionTitle: mission.title,
         publisherName: mission.publisherName,
       },
@@ -317,6 +323,12 @@ export const sendMissionEmail = async (input: SendMissionEmailRequest): Promise<
     await recordEmailRequest(input, campaign, requestedAt, savedResult.ok ? "sent" : "failed");
     return savedResult.ok ? { status: "sent" } : { status: "failed" };
   }
+
+  // Chaque carte porte son numéro (carte-mission-1 à carte-mission-6) pour distinguer les clics selon la position.
+  const missions = missionItems.map((mission, index) => ({
+    ...mission,
+    url: addMissionEmailTracking(new URL(mission.url), campaign, `carte-mission-${index + 1}` as MissionEmailLink),
+  }));
 
   // Les réponses neutres (« peu importe », « une cause qui me tient à cœur »…) ne sont pas enregistrées : elles ne sont pas rappelées.
   const answers = buildQuizAnswers(emailContext?.geo?.address ?? null, scoringValues);

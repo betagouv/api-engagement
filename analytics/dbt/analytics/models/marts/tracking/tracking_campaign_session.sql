@@ -141,7 +141,10 @@ select
   end as visit_key,
   a.campaign_key is not null as is_from_campaign,
   {{ acquisition_channel(
-    'a.landing_referring_domain', 'a.campaign_key is not null'
+    'a.landing_referring_domain',
+    'a.campaign_key is not null',
+    'a.utm_source',
+    'a.utm_medium'
   ) }} as acquisition_channel,
   a.is_cookieless,
   a.device_type,

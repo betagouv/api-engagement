@@ -14,9 +14,19 @@ const mission = (overrides: Partial<MissionContent> = {}): MissionContent => ({
   ...overrides,
 });
 
+const BUTTON_URL = "https://example.com/missions/mission-1?utm_content=bouton-voir-mission";
+
 describe("buildSavedMissionContentHtml", () => {
+  it("relie l'encadré à la mission et le lien « Voir la mission » à son URL dédiée", () => {
+    const html = buildSavedMissionContentHtml(mission({ imageUrl: "https://example.com/image.png" }), BUTTON_URL);
+
+    expect(html.match(/<a href="https:\/\/example.com\/missions\/mission-1"/g)).toHaveLength(2);
+    expect(html).toContain(`<a href="${BUTTON_URL}"`);
+    expect(html).toContain("Voir la mission&nbsp;&rarr;</a>");
+  });
+
   it("affiche l'image sans surimpression et le tag domaine sous l'image", () => {
-    const html = buildSavedMissionContentHtml(mission({ imageUrl: "https://example.com/image.png" }));
+    const html = buildSavedMissionContentHtml(mission({ imageUrl: "https://example.com/image.png" }), BUTTON_URL);
 
     expect(html).toContain('<img src="https://images.weserv.nl/?url=https%3A%2F%2Fexample.com%2Fimage.png&w=1068&h=400&fit=cover"');
     expect(html).not.toContain("background-image");
@@ -24,22 +34,22 @@ describe("buildSavedMissionContentHtml", () => {
   });
 
   it("affiche le titre en bleu France et les tags gris, sans lien « Détails »", () => {
-    const html = buildSavedMissionContentHtml(mission());
+    const html = buildSavedMissionContentHtml(mission(), BUTTON_URL);
 
-    expect(html).toMatch(/color: #000091;">Mission de test<\/div>/);
+    expect(html).toMatch(/color: #000091; text-decoration: none;">Mission de test<\/a><\/div>/);
     expect(html).toContain('background: #eeeeee; color: #161616;">Paris</span>');
     expect(html).toContain(">620\u00a0€ par mois</span>");
     expect(html).not.toContain("Détails");
   });
 
   it("n'affiche ni logo ni nom sans annonceur", () => {
-    const html = buildSavedMissionContentHtml(mission({ publisherName: "" }));
+    const html = buildSavedMissionContentHtml(mission({ publisherName: "" }), BUTTON_URL);
 
     expect(html).not.toContain("example.com%2Flogo.png");
   });
 
   it("encode les champs textuels et empêche la détection de lien sur le nom de l'annonceur", () => {
-    const html = buildSavedMissionContentHtml(mission({ title: "{{7*7}} <b>", tags: ["<i>"], publisherName: "JeVeuxAider.gouv.fr" }));
+    const html = buildSavedMissionContentHtml(mission({ title: "{{7*7}} <b>", tags: ["<i>"], publisherName: "JeVeuxAider.gouv.fr" }), BUTTON_URL);
 
     expect(html).toContain("&#123;&#123;7*7&#125;&#125; &lt;b&gt;");
     expect(html).toContain("&lt;i&gt;");
@@ -52,8 +62,8 @@ describe("buildListMissionCardsParams", () => {
     const params = buildListMissionCardsParams([mission({ title: "Première" }), mission({ title: "Deuxième" })]);
 
     expect(Object.keys(params)).toEqual(["mission1", "mission2"]);
-    expect(params.mission1).toContain(">Première</div>");
-    expect(params.mission2).toContain(">Deuxième</div>");
+    expect(params.mission1).toContain(">Première</a></div>");
+    expect(params.mission2).toContain(">Deuxième</a></div>");
   });
 
   it("donne la même hauteur à toutes les cartes, quel que soit le contenu", () => {

@@ -43,7 +43,8 @@ select
   nullif(s.attrs ->> 'utm_source', '') as utm_source,
   nullif(s.attrs ->> 'utm_medium', '') as utm_medium,
   nullif(s.attrs ->> 'utm_content', '') as utm_content,
-  nullif(s.attrs ->> 'utm_campaign', '') as utm_campaign
+  nullif(s.attrs ->> 'utm_campaign', '') as utm_campaign,
+  nullif(s.attrs ->> 'email_link', '') as email_link
 from src as s
 where
   nullif(s.attrs ->> 'user_scoring_id', '') is not null

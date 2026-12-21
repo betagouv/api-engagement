@@ -235,18 +235,46 @@ export async function getCmsArticleList({ tag, page }: { tag?: string; page: num
 
 type PublishedArticle = { slug: string; updatedAt: string; noindex: boolean; tags: CmsTag[] };
 
-// Tous les articles publiés (slug, date, noindex, tags) : alimente les filtres de /actualites et le sitemap. Parcourt les pages de l'API
-// (plafonnée à 100). ponytail : coût proportionnel au nombre d'articles, amorti par le cache de 60 s ; un point d'accès dédié du CMS si le blog dépasse quelques centaines d'articles.
+// Entrée CMS du sitemap. `title` est renseigné pour celles que le plan du site liste aussi.
+export type CmsSitemapUrl = { path: string; lastmod: string; title?: string };
+
+const day = (entry: { updatedAt: string }) => entry.updatedAt.slice(0, 10);
+// Dernière modification d'un ensemble (les dates ISO se comparent comme du texte).
+const latestDay = (entries: { updatedAt: string }[]) => entries.map(day).sort().at(-1)!;
+
+// Toutes les entrées publiées d'une collection, en parcourant les pages de l'API (plafonnée à 100).
+// ponytail : coût proportionnel au nombre d'entrées, amorti par le cache de 60 s ; un point d'accès dédié du CMS au-delà de quelques centaines.
+async function fetchAllPublished<T>(endpoint: CmsEndpoint, query: string): Promise<T[]> {
+  const entries: T[] = [];
+  for (let page = 1; ; page++) {
+    const { body } = await getJson<{ data: T[]; meta: { pagination: { pageCount: number } } }>(
+      `${endpoint}?status=published&${query}&pagination[page]=${page}&pagination[pageSize]=100`,
+    );
+    entries.push(...(body?.data ?? []));
+    if (page >= (body?.meta.pagination.pageCount ?? 0)) return entries;
+  }
+}
+
+// Tous les articles publiés (slug, date, noindex, tags) : alimente les filtres de /actualites et le sitemap.
 async function getPublishedArticles(): Promise<PublishedArticle[]> {
-  return cachedRead("published", async () => {
-    const articles: PublishedArticle[] = [];
-    for (let page = 1; ; page++) {
-      const query = `status=published&fields[0]=slug&fields[1]=updatedAt&fields[2]=noindex&populate[tags][fields][0]=name&populate[tags][fields][1]=slug&pagination[page]=${page}&pagination[pageSize]=100`;
-      const { body } = await getJson<{ data: PublishedArticle[]; meta: { pagination: { pageCount: number } } }>(`articles?${query}`);
-      articles.push(...(body?.data ?? []));
-      if (page >= (body?.meta.pagination.pageCount ?? 0)) return articles;
-    }
-  });
+  return cachedRead("published", () =>
+    fetchAllPublished<PublishedArticle>("articles", "fields[0]=slug&fields[1]=updatedAt&fields[2]=noindex&populate[tags][fields][0]=name&populate[tags][fields][1]=slug"),
+  );
+}
+
+type PublishedPage = { title: string; slug: string; updatedAt: string; noindex: boolean };
+
+// Pages du CMS (/<slug>) hors noindex, par titre. Panne du CMS : aucune.
+export async function getCmsPageSitemapUrls(): Promise<CmsSitemapUrl[]> {
+  if (!CMS_API_TOKEN) return [];
+  try {
+    const pages = await cachedRead("published-pages", () =>
+      fetchAllPublished<PublishedPage>("pages", "sort=title:asc&fields[0]=title&fields[1]=slug&fields[2]=updatedAt&fields[3]=noindex"),
+    );
+    return pages.filter((page) => !page.noindex).map((page) => ({ path: `/${page.slug}`, title: page.title, lastmod: day(page) }));
+  } catch {
+    return [];
+  }
 }
 
 // Catégories à afficher : celles d'au moins un article publié, par ordre alphabétique. Panne du CMS : aucune (la liste reste servie).
@@ -260,20 +288,20 @@ export async function getCmsBlogTags(): Promise<CmsTag[]> {
   }
 }
 
-// Pages du blog pour le sitemap : liste, articles et première page de chaque catégorie, avec leur dernière modification. Panne du CMS : aucune.
-export async function getCmsBlogSitemapUrls(): Promise<{ path: string; lastmod: string }[]> {
+// Pages du blog pour le sitemap : liste (dès qu'un article est publié), première page de chaque catégorie et articles hors noindex. Panne du CMS : aucune.
+export async function getCmsBlogSitemapUrls(): Promise<CmsSitemapUrl[]> {
   if (!CMS_API_TOKEN) return [];
   try {
-    const articles = (await getPublishedArticles()).filter((article) => !article.noindex);
-    const day = (article: PublishedArticle) => article.updatedAt.slice(0, 10);
-    // Dernière modification d'un ensemble d'articles (les dates ISO se comparent comme du texte).
-    const latest = (list: PublishedArticle[]) => list.map(day).sort().at(-1)!;
-    if (articles.length === 0) return [];
-    const byTag = new Map<string, PublishedArticle[]>();
-    for (const article of articles) for (const tag of article.tags) byTag.set(tag.slug, [...(byTag.get(tag.slug) ?? []), article]);
+    const published = await getPublishedArticles();
+    if (published.length === 0) return [];
+    const articles = published.filter((article) => !article.noindex);
+    const byTag = new Map<string, { name: string; list: PublishedArticle[] }>();
+    for (const article of articles) for (const { slug, name } of article.tags) byTag.set(slug, { name, list: [...(byTag.get(slug)?.list ?? []), article] });
     return [
-      { path: "/actualites", lastmod: latest(articles) },
-      ...[...byTag].map(([slug, list]) => ({ path: `/actualites/categorie/${slug}`, lastmod: latest(list) })),
+      { path: "/actualites", lastmod: latestDay(published) },
+      ...[...byTag]
+        .sort(([, a], [, b]) => a.name.localeCompare(b.name, "fr"))
+        .map(([slug, { name, list }]) => ({ path: `/actualites/categorie/${slug}`, title: name, lastmod: latestDay(list) })),
       ...articles.map((article) => ({ path: `/actualites/${article.slug}`, lastmod: day(article) })),
     ];
   } catch {
@@ -322,14 +350,18 @@ export async function getCmsNavigation(): Promise<CmsNavigation | null> {
   }
 }
 
-// Pages des dispositifs pour le sitemap : liste et pages hors noindex, avec leur dernière modification. Panne du CMS : aucune.
-export async function getCmsDispositifSitemapUrls(): Promise<{ path: string; lastmod: string }[]> {
+// Dispositifs pour le sitemap : liste (dès qu'un dispositif est publié) et pages hors noindex. Panne du CMS : aucune.
+export async function getCmsDispositifSitemapUrls(): Promise<CmsSitemapUrl[]> {
   if (!CMS_API_TOKEN) return [];
   try {
-    const dispositifs = (await getCmsDispositifList()).filter((dispositif) => !dispositif.noindex);
+    const dispositifs = await getCmsDispositifList();
     if (dispositifs.length === 0) return [];
-    const days = dispositifs.map((dispositif) => dispositif.updatedAt.slice(0, 10));
-    return [{ path: "/dispositifs", lastmod: [...days].sort().at(-1)! }, ...dispositifs.map((dispositif, i) => ({ path: `/dispositifs/${dispositif.slug}`, lastmod: days[i] }))];
+    return [
+      { path: "/dispositifs", lastmod: latestDay(dispositifs) },
+      ...dispositifs
+        .filter((dispositif) => !dispositif.noindex)
+        .map((dispositif) => ({ path: `/dispositifs/${dispositif.slug}`, title: dispositif.name, lastmod: day(dispositif) })),
+    ];
   } catch {
     return [];
   }
