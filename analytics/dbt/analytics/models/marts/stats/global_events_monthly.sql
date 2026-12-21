@@ -1,14 +1,7 @@
+-- Le modèle recalcule des mois entiers : remplacer aussi les groupes disparus.
 {{ config(
   materialized = 'incremental',
-  unique_key = [
-    'year',
-    'month',
-    'is_all_department',
-    'department',
-    'mission_domain',
-    'mission_type',
-    'type'
-  ],
+  unique_key = ['year', 'month'],
   incremental_strategy = 'delete+insert',
   on_schema_change = 'sync_all_columns'
 ) }}
