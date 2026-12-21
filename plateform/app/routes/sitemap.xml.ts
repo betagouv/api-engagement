@@ -1,21 +1,14 @@
-import { QUIZ_FLOW } from "~/config/quiz-flow";
-import { getCmsBlogSitemapUrls, getCmsDispositifSitemapUrls } from "~/services/cms.server";
+import { STATIC_PAGES } from "~/config/site-pages";
+import { getCmsBlogSitemapUrls, getCmsDispositifSitemapUrls, getCmsPageSitemapUrls } from "~/services/cms.server";
+import { SITE_URL } from "~/utils/seo";
 
-const SITE_URL = "https://trouvetamission.gouv.fr";
-
-// Source unique des pages publiques indexables : ajouter une page ici suffit à la faire apparaître
-// dans le sitemap (pas de fichier XML figé à maintenir en parallèle des routes).
-// Un sitemap ne liste que des pages indexables. Exclus volontairement : steps du quiz après l'entrée, /results/*, /missions (noindex), fiches mission
-// (/missions/:id, sujet SEO à part), pages légales et plan du site (noindex), et toute URL avec filtres (?domaine_engagement=…).
-// Le blog (CMS) s'y ajoute : liste, catégories (première page) et articles, hors articles en noindex ; une catégorie sans article publié est absente.
-// Les dispositifs (CMS) aussi : liste et pages, hors dispositifs en noindex.
-// lastmod : uniquement une vraie date connue, jamais une date bidon commune à toutes les pages.
-// Quiz : on liste directement le premier step du flow actif (pas /quiz, simple redirection), qui suit le flow s'il change.
-const PUBLIC_PAGES: { path: string; lastmod?: string }[] = [{ path: "/" }, { path: QUIZ_FLOW[0].route, lastmod: "2026-11-26" }];
-
+// Un sitemap ne liste que des pages indexables : les pages fixes (cf. config/site-pages) et les contenus du CMS hors noindex
+// (pages, articles, catégories, dispositifs). Décocher « noindex » dans le CMS suffit à y faire apparaître un contenu.
+// Exclus : toute page noindex, les fiches mission (/missions/:id, sujet SEO à part) et les URL avec filtres.
 export async function loader() {
-  const [blogUrls, dispositifUrls] = await Promise.all([getCmsBlogSitemapUrls(), getCmsDispositifSitemapUrls()]);
-  const urls = [...PUBLIC_PAGES, ...blogUrls, ...dispositifUrls]
+  const [pageUrls, blogUrls, dispositifUrls] = await Promise.all([getCmsPageSitemapUrls(), getCmsBlogSitemapUrls(), getCmsDispositifSitemapUrls()]);
+  const staticUrls = STATIC_PAGES.filter((page) => page.sitemap !== false).map(({ path, sitemap, lastmod }) => ({ path: sitemap || path, lastmod }));
+  const urls = [...staticUrls, ...pageUrls, ...blogUrls, ...dispositifUrls]
     .map(({ path, lastmod }) => `  <url>\n    <loc>${SITE_URL}${path}</loc>${lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ""}\n  </url>`)
     .join("\n");
 
