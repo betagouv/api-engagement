@@ -187,8 +187,8 @@ describe("page liste du blog", () => {
       .mockResolvedValueOnce(list([article("a", "2026-11-01T10:00:00.000Z", [actus])], 2))
       .mockResolvedValueOnce(list([article("b", "2026-11-05T10:00:00.000Z", [actus], true), article("c", "2026-11-03T10:00:00.000Z", [])], 2));
     expect(await getCmsBlogSitemapUrls()).toEqual([
-      { path: "/actualites", lastmod: "2026-11-03" },
-      { path: "/actualites/categorie/actualites", lastmod: "2026-11-01" },
+      { path: "/actualites", lastmod: "2026-11-05" },
+      { path: "/actualites/categorie/actualites", title: "Actualités", lastmod: "2026-11-01" },
       { path: "/actualites/a", lastmod: "2026-11-01" },
       { path: "/actualites/c", lastmod: "2026-11-03" },
     ]);
@@ -236,17 +236,17 @@ describe("dispositifs", () => {
     const { getCmsDispositifList, getCmsDispositifSitemapUrls } = await load();
     fetchMock.mockResolvedValue(
       list([
-        { slug: "a", updatedAt: "2026-11-01T10:00:00.000Z", noindex: false },
+        { slug: "a", name: "A", updatedAt: "2026-11-01T10:00:00.000Z", noindex: false },
         { slug: "b", updatedAt: "2026-11-05T10:00:00.000Z", noindex: true },
-        { slug: "c", updatedAt: "2026-11-03T10:00:00.000Z", noindex: false },
+        { slug: "c", name: "C", updatedAt: "2026-11-03T10:00:00.000Z", noindex: false },
       ]),
     );
     expect((await getCmsDispositifList()).map((dispositif) => dispositif.slug)).toEqual(["a", "b", "c"]);
     expect(fetchMock.mock.calls[0][0]).toContain("sort[0]=order:asc&sort[1]=name:asc");
     expect(await getCmsDispositifSitemapUrls()).toEqual([
-      { path: "/dispositifs", lastmod: "2026-11-03" },
-      { path: "/dispositifs/a", lastmod: "2026-11-01" },
-      { path: "/dispositifs/c", lastmod: "2026-11-03" },
+      { path: "/dispositifs", lastmod: "2026-11-05" },
+      { path: "/dispositifs/a", title: "A", lastmod: "2026-11-01" },
+      { path: "/dispositifs/c", title: "C", lastmod: "2026-11-03" },
     ]);
     expect(fetchMock).toHaveBeenCalledTimes(1); // le sitemap relit la liste en cache
   });
@@ -264,6 +264,26 @@ describe("dispositifs", () => {
     const fresh = await load();
     fetchMock.mockResolvedValue({ ok: false, status: 404, json: async () => ({}) });
     expect(await fresh.getCmsDispositifsPage()).toBeNull();
+  });
+});
+
+describe("getCmsPageSitemapUrls", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("liste les pages publiées hors noindex, et aucune si le CMS est indisponible", async () => {
+    const { getCmsPageSitemapUrls } = await load();
+    fetchMock.mockReset();
+    const page = (slug: string, noindex: boolean) => ({ slug, title: slug.toUpperCase(), updatedAt: "2026-11-01T10:00:00.000Z", noindex });
+    fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => ({ data: [page("a/b", false), page("c", true)], meta: { pagination: { pageCount: 1 } } }) });
+    expect(await getCmsPageSitemapUrls()).toEqual([{ path: "/a/b", title: "A/B", lastmod: "2026-11-01" }]);
+    expect(fetchMock.mock.calls[0][0]).toContain("/api/pages?status=published");
+
+    const fresh = await load();
+    fetchMock.mockResolvedValue({ ok: false, status: 500, json: async () => ({}) });
+    expect(await fresh.getCmsPageSitemapUrls()).toEqual([]);
   });
 });
 
