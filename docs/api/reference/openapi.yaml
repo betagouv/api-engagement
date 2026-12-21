@@ -1066,7 +1066,7 @@ paths:
           application/json:
             schema:
               type: object
-              required: [clientId, title]
+              required: [clientId, title, description, applicationUrl]
               properties:
                 clientId:
                   type: string

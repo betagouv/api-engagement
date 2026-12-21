@@ -88,16 +88,24 @@ const requireOrganizationName = <T extends Record<string, unknown>>(data: T, ctx
   }
 };
 
+const requiredText = (field: string) => stringSchema.trim().min(1, `${field} is required and must not be empty`);
+
 const optionalMissionWritableSchema = zod.object(missionWritableFields).partial();
 
 export const missionCreateSchema = optionalMissionWritableSchema
   .extend({
     clientId: missionWritableFields.clientId,
     title: missionWritableFields.title,
+    description: requiredText("description"),
+    applicationUrl: requiredText("applicationUrl"),
   })
   .superRefine(requireOrganizationName);
 
-export const missionUpdateSchema = optionalMissionWritableSchema.omit({ clientId: true }).superRefine(requireOrganizationName);
+// PUT = mise à jour partielle : champ absent = inchangé, mais présent il ne peut pas être vide
+export const missionUpdateSchema = optionalMissionWritableSchema
+  .omit({ clientId: true })
+  .extend({ description: requiredText("description").optional(), applicationUrl: requiredText("applicationUrl").optional() })
+  .superRefine(requireOrganizationName);
 
 export const missionClientIdParamSchema = zod.object({
   clientId: missionWritableFields.clientId,

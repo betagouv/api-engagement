@@ -24,16 +24,14 @@ Une mission qui passe la validation du format est **toujours enregistrée** (HTT
 | Titre mal encodé | `Problème d'encodage dans le titre` |
 | Titre d'un seul mot | `Le titre est trop court (1 seul mot)` |
 | `clientId` absent | `ClientId manquant` |
-| Description absente | `Description manquante` |
 | Description mal encodée | `Problème d'encodage dans la description` |
 | Description > 20 000 caractères (tronquée) | `La description est trop longue (plus de 20000 caractères)` |
-| `applicationUrl` absente | `URL de candidature manquant` |
 | `addresses[].country` hors liste | `Pays non valide : "…"` |
 | `domain` hors liste | `Domaine non valide : "…"` |
 | Nom d'organisation mal encodé | `Problème d'encodage dans le nom de l'organisation` |
 | `compensationAmount` négatif, ou `compensationAmountMax` < `compensationAmount` | `Montant … invalide` |
 
-Les contraintes de format suivantes sont contrôlées **avant** la modération : une valeur invalide renvoie `400 INVALID_BODY` (voir [Erreurs](../errors.md)) et la mission n'est **pas** enregistrée : `places` (entier ≥ 1), `remote`, `type`, `compensationUnit`, `compensationType`, `compensationAmountMax` (≥ 0), types des champs.
+Les contraintes de format suivantes sont contrôlées **avant** la modération : `description` et `applicationUrl` sont obligatoires au POST (et ne peuvent pas être vides au PUT), et une valeur invalide renvoie `400 INVALID_BODY` (voir [Erreurs](../errors.md)) et la mission n'est **pas** enregistrée : `places` (entier ≥ 1), `remote`, `type`, `compensationUnit`, `compensationType`, `compensationAmountMax` (≥ 0), types des champs.
 
 ## Valeurs de référence
 

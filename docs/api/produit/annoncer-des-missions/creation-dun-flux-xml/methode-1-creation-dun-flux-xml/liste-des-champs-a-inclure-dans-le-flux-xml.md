@@ -10,7 +10,7 @@
 | Champ XML      | Champ API      | Obligatoire | Description                                                                                                      |
 | -------------- | -------------- | ----------- | ---------------------------------------------------------------------------------------------------------------- |
 | clientId       | clientId       | ✅           | Identifiant unique de la mission dans votre système d'information (immuable)                                     |
-| title          | title          | ✅           | Titre de la mission                                                                                              |
+| title          | title          | ✅           | Titre de la mission (au moins 2 mots)                                                                            |
 | description    | description    | ✅           | Description complète de la mission. Texte brut ou HTML acceptés, stockés tels quels.                             |
 | applicationUrl | applicationUrl | ✅           | URL de la page où l'utilisateur sera redirigé pour candidater (URL de la page présentant la mission)             |
 | image          | image          | ❌           | URL de l'image de la mission. Si absent, l'API Engagement utilise une image de sa bibliothèque selon le domaine. |

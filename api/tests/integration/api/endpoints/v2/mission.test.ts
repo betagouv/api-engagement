@@ -7,6 +7,8 @@ import { missionService } from "@/services/mission";
 import { createTestMission, createTestPublisher } from "../../../../fixtures";
 import { createTestApp } from "../../../../testApp";
 
+const REQUIRED = { description: "Description valide", applicationUrl: "https://example.com/apply" };
+
 describe("Mission V2 Write API Integration Tests", () => {
   const app = createTestApp();
   let publisher: any;
@@ -116,6 +118,7 @@ describe("Mission V2 Write API Integration Tests", () => {
     it("should return 201 with all optional fields", async () => {
       const payload = {
         clientId: "test-full",
+        ...REQUIRED,
         title: "Mission complète",
         description: "Description",
         applicationUrl: "https://example.com/apply",
@@ -152,6 +155,7 @@ describe("Mission V2 Write API Integration Tests", () => {
     it("should create PublisherOrganization and link mission when org fields present", async () => {
       const payload = {
         clientId: "test-org",
+        ...REQUIRED,
         title: "Mission avec org",
         organizationName: "Croix Rouge",
         organizationRNA: "W123456789",
@@ -170,6 +174,7 @@ describe("Mission V2 Write API Integration Tests", () => {
     it("should support organizationSiret when creating publisher organization", async () => {
       const payload = {
         clientId: "test-org-siret",
+        ...REQUIRED,
         title: "Mission avec SIRET",
         organizationName: "Asso Siret",
         organizationSiret: "12345678901234",
@@ -189,29 +194,33 @@ describe("Mission V2 Write API Integration Tests", () => {
       expect(org?.siren).toBe("123456789");
     });
 
-    it("should set statusCode REFUSED when description is missing", async () => {
-      const response = await request(app)
-        .post("/v2/mission")
-        .set("x-api-key", apiKey)
-        .send({ clientId: "test-refused-no-desc", title: "Mission sans description", applicationUrl: "https://example.com/apply" });
-      expect(response.status).toBe(201);
-      expect(response.body.data.statusCode).toBe("REFUSED");
-      expect(response.body.data.statusComment).toBe("Description manquante");
-    });
-
-    it("should set statusCode REFUSED when applicationUrl is missing", async () => {
-      const response = await request(app)
-        .post("/v2/mission")
-        .set("x-api-key", apiKey)
-        .send({ clientId: "test-refused-no-url", title: "Mission sans URL", description: "Description valide" });
-      expect(response.status).toBe(201);
-      expect(response.body.data.statusCode).toBe("REFUSED");
-      expect(response.body.data.statusComment).toBe("URL de candidature manquant");
+    it.each(["description", "applicationUrl"])("should return 400 when %s is missing or empty", async (field) => {
+      const payload: Record<string, string> = {
+        clientId: "test-required",
+        title: "Mission requise",
+        description: "Description valide",
+        applicationUrl: "https://example.com/apply",
+      };
+      for (const value of [undefined, ""]) {
+        const response = await request(app)
+          .post("/v2/mission")
+          .set("x-api-key", apiKey)
+          .send({ ...payload, [field]: value });
+        expect(response.status).toBe(400);
+        expect(response.body.code).toBe("INVALID_BODY");
+        expect(JSON.stringify(response.body.message)).toContain(field);
+      }
     });
 
     it("should return 409 for duplicate clientId within same publisher", async () => {
-      await request(app).post("/v2/mission").set("x-api-key", apiKey).send({ clientId: "test-dup", title: "First" });
-      const response = await request(app).post("/v2/mission").set("x-api-key", apiKey).send({ clientId: "test-dup", title: "Second" });
+      await request(app)
+        .post("/v2/mission")
+        .set("x-api-key", apiKey)
+        .send({ clientId: "test-dup", ...REQUIRED, title: "First" });
+      const response = await request(app)
+        .post("/v2/mission")
+        .set("x-api-key", apiKey)
+        .send({ clientId: "test-dup", ...REQUIRED, title: "Second" });
       expect(response.status).toBe(409);
       expect(response.body.ok).toBe(false);
       expect(response.body.code).toBe("RESSOURCE_ALREADY_EXIST");
@@ -225,21 +234,30 @@ describe("Mission V2 Write API Integration Tests", () => {
         deleted: true,
       });
 
-      const response = await request(app).post("/v2/mission").set("x-api-key", apiKey).send({ clientId: "test-dup-soft-deleted", title: "Second" });
+      const response = await request(app)
+        .post("/v2/mission")
+        .set("x-api-key", apiKey)
+        .send({ clientId: "test-dup-soft-deleted", ...REQUIRED, title: "Second" });
       expect(response.status).toBe(409);
       expect(response.body.ok).toBe(false);
       expect(response.body.code).toBe("RESSOURCE_ALREADY_EXIST");
     });
 
     it("should set placesStatus = GIVEN_BY_PARTNER when places is provided", async () => {
-      const response = await request(app).post("/v2/mission").set("x-api-key", apiKey).send({ clientId: "test-places", title: "Mission", places: 10 });
+      const response = await request(app)
+        .post("/v2/mission")
+        .set("x-api-key", apiKey)
+        .send({ clientId: "test-places", ...REQUIRED, title: "Mission", places: 10 });
       expect(response.status).toBe(201);
       const mission = await missionService.findMissionByClientAndPublisher("test-places", publisher.id);
       expect(mission?.placesStatus).toBe("GIVEN_BY_PARTNER");
     });
 
     it("should set placesStatus = ATTRIBUTED_BY_API when places is absent", async () => {
-      const response = await request(app).post("/v2/mission").set("x-api-key", apiKey).send({ clientId: "test-no-places", title: "Mission" });
+      const response = await request(app)
+        .post("/v2/mission")
+        .set("x-api-key", apiKey)
+        .send({ clientId: "test-no-places", ...REQUIRED, title: "Mission" });
       expect(response.status).toBe(201);
       const mission = await missionService.findMissionByClientAndPublisher("test-no-places", publisher.id);
       expect(mission?.placesStatus).toBe("ATTRIBUTED_BY_API");
@@ -250,7 +268,7 @@ describe("Mission V2 Write API Integration Tests", () => {
       const response = await request(app)
         .post("/v2/mission")
         .set("x-api-key", apiKey)
-        .send({ clientId: "test-geo", title: "Mission", addresses: [{ city: "Paris", postalCode: "75001" }] });
+        .send({ clientId: "test-geo", ...REQUIRED, title: "Mission", addresses: [{ city: "Paris", postalCode: "75001" }] });
       expect(response.status).toBe(201);
       const addresses = await prisma.missionAddress.findMany({
         where: { mission: { clientId: "test-geo", publisherId: publisher.id } },
@@ -263,7 +281,12 @@ describe("Mission V2 Write API Integration Tests", () => {
       const response = await request(app)
         .post("/v2/mission")
         .set("x-api-key", apiKey)
-        .send({ clientId: "test-geo-coords", title: "Mission", addresses: [{ city: "Le Marin", postalCode: "97290", location: { lat: 14.469943, lon: -60.871268 } }] });
+        .send({
+          clientId: "test-geo-coords",
+          ...REQUIRED,
+          title: "Mission",
+          addresses: [{ city: "Le Marin", postalCode: "97290", location: { lat: 14.469943, lon: -60.871268 } }],
+        });
       expect(response.status).toBe(201);
       const addresses = await prisma.missionAddress.findMany({
         where: { mission: { clientId: "test-geo-coords", publisherId: publisher.id } },
@@ -278,7 +301,7 @@ describe("Mission V2 Write API Integration Tests", () => {
       const response = await request(app)
         .post("/v2/mission")
         .set("x-api-key", apiKey)
-        .send({ clientId: "test-geo-null", title: "Mission", addresses: [{ city: "Paris", postalCode: "75001", location: null }] });
+        .send({ clientId: "test-geo-null", ...REQUIRED, title: "Mission", addresses: [{ city: "Paris", postalCode: "75001", location: null }] });
       expect(response.status).toBe(201);
       const addresses = await prisma.missionAddress.findMany({ where: { mission: { clientId: "test-geo-null", publisherId: publisher.id } } });
       expect(addresses[0].geolocStatus).toBe("SHOULD_ENRICH");
@@ -293,16 +316,20 @@ describe("Mission V2 Write API Integration Tests", () => {
     });
 
     it("should return 201 with compensation range (min/max)", async () => {
-      const response = await request(app).post("/v2/mission").set("x-api-key", apiKey).send({
-        clientId: "test-compensation-range",
-        title: "Mission avec fourchette de compensation",
-        description: "Description de test.",
-        applicationUrl: "https://example.com/apply",
-        compensationAmount: 0,
-        compensationAmountMax: 13,
-        compensationUnit: "hour",
-        compensationType: "gross",
-      });
+      const response = await request(app)
+        .post("/v2/mission")
+        .set("x-api-key", apiKey)
+        .send({
+          clientId: "test-compensation-range",
+          ...REQUIRED,
+          title: "Mission avec fourchette de compensation",
+          description: "Description de test.",
+          applicationUrl: "https://example.com/apply",
+          compensationAmount: 0,
+          compensationAmountMax: 13,
+          compensationUnit: "hour",
+          compensationType: "gross",
+        });
       expect(response.status).toBe(201);
       expect(response.body.data.compensationAmount).toBe(0);
       expect(response.body.data.compensationAmountMax).toBe(13);
@@ -310,14 +337,18 @@ describe("Mission V2 Write API Integration Tests", () => {
     });
 
     it("should refuse mission when compensationAmountMax < compensationAmount", async () => {
-      const response = await request(app).post("/v2/mission").set("x-api-key", apiKey).send({
-        clientId: "test-compensation-invalid-range",
-        title: "Mission compensation invalide",
-        description: "Description de test.",
-        applicationUrl: "https://example.com/apply",
-        compensationAmount: 10,
-        compensationAmountMax: 5,
-      });
+      const response = await request(app)
+        .post("/v2/mission")
+        .set("x-api-key", apiKey)
+        .send({
+          clientId: "test-compensation-invalid-range",
+          ...REQUIRED,
+          title: "Mission compensation invalide",
+          description: "Description de test.",
+          applicationUrl: "https://example.com/apply",
+          compensationAmount: 10,
+          compensationAmountMax: 5,
+        });
       expect(response.status).toBe(201);
       expect(response.body.data.statusCode).toBe("REFUSED");
       expect(response.body.data.statusComment).toContain("montant maximum");
@@ -437,6 +468,7 @@ describe("Mission V2 Write API Integration Tests", () => {
         .set("x-api-key", apiKey)
         .send({
           clientId: "test-org-partial-update",
+          ...REQUIRED,
           title: "Mission org partielle",
           organizationClientId: "org-partial-update",
           organizationName: "Asso Initiale",
@@ -481,24 +513,13 @@ describe("Mission V2 Write API Integration Tests", () => {
       expect(response.body.data.statusCode).toBe("ACCEPTED");
     });
 
-    it("should set statusCode REFUSED when description is cleared on update", async () => {
-      const mission = await createTestMission({
-        publisherId: publisher.id,
-        title: "Mission valide",
-        description: "Description existante",
-        descriptionHtml: "<p>Description existante</p>",
-        applicationUrl: "https://example.com/apply",
-        domain: "sport", // valid domain to avoid masking the expected refusal reason
-        statusCode: "ACCEPTED",
-      });
+    it("should return 400 when description is cleared on update", async () => {
+      const mission = await createTestMission({ publisherId: publisher.id, title: "Mission valide", description: "Description existante" });
 
       const response = await request(app).put(`/v2/mission/${mission.clientId}`).set("x-api-key", apiKey).send({ description: "" });
 
-      expect(response.status).toBe(200);
-      expect(response.body.data.statusCode).toBe("REFUSED");
-      expect(response.body.data.statusComment).toBe("Description manquante");
-      const updated = await missionService.findMissionByClientAndPublisher(mission.clientId, publisher.id);
-      expect(updated?.descriptionHtml).toBe("");
+      expect(response.status).toBe(400);
+      expect(response.body.code).toBe("INVALID_BODY");
     });
 
     it("should not duplicate PublisherOrganization when org data is unchanged", async () => {
@@ -508,7 +529,7 @@ describe("Mission V2 Write API Integration Tests", () => {
       await request(app)
         .post("/v2/mission")
         .set("x-api-key", apiKey)
-        .send({ clientId: "test-org-no-dup", title: "Mission", ...orgFields });
+        .send({ clientId: "test-org-no-dup", ...REQUIRED, title: "Mission", ...orgFields });
 
       // Update with same org data → should not create a second org record
       await request(app).put("/v2/mission/test-org-no-dup").set("x-api-key", apiKey).send(orgFields);
