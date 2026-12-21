@@ -6,6 +6,8 @@ models:
       Extraction brute de la table `analytics_raw.stat_event`. Ce modèle applique
       uniquement le typage de base (timestamps, booléens) tout en conservant la
       granularité événementielle d’origine avant enrichissements.
+      Les demandes d'envoi d'e-mails transactionnels (`print` / `email`) en sont
+      exclues : voir `stg_stat_event__email_request`.
     columns:
       - name: id
         description: Identifiant unique de l’événement côté application source.
@@ -150,3 +152,16 @@ models:
         description: UUID de la mission associée si retrouvée.
       - name: source
         description: Origine normalisée de l’impression (api/widget/campaign…).
+
+  - name: stg_stat_event__email_request
+    description: >
+      Demandes d'envoi des e-mails transactionnels de Trouve Ta Mission (TTM),
+      journalisées par l'API depuis le 16/12/2026 (`print` / `email`). Lues dans la
+      source : `stg_stat_event` les exclut pour ne pas les compter comme des
+      impressions.
+    columns:
+      - name: stat_event_id
+        description: Identifiant source de l’événement.
+        tests:
+          - not_null
+          - unique
