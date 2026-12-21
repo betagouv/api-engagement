@@ -123,6 +123,21 @@ models:
           Score de la mission cliquée = moyenne de ses `taxonomyScores` dans le run de matching actif au
           clic. Même base que `score_top5` (sous-score thématique), donc PAS le score total pondéré géo
           (non persisté). Null si le clic n'est pas réconcilié au backend (`matched_to_backend = false`).
+      - name: block_index
+        description: >
+          Landings : index du bloc dans la page CMS, pour distinguer plusieurs listes de missions sur une même page. Null ailleurs.
+      - name: position_in_page
+        description: >
+          Landings, liste paginée : place de la carte dans la page (1 = première), carte d'alertes comprise. Différent de `rank`, qui est global. Null ailleurs.
+      - name: list_order
+        description: >
+          Landings et /missions, liste paginée : ordre de la liste au clic, `slots` (emplacements par dispositif, sans filtre), `recent` (date) ou `distance` (localisation). Null ailleurs.
+      - name: slot_type
+        description: >
+          Landings, carrousel : `fixed` (emplacement choisi dans le CMS) ou `random` (tirage au hasard, rang sans signification). Null ailleurs.
+      - name: active_filters
+        description: >
+          Landings et /missions, liste paginée : filtres actifs au clic (jsonb, ex. `["dispositif:service_civique"]`). Null sans filtre.
 
   - name: tracking_page_view_daily
     description: >
