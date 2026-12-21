@@ -1,6 +1,8 @@
+-- Clé mission_id : chaque mission recalculée est remplacée en entier, ce qui
+-- purge les copies.
 {{ config(
   materialized = 'incremental',
-  unique_key = ['mission_id', 'from_publisher_id', 'source', 'source_id'],
+  unique_key = 'mission_id',
   incremental_strategy = 'delete+insert',
   on_schema_change = 'sync_all_columns',
   post_hook = [
