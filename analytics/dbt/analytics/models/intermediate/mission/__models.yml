@@ -210,9 +210,11 @@ models:
           - not_null
   - name: int_mission_click_apply_metrics
     description: >
-      Vue intermédiaire au grain mission + diffuseur + source, qui expose les premières
-      dates de click/apply, les métriques multi-candidatures par click et les délais
-      depuis la création de la mission.
+      Table intermédiaire incrémentale, une ligne par mission × diffuseur × source
+      (grain testé par `assert_mission_click_apply_metrics_unique_key`), qui expose
+      les premières dates de click/apply, les métriques multi-candidatures par click
+      et les délais depuis la création de la mission. Clé incrémentale `mission_id` :
+      chaque mission recalculée est remplacée en entier.
     columns:
       - name: mission_id
         description: Identifiant de la mission.
