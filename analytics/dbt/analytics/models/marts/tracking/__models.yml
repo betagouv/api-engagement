@@ -331,13 +331,18 @@ models:
       - name: acquisition_channel
         description: >
           Canal d'acquisition (macro `acquisition_channel`), évalué dans cet ordre : `campaign` si la
-          session est attribuée à une campagne (`is_from_campaign`) ; `direct` si pas de referrer, `$direct`
-          ou l'un de nos domaines (`TROUVE_TA_MISSION_HOST_PATTERNS`) ; `email` (webmails, applis mail) ;
-          `ai_assistant` (ChatGPT, Perplexity, Claude, Gemini, Copilot, Mistral) ; `search` (Google, Bing,
-          Qwant, DuckDuckGo, Ecosia, Yahoo, Lilo, Brave) ; `social` (Facebook, Instagram, LinkedIn, X,
-          TikTok, YouTube, Snapchat, WhatsApp) ; `website` pour tout le reste (partenaires, intranets,
-          Slack, Teams…). `email` et `ai_assistant` passent avant `search` car Gmail et Gemini sont des
-          domaines Google. Libellés français posés dans Metabase.
+          session est attribuée à une campagne (`is_from_campaign`) ; puis les UTM hors référentiel, avant
+          le referrer : `ai_assistant` si `utm_source` est le domaine d'un assistant IA (ChatGPT ajoute
+          `utm_source=chatgpt.com` sans transmettre de referrer), `email` si `utm_medium` vaut `email`,
+          `e-mail`, `e_mail`, `mail` ou `newsletter` (liens HubSpot ou Substack sans `utm_campaign`) ;
+          puis le referrer : `direct` si pas de referrer, `$direct` ou l'un de nos domaines
+          (`TROUVE_TA_MISSION_HOST_PATTERNS`) ; `email` (webmails, applis mail, relais de liens Brevo,
+          Mailinblack, Vade) ; `ai_assistant` (ChatGPT, Perplexity, Claude, Gemini, Copilot, Mistral) ;
+          `search` (Google, Bing, Qwant, DuckDuckGo, Ecosia, Yahoo, Lilo, Brave, Kagi, Startpage,
+          PrivacyWall) ; `social` (Facebook, Instagram, LinkedIn, X, TikTok, YouTube, Snapchat, WhatsApp,
+          Threads, Telegram, applis Android comprises) ; `website` pour tout le reste (partenaires,
+          intranets, Slack, Teams…). `email` et `ai_assistant` passent avant `search` car Gmail et Gemini
+          sont des domaines Google. Libellés français posés dans Metabase.
         tests:
           - not_null
           - accepted_values:
