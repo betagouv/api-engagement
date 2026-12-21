@@ -1561,68 +1561,66 @@ dept,name,street,postalCode,city,lat,lon
 28,Centre d'Intervention de Villemeux-sur-Eure,31 Route de Nogent le Roi,28210,Villemeux-sur-Eure,48.668136,1.475536
 28,Centre d'incendie et de secours de Villemeux-sur-Eure,17 Rue de la Libération,28210,Villemeux-sur-Eure,48.671723,1.454327
 28,Centre d'Intervention de Yermenonville,4 Rue de la Guillotine,28130,Yermenonville,48.556908,1.619015
-29,Centre de première intervention de Bannalec,54 Rue du Trévoux,29380,Bannalec,47.928371,-3.694008
-29,Centre d'incendie et de secours de Brasparts,2 Poull Garzabic,29190,Brasparts,48.307552,-3.954485
-29,Compagnie des Marins-pompiers de Brest,133 route de la Corniche,29200,Brest,48.373164,-4.514510
-29,Centre de secours principal de Brest-Kerallan,3 rue Michel Hervé,29200,Brest,48.423565,-4.480506
-29,Centre d'incendie et de secours Brest-Foch,27 avenue Maréchal Foch,29200,Brest,48.396419,-4.489441
-29,Centre d'incendie et de secours de Briec,2BIS Rue de Gurvale,29510,Briec,48.095772,-4.002469
-29,Centre d'incendie et de secours de Camaret,4 rue du Loch,29570,Camaret-sur-Mer,48.273455,-4.595794
-29,Centre d'incendie et de secours de Carhaix,ZA de Kerampuilh,29270,Carhaix-Plouguer,48.273818,-3.558456
-29,Centre d'incendie et de secours de Châteaulin,280 Rocade de Quimill,29150,Châteaulin,48.193822,-4.076909
-29,Centre d'incendie et de secours de Châteauneuf-du-Faou,6 Place aux Chevaux,29520,Châteauneuf-du-Faou,48.187107,-3.817930
-29,Centre d'incendie et de secours de Clohars,59 Rue de Quillien,29360,Clohars-Carnoët,47.787824,-3.581766
-29,Centre d’incendie et de secours de Clohars-Fouesnant,21 Route du Petit Bois,29950,Clohars-Fouesnant,47.897389,-4.092839
-29,Centre d'incendie et de secours de Concarneau,12 Rue du Poteau Vert,29900,Concarneau,47.895775,-3.910852
-29,Centre d'incendie et de secours de Coray,6 Rue de Lanviliou,29370,Coray,48.058122,-3.842813
-29,Centre d'incendie et de secours de Crozon,3 boulevard de Pralognan la Vanoise,29160,Crozon,48.247380,-4.495381
-29,Centre d'incendie et de secours de Douarnenez,4 Route de Brest,29100,Douarnenez,48.081559,-4.316043
-29,Centre d'incendie et de secours d'Elliant,1 Chemin de Carn Zu,29370,Elliant,47.994386,-3.884958
-29,Centre d'incendie et de secours des Glénans,2134 Les Glénan Ile St Nicolas,29170,Fouesnant,47.723055,-4.003288
-29,Centre d'incendie et de secours de Guerlesquin,1 Route de Bolazec,29650,Guerlesquin,48.511635,-3.587472
-29,Centre d'incendie et de secours d'Huelgoat,31 Rue du Général de Gaulle,29690,Huelgoat,48.361994,-3.752662
-29,Centre d'incendie et de secours de Batz,3 Tevenn Ar Ru,29253,Île-de-Batz,48.743996,-4.000412
-29,Centre d'incendie et de secours de Sein,7 Rue du Nifran,29990,Île-de-Sein,48.038672,-4.850807
-29,Centre d'incendie et de secours de Molène,22 Rue d'Armorique,29259,Île-Molène,48.396563,-4.956836
-29,Centre d'incendie et de secours de Landerneau,14 rue Ingénieur Jacques Frimot,29800,Landerneau,48.460532,-4.272399
-29,Centre d'Incendie et de Secours de Landivisiau,13 Rue Douaumont,29400,Landivisiau,48.506965,-4.068898
-29,Centre d'incendie et de secours de Lanmeur,25 Rue des 4 Vents,29620,Lanmeur,48.642841,-3.719004
-29,Centre d'incendie et de secours de Lannilis,13 rue de Tréglonou,29870,Lannilis,48.565398,-4.526995
-29,Centre d'incendie et de secours du Faou,1 Impasse Lieutenant Christian Tanguy,29590,Le Faou,48.299974,-4.166582
-29,Centre d'incendie et de secours de Lesneven,91 Rue Yvonne Jean-Haffen,29260,Lesneven,48.584823,-4.318813
-29,Centre d’incendie et de secours Inizan,36 Route de Plobannalec,29750,Loctudy,47.827163,-4.200671
-29,Centre d'incendie et de secours de Melgven,20 Rue de la Trinité,29140,Melgven,47.907778,-3.835469
-29,Centre d'incendie et de secours de Moëlan-sur-Mer,44 Rue Pont Ar Laer,29350,Moëlan-sur-Mer,47.807876,-3.630631
-29,Centre d'incendie et de secours de Morlaix,7 Rue de l'Orée du Bois,29600,Morlaix,48.583502,-3.804387
-29,Centre d'incendie et de secours d'Ouessant,508 Stang ar Glann,29242,Ouessant,48.459824,-5.090279
-29,Centre d'incendie et de secours de Plabennec,1 Rue Vauban,29860,Plabennec,48.492516,-4.424189
-29,Centre d'incendie et de secours de Fouesnant-Pleuven,2 Impasse Park Huella,29170,Pleuven,47.889843,-4.028356
-29,Centre d'incendie et de secours de Pleyben,30 Rue Maurice de Trésiguidy,29190,Pleyben,48.221994,-3.984534
-29,Centre d'incendie et de secours de Cap Caval,45 Rue Ti Lapin,29120,Plomeur,47.818726,-4.292038
-29,Centre d'incendie et de secours de Plonéour,4 Rue Michel Morzadec,29720,Plonéour-Lanvern,47.903855,-4.279085
-29,Centre d'incendie et de secours de Ploudalmézeau,18 Route de Pen Ar Vern,29830,Ploudalmézeau,48.543822,-4.676778
-29,Centre d'incendie et de secours de Plouescat,35 Boulevard de l’Europe,29430,Plouescat,48.653874,-4.168950
-29,Centre d'incendie et de secours de Plougonven,24 Rue de Morlaix,29640,Plougonven,48.524509,-3.715262
-29,Centre d'incendie et de secours de Plouguerneau,128 Hellez Tosta,29880,Plouguerneau,48.606376,-4.496871
-29,Centre d'incendie et de secours de Pouldreuzic-Plovan,6 Zone Artisanale de Pencleuziou,29720,Plovan,47.950293,-4.357279
-29,Centre d'incendie et de secours de Plozévet,3 Rue de l’Usine,29710,Plozévet,47.989578,-4.431806
-29,Service de Sauvetage et de Lutte contre l'Incendie des Aéronefs,3 Chemin / Hent Kervaduig,29700,Pluguffan,47.971979,-4.174633
-29,Centre d'incendie et de secours du Pays de l’Aven,56 Rue Paul Sérusier,29930,Pont-Aven,47.851991,-3.733812
-29,Centre d'incendie et de secours du Cap Sizun,2 Lieu Dit Toulbroen,29790,Pont-Croix,48.042841,-4.517774
-29,Centre d'incendie et de secours de Pont-l'Abbé,23 Rue de la Gare,29120,Pont-l'Abbé,47.870470,-4.225151
-29,Centre d'incendie et de secours de Querrien,9 Rue du Château d'Eau,29310,Querrien,47.959195,-3.538995
-29,Centre de secours principal de Quimper,7BIS Allée de Rupoez,29000,Quimper,47.974439,-4.078855
-29,Centre d'incendie et de secours de Quimperlé,15 Allée Victor Schoelcher,29300,Quimperlé,47.867409,-3.573116
-29,Centre d'incendie et de secours de Rosporden,24 Parc d'activités de Dioulan,29140,Rosporden,47.961674,-3.847484
-29,Centre d'incendie et de secours de Saint-Goazec,1 Hent Spernic,29520,Saint-Goazec,48.161007,-3.786942
-29,Centre d'incendie et de secours de Saint-Pol-de-Léon,21 Rue du Budou,29250,Saint-Pol-de-Léon,48.689889,-3.987581
-29,Centre d'incendie et de secours de Saint-Renan,14 Rue de Quillimerrien,29290,Saint-Renan,48.423255,-4.628291
-29,Centre d'incendie et de secours de Saint-Thegonnec,48 Avenue de Bel Air,29410,Saint-Thégonnec Loc-Eguiner,48.525732,-3.936787
-29,Saint Thurien,18 Rue de Scaer,29380,Saint-Thurien,47.961389,-3.627385
-29,Centre d'incendie et de secours de Scaër,3 Rue Yves Queignec,29390,Scaër,48.025996,-3.705111
-29,Centre d'incendie et de secours de Sizun,26 Rue du Léon,29450,Sizun,48.407871,-4.081268
-29,Centre d'incendie et de secours de Spézet,8 Rue des Écoles,29540,Spézet,48.194905,-3.714054
-29,Centre d'incendie et de secours de Trégourez,3 Rue Yvon Donnard,29970,Trégourez,48.106466,-3.865111
+29,Aven,40 Rue Paul Serusier,29930,Pont-Aven,47.852691,-3.738357
+29,Bannalec,21 Rue Eugene Cadic,29380,Bannalec,47.928561,-3.694718
+29,Batz,Route de Sainte-Anne,29253,Île-de-Batz,48.743996,-4.000412
+29,Brasparts,Rue Saint-Michel,29190,Brasparts,48.307552,-3.954485
+29,Brest Foch,Avenue du Marechal Foch,29200,Brest,48.395427,-4.488427
+29,Brest Kerallan,Rue Amiral Romain Desfosses,29200,Brest,48.426725,-4.474833
+29,Briec,2 bis Rue de Gurvale,29510,Briec,48.095783,-4.002006
+29,Camaret,4 Rue du Loc'H,29570,Camaret-sur-Mer,48.273474,-4.596065
+29,Cap Caval,45 Rue Ti Lapin,29120,Plomeur,47.818583,-4.291301
+29,Cap Sizun,Toulbroen,29790,Pont-Croix,48.042841,-4.517774
+29,Carhaix,Rue Jean-Sebastien Corvellec,29270,Carhaix-Plouguer,48.273818,-3.558456
+29,Chateaulin,Roc de Quimill,29150,Châteaulin,48.193822,-4.076909
+29,Chateauneuf,6 Place aux Chevaux,29520,Châteauneuf-du-Faou,48.187111,-3.817926
+29,Clohars,Rue de Quillien,29360,Clohars-Carnoët,47.787824,-3.581766
+29,Concarneau,12 Rue du Poteau Vert,29900,Concarneau,47.896145,-3.911402
+29,Coray,Lanviliou,29370,Coray,48.058122,-3.842813
+29,Crozon,Boulevard de Pralognan la Vannoise,29160,Crozon,48.247380,-4.495381
+29,Douarnenez,4 Route de Brest,29100,Douarnenez,48.081923,-4.316480
+29,Elliant,18 Rue Pasteur,29370,Elliant,47.994217,-3.879673
+29,Fouesnant-Pleuven,Impasse Park Huella,29170,Pleuven,47.889843,-4.028356
+29,Guerlesquin,Route de Bolazec,29650,Guerlesquin,48.511635,-3.587472
+29,Huelgoat,Rue du General de Gaulle,29690,Huelgoat,48.361994,-3.752662
+29,Inizan,34 Route de Plobannalec,29750,Loctudy,47.826514,-4.199964
+29,Landerneau,14 Rue Ingenieur Jacques Frimot,29800,Landerneau,48.460350,-4.272999
+29,Landivisiau,26 Rue Georges Clemenceau,29400,Landivisiau,48.507356,-4.068191
+29,Lanmeur,6 Rue des Quatre Vents,29620,Lanmeur,48.643443,-3.717914
+29,Lannilis,3 Rue Mathilde Delaporte,29870,Lannilis,48.565648,-4.526467
+29,Le Faou,Za de Quiella,29590,Le Faou,48.299974,-4.166582
+29,Lesneven,Kerjezequel,29260,Lesneven,48.584823,-4.318813
+29,Leuhan,Za de Ty Louet,29390,Leuhan,48.091927,-3.768752
+29,Melgven,Rue Neuve,29140,Melgven,47.907778,-3.835469
+29,Moelan,Rue Pont Ar Laer,29350,Moëlan-sur-Mer,47.807876,-3.630631
+29,Molene,Place du Karit,29259,Île-Molène,48.396563,-4.956836
+29,Morlaix,7 Rue de l'Oree du Bois,29600,Morlaix,48.583881,-3.804762
+29,Odet,14 bis Hent Lenn,29950,Clohars-Fouesnant,47.896221,-4.093273
+29,Ouessant,Kernigou,29242,Ouessant,48.459824,-5.090279
+29,Plabennec,2 Rue Vauban,29860,Plabennec,48.492340,-4.423657
+29,Pleyben,Rue Maurice de Tresiguidy,29190,Pleyben,48.221994,-3.984534
+29,Ploneour,Place Amiral Ronarc'H,29720,Plonéour-Lanvern,47.903855,-4.279085
+29,Ploudalmezeau,Pen Ar Vern,29830,Ploudalmézeau,48.543822,-4.676778
+29,Plouescat,Boulevard de l'Europe,29430,Plouescat,48.653874,-4.168950
+29,Plougonven,26 Rue de Morlaix,29640,Plougonven,48.524755,-3.715123
+29,Plouguerneau,5890 Za du Hellez,29880,Plouguerneau,48.606376,-4.496871
+29,Plozevet,222 Rue de l'Usine,29710,Plozévet,47.989578,-4.431806
+29,Pont l'Abbe,23 Rue de la Gare,29120,Pont-l'Abbé,47.870292,-4.224756
+29,Pouldreuzic-Plovan,6 Za de Pencleuziou,29720,Plovan,47.950293,-4.357279
+29,Querrien,15 Rue du Chateau d'Eau,29310,Querrien,47.959136,-3.539999
+29,Quimper,60 Avenue de Keradennec,29000,Quimper,47.976351,-4.079777
+29,Quimperle,Rue Victor Schoelcher,29300,Quimperlé,47.867409,-3.573116
+29,Rosporden,24 Parc d'Activite de Dioulan,29140,Rosporden,47.961709,-3.847227
+29,Saint Goazec,1 Hent Spernic,29520,Saint-Goazec,48.161000,-3.786893
+29,Saint Pol de Leon,1 Rue du Budou,29250,Saint-Pol-de-Léon,48.687448,-3.986589
+29,Saint Renan,Route de Plouzane,29290,Saint-Renan,48.423255,-4.628291
+29,Saint Thegonnec,48 Avenue de Bel Air,29410,Saint-Thégonnec Loc-Eguiner,48.525922,-3.936918
+29,Saint Thurien,Rue de Scaer,29380,Saint-Thurien,47.961389,-3.627385
+29,Scaer,3 Rue Yves Queignec,29390,Scaër,48.025975,-3.705428
+29,Sein,Place Fancois le Sud,29990,Île-de-Sein,48.038672,-4.850807
+29,Sizun,31 Rue du Leon,29450,Sizun,48.408099,-4.080589
+29,Spezet,Rue des Ecoles,29540,Spézet,48.194905,-3.714054
+29,Tregourez,3 Rue Yvon Donnard,29970,Trégourez,48.106546,-3.865173
 2A,Base forestière de Gravona,211 Stretta di Micheli Agnuli Mizanu,20167,Afa,41.960710,8.803634
 2A,Centre de secours principal d'Ajaccio,1 Rue des Magnolias,20090,Ajaccio,41.946326,8.756732
 2A,Centre d'incendie et de secours de Bastelica,595 Strada di a Furesta,20119,Bastelica,41.996384,9.047343
@@ -2692,102 +2690,90 @@ dept,name,street,postalCode,city,lat,lon
 44,Centre d'incendie et de Secours de Vieillevigne,5 Rue du Château d’Eau,44116,Vieillevigne,46.971714,-1.435917
 44,Centre d'incendie et de secours de Vigneux-de-Bretagne,7 Rue Saint Michel,44360,Vigneux-de-Bretagne,47.326141,-1.741459
 44,Centre d'incendie et de secours de Bourgneuf-en-Retz,7 Rue des Jaunins,44580,Villeneuve-en-Retz,47.041517,-1.944045
-45,Centre d'incendie et de secours d'Artenay,79 Rue d'Orléans,45410,Artenay,48.075755,1.880094
-45,Centre d'incendie et de secours d'Aschères-le-Marché,6 Rue Fleurie,45170,Aschères-le-Marché,48.106961,2.008690
-45,Centre d'incendie et de secours d'Autry-le-Châtel,11bis Rue du 8 Mai 1945,45500,Autry-le-Châtel,47.599382,2.604043
-45,Centre d'incendie et de secours d'Auxy,105 Rue du Clos Lambert,45340,Auxy,48.107166,2.476323
-45,Centre d'incendie et de secours de Bazoches-les-Gallerandes,3 Rue du Jeu de Paume,45480,Bazoches-les-Gallerandes,48.164811,2.042904
-45,Centre d'incendie et de secours de Beaugency,8 Impasse de la Monnaie,45190,Beaugency,47.776927,1.625296
-45,Centre d'incendie et de secours de Beaulieu-sur-Loire,15a Rue de Chatillon,45630,Beaulieu-sur-Loire,47.545106,2.813734
-45,Centre d'incendie et de secours de Beaune-la-Rolande,4g Route de Pithiviers,45340,Beaune-la-Rolande,48.073525,2.428361
-45,Centre d'incendie et de secours de Boigny-sur-Bionne,1 Rue Firmin Chappellier,45760,Boigny-sur-Bionne,47.921855,2.009389
-45,Centre d'incendie et de secours de Boiscommun,1b Rue du Baron Sezeur,45340,Boiscommun,48.038327,2.383751
-45,Centre d'incendie et de secours de Bonny-sur-Loire,6 ZA La Champagne,45420,Bonny-sur-Loire,47.567278,2.835238
-45,Centre d'incendie et de secours de Boulay-Bricy-Coinces,23bis Rue du Bourg,45140,Boulay-les-Barres,47.979000,1.782943
-45,Centre d'incendie et de secours de Briare,49 Avenue de Lattre de Tassigny,45250,Briare,47.632925,2.746806
-45,Centre d'incendie et de secours de Cercottes,38d Route de Gidy,45520,Cercottes,47.986092,1.881679
-45,Centre d'incendie et de secours de Cerdon,29 Rue des Anciens Combattants,45620,Cerdon,47.640307,2.356811
-45,Centre d'incendie et de secours de Chaigny,39 Rue de la Génetraille,45380,Chaingy,47.887693,1.774915
-45,Centre d'incendie et de secours de Chambon-la-Forêt-Nancray-Nibelle,15 Chemin des Murailles,45340,Chambon-la-Forêt,48.056969,2.295709
-45,Centre d'incendie et de secours de Chantecoq,37 Rue de l’Alleaume,45320,Chantecoq,48.053218,2.960100
-45,Centre d'incendie et de secours de Château-Renard,28 Rue des Sorbiers,45220,Château-Renard,47.923739,2.921764
-45,Centre d'incendie et de secours de Châteauneuf-sur-Loire,14 Rue Saint Barthelemy,45110,Châteauneuf-sur-Loire,47.863123,2.201727
-45,Centre d'incendie et de secours de Châtillon-sur-Loire,8 Place du Champ de Foire,45360,Châtillon-sur-Loire,47.590471,2.748794
-45,Centre d'incendie et de secours Nord Est Chécy,16 Rue Jean Bertin,45430,Chécy,47.903322,2.032507
-45,Centre d'incendie et de secours de Chevilly,2bis Rue des Hirondelles,45520,Chevilly,48.031376,1.869590
-45,Centre d'incendie et de secours du Bignon-Mirabeau,2 Rue des Chataîgniers,45210,Chevry-sous-le-Bignon,48.142246,2.913007
-45,Centre d'incendie et de secours de Chilleurs-aux-Bois,1quater Route de la Gare,45170,Chilleurs-aux-Bois,48.074911,2.135502
-45,Centre d'incendie et de secours de Chuelles,21 Le Clos Rousseau,45220,Chuelles,48.004699,2.962480
-45,Centre d'incendie et de secours de Cléry-Saint-André,234 Rue des Arrachis,45370,Cléry-Saint-André,47.821877,1.767478
-45,Centre d'incendie et de secours de Patay-Saint-Péravy,34 Route d'Orléans,45310,Coinces,48.036318,1.704051
-45,Centre d'incendie et de secours de Corbeilles,3 Allée de Pampou,45490,Corbeilles,48.073172,2.546481
-45,Centre d'incendie et de secours de Coullons,20 Rue François Cherreau,45720,Coullons,47.618210,2.495457
-45,Centre d'incendie et de secours de Courtenay,41bis Route de Sens,45320,Courtenay,48.042703,3.069161
-45,Centre d'incendie et de secours de Cravant,50 Rue Nationale,45190,Cravant,47.828304,1.574031
-45,Centre d'incendie et de secours de Dampierre-en-Burly,33 Rue Amédée de Béhague,45570,Dampierre-en-Burly,47.759335,2.518823
-45,Centre d'incendie et de secours de Dordives,34 Rue de l'Eglise,45680,Dordives,48.142628,2.772113
-45,Centre d'incendie et de secours de Douchy,11 Rue du Gué Saint-Jean,45220,Douchy-Montcorbon,47.943975,3.051734
-45,Centre d'incendie et de secours d'Épieds-en-Beauce,Montapeine,45130,Épieds-en-Beauce,47.936272,1.636883
-45,Centre d'incendie et de secours de Fay-aux-Loges,11 Rue André Chenal,45450,Fay-aux-Loges,47.926713,2.142787
-45,Centre d'incendie et de secours de Ferrières-en-Gâtinais,34 Route de Mirebeau,45210,Ferrières-en-Gâtinais,48.082920,2.785614
-45,Centre de secours principal d'Orléans Nord,9 Rue des Vergers,45400,Fleury-les-Aubrais,47.937286,1.935799
-45,Centre d'incendie et de secours de Gidy,70 Rue des Recollets,45520,Gidy,47.990266,1.838436
-45,Centre de secours principal de Gien,17 Chemin de la Saulaie,45500,Gien,47.706943,2.632448
-45,Centre d'incendie et de secours d'Ingré,38 Rue des Veaux Vel,45140,Ingré,47.922976,1.843137
-45,Centre d'incendie et de secours de Jargeau,13 Rue du Clos l’Evêque,45150,Jargeau,47.863083,2.126560
-45,Centre d'incendie et de secours de Jouy-le-Potier,320 Rue de Beaugency,45370,Jouy-le-Potier,47.748241,1.807177
-45,Centre d'incendie et de secours de La Chapelle-Saint-Mesmin,3 Allée des Tilleuls,45380,La Chapelle-Saint-Mesmin,47.887754,1.838845
-45,Centre d'incendie et de secours de La Ferté-Saint-Aubin,Rue des Chêneries,45240,La Ferté-Saint-Aubin,47.713474,1.945878
-45,Centre d'incendie et de secours de Ladon,31 Rue du Lieutenant Thomasset,45270,Ladon,48.004478,2.533398
-45,Centre d'incendie et de secours de Lailly-en-Val,110 Place de l'Eglise,45740,Lailly-en-Val,47.770240,1.685736
-45,Centre d'incendie et de secours de Malesherbes,12 Rue de Vauluizard,45330,Le Malesherbois,48.292973,2.397295
-45,Centre d'incendie et de secours des Bordes,31bis Rue du Mizalin,45460,Les Bordes,47.818622,2.402672
-45,Centre d'incendie et de secours de Ligny-le-Ribault,175 Rue César Finance,45240,Ligny-le-Ribault,47.682155,1.778844
-45,Centre d'incendie et de secours de Lorris,31 Faubourg de Sully,45260,Lorris,47.883934,2.507416
-45,Centre d'incendie et de secours de Loury,50 Rue des Pervenches,45470,Loury,48.004311,2.083044
-45,Centre d'incendie et de secours de Loury,7 Rue de la Forge,45470,Loury,47.996414,2.082157
-45,Centre d'incendie et de secours de Marcilly-en-Villette,250 Rue Henry Deschamps,45240,Marcilly-en-Villette,47.766539,2.024486
-45,Centre d'incendie et de secours de Ménestreau-en-Villette,409 Route des Saints Martin,45240,Ménestreau-en-Villette,47.702325,2.024924
-45,Centre d'incendie et de secours de Messas,11 Rue de Mauregard,45190,Messas,47.807184,1.634187
-45,,118 Route d’Orleans,45130,Meung-sur-Loire,47.830859,1.701971
-45,Centre d'incendie et de secours de Meung-sur-Loire,51 Rue de Chateaudun,45130,Meung-sur-Loire,47.830912,1.679282
-45,Centre d'incendie et de secours de Montcresson,2 Chemin du Canal,45700,Montcresson,47.907314,2.808433
-45,Centre d'incendie et de secours de Neuville-aux-Bois,1 Rue des Mitouflets,45170,Neuville-aux-Bois,48.063122,2.045273
-45,Centre d'incendie et de secours de Nogent-sur-Vernisson,104 Rue Georges Bannery,45290,Nogent-sur-Vernisson,47.855350,2.740905
-45,Centre de secours principal Orléans-Sud,20 Rue Flandres-Dunkerque,45160,Olivet,47.836982,1.916493
-45,Centre d'incendie et de secours d'Olivet Saint-Hilaire,67 Rue de la Trésorerie,45160,Olivet,47.867405,1.859047
-45,Centre de secours principal d'Orléans-Centre,13 Rue Eugène Vignat,45000,Orléans,47.907331,1.909693
-45,Centre d'incendie et de secours Nord Ormes-Saran,1bis Chemin de l'Allée,45140,Ormes,47.951975,1.836067
-45,Centre d'incendie et de secours d'Outarville,14 Rue des Ecoles,45480,Outarville,48.209579,2.017689
-45,Centre d'incendie et de secours d'Ouzouer-sur-Loire,640 Rue d'Orléans,45570,Ouzouer-sur-Loire,47.770742,2.474226
-45,Centre d'incendie et de secours d'Ouzouer-sur-Trézée,8 Rue du Chemin Vert,45250,Ouzouer-sur-Trézée,47.674975,2.802569
-45,Centre de secours principal de Pithiviers,116 Rue Olympe de Gouges,45300,Pithiviers,48.188959,2.252668
-45,Centre d'incendie et de secours de Puiseaux,31bis Avenue Emile Tinet,45390,Puiseaux,48.203464,2.464139
-45,Centre d'incendie et de secours de Saint-Benoît-sur-Loire,20 Rue de la Motte le Roy,45730,Saint-Benoît-sur-Loire,47.811152,2.311492
-45,CPI Saint-Cyr-en-Val,197 Rue d'Olivet,45590,Saint-Cyr-en-Val,47.833171,1.966264
-45,Centre d'incendie et de secours de Saint-Denis-en-Val,24 Rue du Roussillon,45560,Saint-Denis-en-Val,47.878361,1.955033
-45,Centre d'incendie et de secours de Saint-Gondon/Saint-Florent,1000 Chemin des Plantes,45500,Saint-Gondon,47.691483,2.551970
-45,Centre d'incendie et de secours de Saint-Hilaire-les-Andrésis,1 impasse du Lavoir,45320,Saint-Hilaire-les-Andrésis,48.052957,3.010039
-45,Centre d'incendie et de secours de Saint-Jean-le-Blanc,Allée des Peupliers,45650,Saint-Jean-le-Blanc,47.887141,1.923400
-45,Centre d'incendie et de secours de Saint-Martin-d'Abbat,15 Rue de la Charmille,45110,Saint-Martin-d'Abbat,47.856496,2.264048
-45,Centre d'incendie et de secours de Saint-Maurice-sur-Aveyron,3 Rue du Champ de Foire,45230,Saint-Maurice-sur-Aveyron,47.851973,2.926497
-45,Centre d'incendie et de secours de Saint-Pryvé-Saint-Mesmin,11 Rue des Sablons,45750,Saint-Pryvé-Saint-Mesmin,47.883540,1.869373
-45,Centre d'incendie et de secours de Châtillon-Coligny,10 Rue de l’Avenir,45230,Sainte-Geneviève-des-Bois,47.819345,2.836989
-45,Centre d'incendie et de secours de Sandillon,500 Allée du Bois Vert,45640,Sandillon,47.846055,2.042951
-45,Service départemental d'incendie et de secours du Loiret,195 Rue de la Gourdonnerie,45400,Semoy,47.939178,1.943292
-45,,1 Rue de la Rigolerie,45240,Sennely,47.678498,2.147019
-45,Centre d'incendie et de secours de Sennely,27ter Rue de Maison Neuve,45240,Sennely,47.672792,2.152014
-45,Centre d'incendie et de secours de Sermaises,28 Rue du Croc aux Renards,45300,Sermaises,48.290898,2.214510
-45,Centre d'incendie et de secours de Sully-sur-Loire,34 Rue des Terres,45600,Sully-sur-Loire,47.752538,2.362895
-45,Centre d'incendie et de secours de Tavers,7bis Rue Menneret,45190,Tavers,47.756526,1.607113
-45,Centre d'incendie et de secours de Tigy,20 Rue de Sologne,45510,Tigy,47.793467,2.197904
-45,Centre d'incendie et de secours de Traînou,77 rue de la Motte Moreau,45470,Traînou,47.977033,2.100840
-45,Centre d'incendie et de secours d'Isdes-Vannes-sur-Cosson,23 Route de Viglain,45510,Vannes-sur-Cosson,47.713432,2.217137
-45,Centre d'incendie et de secours de Varennes-Changy,10 Rue de Lorris,45290,Varennes-Changy,47.865593,2.657296
-45,Centre d'incendie et de secours de Vennecy,5bis Rue de Maison Rouge,45760,Vennecy,47.954607,2.054482
-45,Centre d'incendie et de secours de Vienne-en-Val,44bis Route de Tigy,45510,Vienne-en-Val,47.801373,2.140550
-45,Centre de secours principal de Montargis,28 Rue du Maréchal de Lattre de Tassigny,45700,Villemandeur,47.973663,2.712106
-45,Centre d'incendie et de secours de Vitry-aux-Loges,61 Rue Gambetta,45530,Vitry-aux-Loges,47.940125,2.265439
+45,Artenay,53 Route d’Orléans,45410,Artenay,48.075755,1.880094
+45,Ascheres-le-Marche,6 rue Fleurie,45170,Aschères-le-Marché,48.106890,2.008788
+45,Autry-le-Chatel,Place du Champ de Foire,45500,Autry-le-Châtel,47.599382,2.604043
+45,Auxy,"79 rue du Clos Lambert, Hameau de Chauffour",45340,Auxy,48.107166,2.476323
+45,Beaugency,Impasse de la Monnaie,45190,Beaugency,47.776927,1.625296
+45,Beaulieu-sur-Loire,Rue du Champ de la Cure,45630,Beaulieu-sur-Loire,47.545106,2.813734
+45,Beaune-la-Rolande,15 rue de Puiseaux,45340,Beaune-la-Rolande,48.073525,2.428361
+45,Bellegardois,"Zone industrielle, rue de l’Énergie",45270,Ouzouer-sous-Bellegarde,47.995681,2.461968
+45,Bonny-sur-Loire,Lotissement Champagne,45420,Bonny-sur-Loire,47.567278,2.835238
+45,Boulay-Bricy-Coinces,Rue du Bourg,45140,Boulay-les-Barres,47.979000,1.782943
+45,Briare,53 Avenue de Lattre de Tassigny,45250,Briare,47.632560,2.746190
+45,Cercottes,Route de Gidy,45520,Cercottes,47.986092,1.881679
+45,Cerdon-du-Loiret,ZI la Glazière,45620,Cerdon,47.640307,2.356811
+45,Chaingy,37 bis rue de la Genetraille,45380,Chaingy,47.887693,1.774915
+45,Chambon-Nancray-Nibelle,2A rue du péage,45340,Chambon-la-Forêt,48.059379,2.299607
+45,Château-Renard,Rue des Sorbiers,45220,Château-Renard,47.923739,2.921764
+45,Châteauneuf-sur-Loire,14 rue Saint-Barthélemy,45110,Châteauneuf-sur-Loire,47.863065,2.201161
+45,Chatillon-Coligny,10 Rue de l’avenir,45230,Sainte-Geneviève-des-Bois,47.818983,2.837251
+45,Chatillon-sur-Loire,Place du Champ de Foire,45360,Châtillon-sur-Loire,47.590471,2.748794
+45,Chécy,16 Rue Jean Bertin,45430,Chécy,47.903111,2.032175
+45,Chevilly,Rue des hirondelles,45520,Chevilly,48.031376,1.869590
+45,Chilleurs-aux-Bois,1 Bis Rue de la Gare,45170,Chilleurs-aux-Bois,48.074129,2.135550
+45,Chuelles,21 Le Clos Rousseau,45220,Chuelles,48.004803,2.962740
+45,Clery-Saint-Andre,574 rue des Bonshommes,45370,Cléry-Saint-André,47.824731,1.763941
+45,Corbeilles-en-Gatinais,3 Allée de Pampou,45490,Corbeilles-en-Gatinais,48.073464,2.546494
+45,Coullons,20 Rue François Cherreau,45720,Coullons,47.618382,2.495631
+45,Courtenay,15 rue de l’Artisanat,45320,Courtenay,48.042935,3.067973
+45,Dampierre-en-Burly,31 rue Amédée de Bréhague,45570,Dampierre-en-Burly,47.759284,2.519335
+45,Dordives,34 rue de l’Église,45680,Dordives,48.142849,2.772114
+45,Douchy,13 rue du Gué St Jean,45220,Douchy,47.943965,3.051808
+45,Épieds-en-Beauce,ZAC des Chantaupiaux,45130,Épieds-en-Beauce,47.936272,1.636883
+45,Fay-aux-Loges,11 Rue André Chenal,45450,Fay-aux-Loges,47.926705,2.142680
+45,Ferrieres-en-Gatinais,36 Route de Mirebeau,45210,Ferrières-en-Gâtinais,48.082920,2.785614
+45,Gidy,Rue des Récollets,45520,Gidy,47.990266,1.838436
+45,Gien,16 chemin de la Saulaie,45500,Gien,47.706943,2.632448
+45,Ingré,158 rue du Val d’Orléans,45140,Ingré,47.922976,1.843137
+45,Isdes/vannes,Route de Viglain,45510,Vannes-sur-Cosson,47.713432,2.217137
+45,Jargeau,29 rue du Civet,45150,Jargeau,47.862833,2.126138
+45,Jouy-le-Potier,320 route de Beaugency,45370,Jouy-le-Potier,47.748241,1.807177
+45,La Chapelle-Saint-Mesmin,Allée des Tilleuls,45380,La Chapelle-Saint-Mesmin,47.887754,1.838845
+45,La Ferte-Saint-Aubin,Rue des Chêneries,45240,La Ferté-Saint-Aubin,47.713474,1.945878
+45,Lailly-en-Val,Place de l’Église,45740,Lailly-en-Val,47.770240,1.685736
+45,Le Bignon (chevry-Rozoy),2 Rue des Châtaigniers,45210,Le Bignon-Mirabeau,48.149398,2.926035
+45,Les Bordes,31 rue Mizalin,45460,Les Bordes,47.818776,2.402263
+45,Ligny-le-Ribault,175 Rue César Finance,45240,Ligny-le-Ribault,47.682239,1.778657
+45,Lorris,"Rondpoint Sainte Barbe, Faubourg de Sully",45260,Lorris,47.883934,2.507416
+45,Loury,570 rue Saint-Nicolas,45470,Loury,47.996289,2.082760
+45,Malesherbes,Rue de la caserne,45330,Malesherbes,48.292973,2.397295
+45,Marcilly-en-Villette,250 rue Henry Deschamps,45240,Marcilly-en-Villette,47.766604,2.024425
+45,Menestreau-en-Villette,395 route de Saint-Martin,45240,Ménestreau-en-Villette,47.702325,2.024924
+45,Meung-sur-Loire,55 rue de Châteaudun,45130,Meung-sur-Loire,47.830980,1.681872
+45,Montargis,28 rue du Maréchal de Lattre de Tassigny,45701,Villemandeur,47.973758,2.712243
+45,Montcresson,2 Chemin du Canal,45700,Montcresson,47.907593,2.808340
+45,Neuville-aux-Bois,1 Rue des Mitouflets,45170,Neuville-aux-Bois,48.063340,2.045448
+45,Nogent-sur-Vernisson,104 rue Georges Bannery,45290,Nogent-sur-Vernisson,47.854998,2.740201
+45,Orleans Centre,13 bis Rue Eugène Vignat,45000,Orléans,47.907421,1.910238
+45,Orléans Nord,200 rue de Curembourg,45400,Fleury-les-Aubrais,47.938609,1.937120
+45,Orleans Sud,186 rue du Languedoc,45100,Orleans-la-Source,47.838549,1.916394
+45,Orleans Sud - Paolhi,Rue de la Trésorerie,45160,Olivet,47.862830,1.860029
+45,Ormes-Saran,1 bis chemin de l’allée,45140,Ormes,47.951924,1.836327
+45,Outarville,Rue des Écoles,45480,Outarville,48.209579,2.017689
+45,Ouzouer-sur-Loire,640 Rue d’Orléans,45570,Ouzouer-sur-Loire,47.770648,2.474075
+45,Ouzouer-sur-Trezee,8 rue du Chemin Vert,45250,Ouzouer-sur-Trézée,47.674896,2.802879
+45,Patay,route d’Orléans,45310,Patay,48.032737,1.705995
+45,Pithiviers,300 rue Jean Monnet - ZAC de Senives,45300,Pithiviers,48.189849,2.252505
+45,Puiseaux,31 rue Emilie Tinet,45390,Puiseaux,48.203694,2.464467
+45,Saint-Benoit-sur-Loire,43 Rue de la Motte le Roy,45730,Saint-Benoît-sur-Loire,47.811071,2.310508
+45,Saint-Denis-en-Val,Rue du Roussillon,45560,Saint-Denis-en-Val,47.878361,1.955033
+45,Saint-Gondon/saint-Florent,1000 Chemin des Plantes,45500,Saint-Gondon,47.691504,2.552285
+45,Saint-Jean-le-Blanc,Allée des Peupliers,45650,Saint-Jean-le-Blanc,47.887141,1.923400
+45,Saint-Martin-D’abbat,17 rue de Charmille,45110,Saint-Martin-d'Abbat,47.856613,2.263942
+45,Saint-Maurice-sur-Aveyron,Champs de Foire n 12,45230,Saint-Maurice-sur-Aveyron,47.851973,2.926497
+45,Saint-Pryve-Saint-Mesmin,Place des Sablons,45750,Saint-Pryvé-Saint-Mesmin,47.883540,1.869373
+45,Sandillon,500 Allée du Bois Vert,45640,Sandillon,47.846079,2.042914
+45,Sennely,"27 Ter, rue de Maison Neuve",45240,Sennely,47.672811,2.151737
+45,Sermaises,28 Rue du Croc aux Renards,45300,Sermaises,48.291246,2.213810
+45,Sully-sur-Loire,"ZI de la Pillardière, Chemin des terres",45600,Sully-sur-Loire,47.752538,2.362895
+45,Tavers,7 bis rue Menneret,45190,Tavers,47.756560,1.607066
+45,Trainou,Rue Motte Moreau,45470,Traînou,47.977033,2.100840
+45,Valclery,53 rue de la Croix Ferra,45320,Chantecoq,48.055333,2.972558
+45,Varennes-Changy,15 Route de Lorris,45920,Varennes-Changy,47.865593,2.657296
+45,Vennecy,5 Rue de Maison Rouge,45460,Vennecy,47.789339,2.372239
+45,Vienne-Tigy,20 Rue de Sologne,45510,Tigy,47.793371,2.198057
+45,Vitry-aux-Loges,Rue de l’égalité,45530,Vitry-aux-Loges,47.940125,2.265439
 46,Centre d'incendie et de secours de Bagnac-sur-Célé,10 Avenue du Quercy,46270,Bagnac-sur-Célé,44.665171,2.156037
 46,Centre d'incendie et de secours de Bretenoux,798 Route de Lourdes,46130,Bretenoux,44.923836,1.837911
 46,Centre d'incendie et de secours de Cabrerets,349 Rue du Cimetière,46330,Cabrerets,44.507149,1.651111
@@ -3879,52 +3865,55 @@ dept,name,street,postalCode,city,lat,lon
 63,Centre de Première Intervention de Viscomtat,7 Rue de la petite prade,63250,Viscomtat,45.825880,3.673597
 63,,11 Rue de l'école,63120,Vollore-Montagne,45.786099,3.673361
 63,Centre de secours Jean-Pierre Lalande,31 Route de Marsat,63530,Volvic,45.875858,3.044811
-64,Centre d'incendie et de Secours d'Aldudes / Suhiltzaileak,89 Errekagorriko bidea,64430,Aldudes,43.093548,-1.426027
-64,Centre d'Incendie et de Secours d'Anglet,Boulevard du B.A.B.,64600,Anglet,43.496703,-1.512531
-64,Centre d'Incendie et de Secours d'Arbus,2bis Rue de la Plaine,64230,Arbus,43.335366,-0.506942
-64,Centre d'Incendie et de Secours de la Pierre-Saint-Martin,145 Rue du Pic d’Arlas,64570,Arette,42.978000,-0.746920
-64,Centre d'incendie et de Secours d'Arette,1 Place Pierre Aristouy,64570,Arette,43.096533,-0.718290
-64,Centre d'Incendie et de Secours d'Arthèz-de-Béarn,12 Passage Basile,64370,Arthez-de-Béarn,43.464854,-0.613431
-64,CIS Arudy,30 Rue Baulong,64260,Arudy,43.105063,-0.422866
-64,Centre d'Incendie et de Secours d'Arzacq-Arraziguet,2 Place de l'Eglise,64410,Arzacq-Arraziguet,43.537208,-0.412251
-64,CIS Bedous,1 Chemin Saint Jean de Lache,64490,Bedous,42.994878,-0.603019
-64,Centre d'Incendie et de Secours de Bidache,195 Route de Saint-Palais,64520,Bidache,43.480447,-1.143652
-64,Centre d'Incendie et de Secours de Cambo-les-Bains,32 Avenue d'Espagne,64250,Cambo-les-Bains,43.356893,-1.411836
-64,CIS Gourette,Route du Col d'Aubisque,64440,Eaux-Bonnes,42.959493,-0.332050
-64,Centre d'Incendie et de Secours de Gan,6 Rue du Lac,64290,Gan,43.231154,-0.393578
-64,Centre d'Incendie et de Secours de Garlin,18 Rue de la Porte du Béarn,64330,Garlin,43.556248,-0.282743
-64,Centre d'Incendie et de Secours d'Hasparren,12 Rue Haritz Barne,64240,Hasparren,43.382517,-1.306547
-64,Centre d'Incendie et de Secours d'Hendaye,rue lekueder,64700,Hendaye,43.347730,-1.772916
-64,Centre d'Incendie et de Secours d'Iholdy,10 Chemin de Lanzelaia,64640,Iholdy,43.282489,-1.179457
-64,Centre d'Incendie et de Secours de Labastide-Villefranche,10 Rue de l’Eglise,64270,Labastide-Villefranche,43.453657,-1.022577
-64,CIS Laruns,14 Promenade de l’Arriutort - Rive Gauche,64440,Laruns,42.986447,-0.431236
-64,CIS Lasseube,5 Rue Pourtau,64290,Lasseube,43.221686,-0.475640
-64,CIS Lescun,101 Route Départementale 340,64490,Lescun,42.933197,-0.631445
-64,CIS Mauléon-Licharre,3 Impasse des Pompiers Volontaires,64130,Mauléon-Licharre,43.229613,-0.881987
-64,Centre d'Incendie et de Secours Pays-de-Nay,23 Avenue Charles de Gaulle,64800,Mirepeix,43.183038,-0.247255
-64,Centre d'Incendie et de Secours de Monein,6 Avenue De La Résistance,64360,Monein,43.327172,-0.579979
-64,Service Intervention SOBEGI,7ter Rue De La Carrere,64300,Mont,43.417345,-0.643944
-64,Centre d'Incendie et de Secours de Navailles-Angos,4 Chemin Péret,64450,Navailles-Angos,43.415743,-0.352336
-64,Centre d'incendie et de secours de Navarrenx,Navarrenx,64190,Navarrenx,43.320480,-0.753109
-64,Centre d'Incendie et de Secours d'Oloron-Sainte-Marie,6 Rue Jacques Dufilho,64400,Oloron-Sainte-Marie,43.203020,-0.634417
-64,Centre d'Incendie et de Secours d'Orthez,2 Rue Bergerau,64300,Orthez,43.477626,-0.764561
-64,Centre d'Incendie et de Secours de Mourenx-Artix,29 Rue Du Cournérot,64150,Os-Marsillon,43.390353,-0.611037
-64,Centre d'Incendie et de Secours d'Ossès,195 Ezkerparetako bidea,64780,Ossès,43.243299,-1.284959
-64,Centre d'Incendie et de Secours de Pau,12 avenue de Saragosse,64000,Pau,43.308982,-0.359279
-64,Centre d'Incendie et de Secours de Pontacq,1 Avenue du Bearn,64530,Pontacq,43.191141,-0.118434
-64,Centre d'incendie et de secours de Puyoô,18 Rue De L'église,64270,Puyoô,43.526064,-0.913647
-64,Centre d'Incendie et de Secours de Saint-Étienne-de-Baïgorry,90 Sotoko bidea,64430,Saint-Étienne-de-Baïgorry,43.183988,-1.334784
-64,Centre d'Incendie et de Secours de Saint-Jean-de-Luz,7 Rue Adrien Barnetche,64500,Saint-Jean-de-Luz,43.390339,-1.656644
-64,Centre d'Incendie et de Secours de Saint-Jean-Pied-de-Port,18 Chemin de la Nasse,64220,Saint-Jean-Pied-de-Port,43.163808,-1.229584
-64,Centre d'Incendie et de Secours de Saint-Palais,Route de Kapilla,64120,Saint-Palais,43.322561,-1.036713
-64,Centre d'Incendie et de Secours de Saint-Pée-sur-Nivelle,595 Rue Ibarbidea,64310,Saint-Pée-sur-Nivelle,43.357587,-1.557290
-64,Centre d'incendie et de Secours de Salies-de-Béarn,2 Rue Catherine de Bourbon,64270,Salies-de-Béarn,43.468026,-0.928018
-64,Centre d'Incendie et de Secours de Sauveterre-de-Béarn,12 Route d'Oraàs,64390,Sauveterre-de-Béarn,43.400988,-0.947035
-64,Centre d'Incendie et de Secours de Soumoulou,15 Allee des Platanes,64420,Soumoulou,43.264260,-0.189111
-64,Centre d'Incendie et de Secours de Tardets-Sorholus,70 Adakazeko bidea,64470,Tardets-Sorholus,43.117455,-0.863286
-64,Centre d'Incendie et de Secours d'Urdos,1 Route du Moulin,64490,Urdos,42.875257,-0.555440
-64,Centre d'Incendie et de Secours d'Urt,134 Avenue de la Plaine des Sports,64240,Urt,43.491605,-1.299106
-64,Centre d'Incendie et de Secours d'Ustaritz,440 Rue de Haltzabea,64480,Ustaritz,43.400117,-1.462226
+64,Anglet,3 avenue de la Butte aux Cailles,64600,Anglet,43.497379,-1.512097
+64,Arbus,Rue de la plaine,64230,Arbus,43.335366,-0.506942
+64,Arette,1 place Pierre Aristouy,64570,Arette,43.096534,-0.718177
+64,La Pierre St Martin,145 rue du Pic d'Arlas,64570,Arette - la Pierre Saint Martin,42.978063,-0.746855
+64,Arthez-de-Bearn,12 passage Basile,64370,Arthez-de-Béarn,43.464769,-0.613196
+64,Arudy,30 Rue Baulong,64260,Arudy,43.105056,-0.423057
+64,Arzacq,7 chemin Houn de la Marie,64410,Arzacq-Arraziguet,43.537253,-0.418093
+64,Bedous,1 chemin Saint-Jean-de-Laché,64490,Bedous,42.994935,-0.602813
+64,Bidache,185 Route de Saint-Palais,64520,Bidache,43.480615,-1.144235
+64,Cambo-les-Bains,32 Avenue d'Espagne,64250,Cambo-les-Bains,43.356574,-1.411547
+64,Gan,6 rue du Lac,64290,Gan,43.231082,-0.393484
+64,Garlin,18 Z.A. La Porte du Béarn,64330,Garlin,43.556248,-0.282743
+64,Gourette,"22 route du col d'Aubisque, Gourette",64440,Eaux-Bonnes,42.959515,-0.332085
+64,Hasparren,3 rue Jats,64240,Hasparren,43.382652,-1.306269
+64,Hendaye,3 Rue Lekueder - Z.I. les Joncaux,64700,Hendaye,43.347730,-1.772916
+64,Iholdy,10 chemin de Lanzelaia,64640,Iholdy,43.282602,-1.179420
+64,Labastide-Villefranche,10 rue de l'Eglise,64270,Labastide-Villefranche,43.453627,-1.022386
+64,Laruns,Promenade de l'Arriutort,64440,Laruns,42.986447,-0.431236
+64,Lasseube,5 rue Pourteau,64290,Lasseube,43.221972,-0.475615
+64,Lembeye,1 rue de la Gare,64350,Lembeye,43.452442,-0.109636
+64,Les Aldudes,89 chemin d'Errekagorri,64430,Les Aldudes,43.093548,-1.426027
+64,Lescun,101 Route Départementale 340,64490,Lescun,42.933195,-0.631548
+64,Mauleon,3 impasse des Pompiers volontaire,64130,Mauléon-Licharre,43.229269,-0.882295
+64,Monein,6 avenue de la Résistance,64360,Monein,43.327182,-0.580089
+64,Mourenx-Artix,29 rue Cournérot,64150,Os-Marsillon,43.390303,-0.611340
+64,Navailles-Angos,44 route de Bordeaux - D 206,64450,Navailles-Angos,43.415743,-0.352336
+64,Navarrenx,15 Rue du Faubourg,64190,Navarrenx,43.320271,-0.753414
+64,Oloron-Sainte-Marie,6 rue Jacques Dufilho,64400,Oloron-Sainte-Marie,43.202712,-0.634610
+64,Orthez,Rue Bergerau,64300,Orthez,43.477626,-0.764561
+64,Osses,195 Eskerparetako,64780,Ossès,43.243408,-1.284889
+64,Pau,12 avenue de Saragosse,64000,Pau,43.308552,-0.359017
+64,Pays de Nay,"23, avenue Charles de Gaulle",64800,Mirepeix,43.182735,-0.247258
+64,Pontacq,"1, avenue du Béarn",64530,Pontacq,43.191286,-0.118606
+64,Puyoo,Rue de l'Eglise,64270,Puyoô,43.526064,-0.913647
+64,Saint-Etienne-de-Baigorry,90 Chemin de la Cave,64430,Saint-Étienne-de-Baïgorry,43.183988,-1.334784
+64,Saint-Jean-de-Luz,7 rue Adrien Barnetche,64500,Saint-Jean-de-Luz,43.390152,-1.656403
+64,Saint-Jean-Pied-de-Port,18 chemin de la Nasse,64220,Saint-Jean-Pied-de-Port,43.164087,-1.229400
+64,Saint-Palais,3 Route de Kapilla,64120,Saint-Palais,43.322538,-1.036394
+64,Saint-Pee-sur-Nivelle,595 Rue lbarbidea RD 2918,64310,Saint-Pée-sur-Nivelle,43.357587,-1.557290
+64,Salies-de-Bearn,2 rue Catherine de Bourbon,64270,Salies-de-Béarn,43.467987,-0.928069
+64,Sauveterre-de-Bearn,12 Route d'Oraàs,64390,Sauveterre-de-Béarn,43.400594,-0.947039
+64,Soumoulou,15 Allée des Platanes,64420,Soumoulou,43.264274,-0.189069
+64,Tardets,70 chemin d'Adakaze,64470,Tardets,43.117536,-0.863381
+64,Urdos,1 route du Moulin,64490,Urdos,42.875185,-0.555481
+64,Urt,134 avenue de la plaine des sports,64240,Urt,43.491727,-1.299014
+64,Ustaritz,440 Rue de Haltzabea,64480,Ustaritz,43.400035,-1.462044
+64,Aeroport Biarritz-Pays Basque Parme,7 esplanade de l'Europe,64600,Anglet,43.472309,-1.531421
+64,Aeroport Pau-Pyrenees,Route de l'aéroport,64230,Uzein,43.389305,-0.419245
+64,CLET (Centre logistique et technique),236 chemin Barradat,64170,Artix,43.403764,-0.571225
 65,Centre d'incendie et de secours d'Andrest,30 Place de la République,65390,Andrest,43.316849,0.064396
 65,Centre d'incendie et de secours d'Aragnouet,63 Cami de l'Usine,65170,Aragnouet,42.788760,0.231210
 65,Centre d'incendie et de secours d'Argelès-Gazost,1 rue du Tilhos,65400,Argelès-Gazost,43.006239,-0.083155
@@ -5231,73 +5220,70 @@ dept,name,street,postalCode,city,lat,lon
 82,Centre d'incendie et de secours de Valence-d'Agen,18 Place du Colombier,82400,Valence,44.110689,0.886627
 82,Centre d'incendie et de secours de Verdun-sur-Garonne,371 Route de Mas Grenier,82600,Verdun-sur-Garonne,43.854200,1.226200
 82,Centre d'incendie et de secours de Villebrumier,56 Chemin des Metiers,82370,Villebrumier,43.912364,1.438695
-83,Centre d'incendie et de secours d'Aups,133 Route de Fox Amphoux,83630,Aups,43.626267,6.220850
-83,Centre d'incendie et de secours de Bagnols-en-Forêt,203 Chemin des Rouvieres,83600,Bagnols-en-Forêt,43.535656,6.706678
-83,Centre d'incendie et de secours de Bandol,67 Rue de Buffon,83150,Bandol,43.140459,5.755220
-83,Centre d'incendie et de secours de Barjols,8 Rue Pierre Curie,83670,Barjols,43.556947,6.009511
-83,Centre d'incendie et de secours de Bormes-Le Lavandou,25 avenue André Delmonte,83230,Bormes-les-Mimosas,43.138387,6.348849
-83,Centre d'incendie et de secours de Brignoles,208 Avenue Adjudant Chef Marie Louis Broquier,83170,Brignoles,43.407453,6.038941
-83,Centre d'incendie et de secours de Callas,237 Route Départementale n°225,83830,Callas,43.583710,6.545269
-83,Centre d'incendie et de secours de Carcès,22 Avenue du 8 Mai 1945,83570,Carcès,43.477695,6.188237
-83,Centre d'incendie et de secours de Cavalaire-sur-Mer,326 Chemin des Mannes,83240,Cavalaire-sur-Mer,43.172080,6.523391
-83,Centre d'incendie et de secours de Collobrières,5 Rue des Anciens Combattants Afrique Nord,83610,Collobrières,43.237112,6.302953
-83,Centre d'incendie et de secours de Comps-sur-Artuby,60 avenue de chamay,83840,Comps-sur-Artuby,43.708839,6.508419
-83,Centre d'incendie et de secours de Cotignac,2 Rue Saint-jean,83570,Cotignac,43.526464,6.151020
-83,Centre d'incendie et de secours de Cuers,67 Chemin du Pouverel,83390,Cuers,43.236394,6.084723
-83,Centre de secours principal de Draguignan,975 Boulevard Saint Exupéry,83300,Draguignan,43.526293,6.454429
-83,Centre d'incendie et de secours de Fayence,56 Avenue Robert Fabre,83440,Fayence,43.622289,6.693628
-83,Centre de secours principal de Fréjus,315 Rue des BATTERIES,83600,Fréjus,43.422572,6.739168
-83,Centre d'incendie et de secours de Garéoult,8d Impasse Emile Zola,83136,Garéoult,43.332478,6.055687
-83,Centre d'incendie et de secours de Gassin,1 Rue des Ecoles,83580,Gassin,43.226307,6.586556
-83,Centre d'incendie et de secours de Ginasservis,42 Rue Martin Bret,83560,Ginasservis,43.669432,5.849416
-83,Centre d'incendie et de secours de Gonfaron,Centre d'Incendie et de Secours,83590,Gonfaron,43.323626,6.295030
-83,Centre d'incendie et de secours de Cogolin-Grimaud,340 Route des Oliviers,83310,Grimaud,43.268526,6.535301
-83,Centre d'incendie et de secours de Porquerolles,59 Impasse Robert Desiglioli,83400,Hyères,43.002044,6.203468
-83,Centre de secours principal de Hyères,113 Chemin de la Source,83400,Hyères,43.110252,6.113289
-83,Centre d'incendie et de secours de La Cadière-d'Azur,142 Avenue Pichou Espanet,83740,La Cadière-d'Azur,43.194356,5.752762
-83,Centre d'incendie et de secours de La Garde,Rue du Dauphine,83130,La Garde,43.127607,6.020428
-83,Centre d'incendie et de secours de La Garde-Freinet,53 Chemin du Débat,83680,La Garde-Freinet,43.314485,6.470423
-83,La Londe,338 Avenue du Docteur Alfred Henry,83250,La Londe-les-Maures,43.144638,6.239398
-83,Centre d'incendie et de secours de La Seyne-sur-Mer,1197 avenue pierre-auguste renoir,83500,La Seyne-sur-Mer,43.084879,5.868126
-83,Centre d'incendie et de secours du Beausset,13 Rue Alphonse Daudet,83330,Le Beausset,43.196949,5.797620
-83,Centre d'incendie et de secours du Luc,1088 Route de Toulon,83340,Le Luc,43.382389,6.306420
-83,Centre d'incendie et de secours du Muy,Avenue Sainte - Anne,83490,Le Muy,43.472928,6.563043
-83,Centre d'incendie et de secours de Plan-de-la-Tour,169 Chemin du Pré d'Icard,83120,Le Plan-de-la-Tour,43.334260,6.548595
-83,Centre d'incendie et de secours des Adrets-de-l'Estérel,61 Route du Lac,83600,Les Adrets-de-l'Estérel,43.530110,6.821205
-83,Centre d'incendie et de secours des Arcs-sur-Argens,460 Boulevard de la Liberte,83460,Les Arcs,43.462405,6.485631
-83,Centre d'incendie et de secours Les Mayons,193 Avenue des Quatre Chemins,83340,Les Mayons,43.318050,6.356530
-83,Centre d'incendie et de secours de Lorgues,1710 Route de Sauveclare,83510,Lorgues,43.493023,6.369631
-83,Centre d'incendie et de secours de Montauroux,76 Impasse de la Caserne,83440,Montauroux,43.595739,6.785960
-83,Centre d'incendie et de secours de Nans-les-Pins,114 Chemin de la Placette,83860,Nans-les-Pins,43.368456,5.781990
-83,Centre d'incendie et de secours d'Ollioules,78 Chemin du Passage à Gué,83190,Ollioules,43.127353,5.844621
-83,Centre d'incendie et de secours de Pierrefeu-du-Var,16 Impasse Charles Reinero,83390,Pierrefeu-du-Var,43.221423,6.142026
-83,Centre d'incendie et de secours de Pignans,25 Rue de l'Annonciade,83790,Pignans,43.302579,6.229003
-83,Centre d'incendie et de secours de Plan-d'Aups,520 Chemin de la Peyrière,83640,Plan-d'Aups-Sainte-Baume,43.330142,5.714411
-83,Centre d'incendie et de secours de Pourrières,460 Chemin de la Halte,83910,Pourrières,43.496424,5.733184
-83,Centre d'incendie et de secours de Puget-Ville,181 Route de Rocbaron,83390,Puget-Ville,43.290345,6.134053
-83,Centre d'incendie et de secours de Le Rayol-Canadel-sur-Mer,9 Avenue du Colonel Bouvet,83820,Rayol-Canadel-sur-Mer,43.160834,6.467344
-83,Centre d'incendie et de secours de Rians,25 Avenue Franklin Roosevelt,83560,Rians,43.607932,5.757227
-83,Centre d'incendie et de secours de Roquebrune-sur-Argens,5 rue jean aicard,83520,Roquebrune-sur-Argens,43.444196,6.640156
-83,Centre d'incendie et de secours de Saint-Cyr,1 Allée de la Rascasse,83270,Saint-Cyr-sur-Mer,43.184401,5.705441
-83,Centre d'incendie et de secours de Saint-Maximin-la-Sainte-Baume,3 Allée des Cyprés,83470,Saint-Maximin-la-Sainte-Baume,43.455446,5.872275
-83,Centre d'incendie et de secours de Saint-Paul-en-Forêt,39 Impasse des Pompiers,83440,Saint-Paul-en-Forêt,43.562470,6.697769
-83,Centre d'incendie et de secours de Saint-Raphaël,534 Avenue Peire Sarade,83700,Saint-Raphaël,43.434219,6.800357
-83,Centre d'incendie et de secours de Saint-Tropez,16 Avenue du 8 Mai 1945,83990,Saint-Tropez,43.269923,6.634815
-83,Centre d'incendie et de secours de Saint-Zacharie,17 Impasse de l'Aire Communale,83640,Saint-Zacharie,43.387483,5.706645
-83,Centre d'incendie et de secours de Sainte-Maxime,80 Route du Plan de la Tour,83120,Sainte-Maxime,43.318248,6.629344
-83,Centre d'incendie et de secours de Salernes,69 Impasse de la Manserve,83690,Salernes,43.561824,6.238812
-83,Centre d'incendie et de secours de Sanary-sur-Mer,249 Chemin de l’Huide,83110,Sanary-sur-Mer,43.122880,5.803184
-83,Centre d'incendie et de secours de Seillans,20 Rue du Bas de Ville,83440,Seillans,43.635467,6.645804
-83,Centre d'incendie et de secours de Signes,12 Chemin du Cimetiere,83870,Signes,43.288134,5.863132
-83,Centre d'incendie et de secours de Six-Fours-les-Plages,Avenue du Cap Nègre,83140,Six-Fours-les-Plages,43.100382,5.815306
-83,Centre d'incendie et de secours de Solliès-Pont,12 Rue Edouard Gerfroid,83210,Solliès-Pont,43.199111,6.032029
-83,Centre d'incendie et de secours de Tanneron,255 La Grille,83440,Tanneron,43.588879,6.875485
-83,Centre de secours principal Toulon-Ouest,400 Avenue des Routes,83200,Toulon,43.137478,5.909396
-83,Centre de secours principal Toulon-Centre,275 Rue Marc et Yvonne Baron,83000,Toulon,43.114646,5.935525
-83,Centre d'incendie et de secours de Tourtour,357 Chemin Crebe Coeur,83690,Tourtour,43.587938,6.305851
-83,Centre d'incendie et de secours de Tourves,107 RD 205 - Direction Brignoles - Le Peiron,83170,Tourves,43.406915,5.931174
-83,Centre d'incendie et de secours de Vidauban,366 Lotissement le Clos des Oliviers,83550,Vidauban,43.415589,6.416744
-83,Centre d'incendie et de secours de Vinon-sur-Verdon,27 Rue du Verdon,83560,Vinon-sur-Verdon,43.726841,5.811826
+83,Barjols,Rue Pierre Curie,83670,Barjols,43.556947,6.009511
+83,Bormes les Mimosas,189 Avenue Andre Del Monte,83230,Bormes-les-Mimosas,43.138387,6.348849
+83,Brignoles,Avenue Adjudant Chef Marie Louis Broquier,83170,Brignoles,43.407453,6.038941
+83,Carces,Avenue du 8 Mai 1945,83570,Carcès,43.477695,6.188237
+83,Collobrieres,Avenue des Anciens Combattants d'Afrique du Nord,83610,Collobrières,43.237112,6.302953
+83,Cotignac,Rue Saint Jean,83570,Cotignac,43.526464,6.151020
+83,Cuers,Chemin du Pouverel,83390,Cuers,43.236394,6.084723
+83,Gareoult,4 Impasse Emile Zola,83136,Garéoult,43.332478,6.056660
+83,Ginasservis,Place Rene Cassin,83560,Ginasservis,43.607932,5.757227
+83,Gonfaron,Chemin de Repenti,83590,Gonfaron,43.323626,6.295030
+83,Hyeres,113 Chemin de la Source,83400,Hyères,43.110864,6.113180
+83,La Londe les Maures,Avenue du Docteur Alfred Henry,83250,La Londe-les-Maures,43.144638,6.239398
+83,Le Luc,Route de Toulon,83340,Le Luc,43.382389,6.306420
+83,Les Mayons,Rd275,83340,Les Mayons,43.318050,6.356530
+83,Nans les Pins,114 Chemin de la Placette,83860,Nans-les-Pins,43.368545,5.781917
+83,Pierrefeu du Var,412 Avenue des Anciens Combattants d'Afrique du Nord,83390,Pierrefeu-du-Var,43.221423,6.142026
+83,Pignans,Rue l'Annonciade,83790,Pignans,43.302579,6.229003
+83,Plan D´aups,Chemin de la Peyriere,83640,Plan-d'Aups-Sainte-Baume,43.330142,5.714411
+83,Pourrieres,Chemin de la Halte,83910,Pourrières,43.496424,5.733184
+83,Puget Ville,Route de Rocbaron,83390,Puget-Ville,43.290345,6.134053
+83,Rians,Avenue Franklin Roosevelt,83820,Rians,43.607932,5.757227
+83,Saint Maximin,456 Chemin du Moulin,83470,Saint-Maximin-la-Sainte-Baume,43.455718,5.871350
+83,Saint Zacharie,Avenue Paul Gaimard,83640,Saint-Zacharie,43.387483,5.706645
+83,Tourves,Rue Rouguiere,83170,Tourves,43.406915,5.931174
+83,Vinon sur Verdon,Rue du Verdon,83560,Vinon-sur-Verdon,43.726841,5.811826
+83,Aups,Route de Fox Amphoux,83630,Aups,43.626267,6.220850
+83,Callas,Rd225,83830,Callas,43.583710,6.545269
+83,Cavalaire sur Mer,Chemin des Mannes,83240,Cavalaire-sur-Mer,43.172080,6.523391
+83,Comps sur Artuby,Avenue de Chamay,83840,Comps-sur-Artuby,43.708839,6.508419
+83,Draguignan,Boulevard Saint Exupery,83300,Draguignan,43.526293,6.454429
+83,Fayence,38 Avenue Robert Fabre,83440,Fayence,43.622555,6.692596
+83,Frejus,240 Rue des Batteries,83600,Fréjus,43.423436,6.738767
+83,Grimaud,D14,83310,Grimaud,43.268526,6.535301
+83,La Garde Freinet,53 Chemin du Debat,83680,La Garde-Freinet,43.314535,6.470402
+83,Le Muy,171 Avenue Sainte Anne,83490,Le Muy,43.472734,6.564352
+83,Le Rayol Canadel,Avenue du Colonel Bouvet,83630,Rayol-Canadel-sur-Mer,43.160834,6.467344
+83,Les Adrets,Rd837,83600,Les Adrets-de-l'Estérel,43.530110,6.821205
+83,Les Arcs sur Argens,Boulevard de la Liberte,83460,Les Arcs,43.462405,6.485631
+83,Lorgues,110 Route de Sauveclare,83510,Lorgues,43.493231,6.369608
+83,Montauroux,Impasse des Esclapieres,83440,Montauroux,43.595739,6.785960
+83,Plan de la Tour,Chemin des Pres d'Icard,83120,Plan de la Tour,43.334260,6.548595
+83,Roquebrune sur Argens,Rue Jean Aicard,83520,Roquebrune-sur-Argens,43.444196,6.640156
+83,Saint Paul en Foret,Ancienne Route de Fayence,83440,Saint-Paul-en-Forêt,43.562470,6.697769
+83,Saint Raphael,10 Avenue Peire Sarade,83700,Saint-Raphaël,43.434219,6.800357
+83,Saint Tropez,Avenue du 8 Mai 1945,83990,Saint-Tropez,43.269923,6.634815
+83,Sainte Maxime,Rond-Point de Nuenburg,83120,Sainte-Maxime,43.318248,6.629344
+83,Salernes,Impasse de la Manserve,83690,Salernes,43.561824,6.238812
+83,Seillans,Chemin de la Fabrique,83440,Seillans,43.635467,6.645804
+83,Tanneron,Chemin de la Lone,83440,Tanneron,43.588879,6.875485
+83,Tourtour,Chemin de Crebe Coeur,83690,Tourtour,43.587938,6.305851
+83,Vidauban,Avenue Lucien Lamouroux,83550,Vidauban,43.415589,6.416744
+83,Bandol,67 Rue Buffon,83150,Bandol,43.140252,5.755433
+83,La Cadiere D´azur,134 Avenue Pichou Espanet,83740,La Cadière-d'Azur,43.194188,5.753065
+83,La Garde,Chemin de Rabasson,83130,La Garde,43.127607,6.020428
+83,La Seyne sur Mer (sud),Chemin de Mauveou,83500,La Seyne-sur-Mer,43.084879,5.868126
+83,Le Beausset,48 Boulevard de la 1ere Armee,83330,Le Beausset,43.200840,5.796668
+83,Ollioules,361 Chemin du Passage A Gue,83190,Ollioules,43.127353,5.844621
+83,Saint Cyr sur Mer,Avenue du General de Gaulle,83270,Saint-Cyr-sur-Mer,43.184401,5.705441
+83,Sanary sur Mer,193 Chemin de l'Huide,83110,Sanary-sur-Mer,43.122880,5.803184
+83,Signes,Rue de Croix Vieille,83870,Signes,43.288134,5.863132
+83,Six Fours les Plages,Avenue du Cap Negre,83140,Six-Fours-les-Plages,43.100382,5.815306
+83,Sollies Pont,Avenue des Senes,83210,Solliès-Pont,43.199111,6.032029
+83,Toulon Centre,Avenue de l'Infanterie de Marine,83000,Toulon,43.115068,5.935172
+83,Toulon Ouest,Avenue des Routes,83000,Toulon,43.133018,5.939348
 84,Sapeurs pompiers,203 Avenue Frederic Mistral,84400,Apt,43.890858,5.376180
 84,Centre d'incendie et de secours d'Aubignan,Traverse du Canal,84810,Aubignan,44.102547,5.025346
 84,Centre de secours principal d'Avignon,81 Route de Montfavet,84000,Avignon,43.941942,4.835142
@@ -5347,103 +5333,81 @@ dept,name,street,postalCode,city,lat,lon
 84,Centre d'incendie et de secours de Velleron,6 Lotissement les Sarments,84740,Velleron,43.961264,5.031320
 84,Centre d'incendie et de secours de Violès,219 Route du Plan de Dieu,84150,Violès,44.163621,4.949362
 84,Centre d'incendie et de secours de Visan,11 Chemin de Claron,84820,Visan,44.318878,4.948919
-85,Centre de secours,12 Rue sainte-barbe,85190,Aizenay,46.737334,-1.608737
-85,Centre d'Incendie et de Secours d'Angles,8 Impasse des artisans,85750,Angles,46.415687,-1.391874
-85,,12 Rue jean barbot,85750,Angles,46.409099,-1.405063
-85,Sapeurs Pompiers,4bis Rue des dix huit otages,85220,Apremont,46.752591,-1.737049
-85,Centre d'incendie et de secours d'Avrillé,2 Rue des menhirs,85440,Avrillé,46.471552,-1.492163
-85,,4 Rue des Sapeurs pompiers,85630,Barbâtre,46.942435,-2.178048
-85,,4 Rue des Sapeurs pompiers,85630,Barbâtre,46.942431,-2.178020
-85,Centre d'incendie et de secours de Beaurepaire,30 Rue de la Promenade,85500,Beaurepaire,46.908556,-1.085246
-85,Centre d'incendie et de secours de Beaurepaire,30 Rue de la Promenade,85500,Beaurepaire,46.908629,-1.085289
-85,Centre de Secours,1 Rue des Tamaris,85230,Beauvoir-sur-Mer,46.910931,-2.045906
-85,Centre d'incendie et de secours de Benet,6 Rue de la Borderie,85490,Benet,46.369484,-0.577508
-85,Centre d'Incendie et de Secours de Bouin,16b Boulevard de la Reynerie,85230,Bouin,46.973975,-1.991534
-85,Centre d'Incendie et de Secours de Bournezeau,1 Rue Sainte-Barbe,85480,Bournezeau,46.633473,-1.165735
-85,,22 Rue du moulin,85470,Brem-sur-Mer,46.610140,-1.826495
-85,Centre d'Incendie et de Secours de Chaillé-les-Marais,1 Zone d'activité La Butte,85450,Chaillé-les-Marais,46.401729,-1.031485
-85,Centre de Secours,75 Boulevard Albert Schweitzer,85300,Challans,46.837390,-1.884169
-85,,75 Boulevard Albert Schweitzer,85300,Challans,46.837243,-1.884131
-85,Centre d'Incendie et de Secours de Champagné-les-Marais,14 Rue de la zone artisanale,85450,Champagné-les-Marais,46.377694,-1.116273
-85,,16 Avenue du Maréchal de Lattre de Tassigny,85110,Chantonnay,46.684640,-1.047311
-85,Centre d'Incendie et de Secours de la Verrie,6 Impasse denis papin,85130,Chanverrie,46.968588,-0.992944
-85,Centre d'incendie et de secours de La Verrie,6 Impasse denis papin,85130,Chanverrie,46.968624,-0.992734
-85,Centre de Secours,2 Zone artisanale les chênes,85250,Chavagnes-en-Paillers,46.880448,-1.253738
-85,Centre d'incendie et de secours de Chavagnes-en-Paillers,2 Zone artisanale les chênes,85250,Chavagnes-en-Paillers,46.880422,-1.253795
-85,Centre d'Incendie et de Secours de Coëx,Rue des aveneaux,85220,Coëx,46.693447,-1.765761
-85,Poste de Secours,5 Impasse du Pas Clissonnais,85610,Cugand-la-Bernardière,47.055606,-1.264938
-85,Centre d'Incendie et de Secours de Damvix,4 Zone d'activité La Devise,85420,Damvix,46.324931,-0.729997
-85,Centre de Secours,12 Avenue saint-hubert,85140,Essarts-en-Bocage,46.770192,-1.233466
-85,Centre d'incendie et de secours Les Essarts,12 Avenue saint-hubert,85140,Essarts-en-Bocage,46.770202,-1.233423
-85,Centre d'incendie et de secours de Fontenay-le-Comte,Rue stéphane hessel,85200,Fontenay-le-Comte,46.453091,-0.799691
-85,Centre de secours principal de Fontenay-le-Comte,15 Rue de la martinique,85200,Fontenay-le-Comte,46.453545,-0.799311
-85,Centre d'Incendie et de Secours de Foussais-Payré,82 Rue françois laurent,85240,Foussais-Payré,46.525369,-0.682846
-85,Centre de Secours,9 Rue de la perpoise,85520,Jard-sur-Mer,46.419982,-1.576386
-85,,1 Allée du Banc Cantin,85460,L'Aiguillon-la-Presqu'île,46.331992,-1.307554
-85,Centre d'Incendie et de Secours de L'Herbergement,45 Rue georges clemenceau,85260,L'Herbergement,46.903292,-1.379313
-85,Centre d'Incendie et de Secours de l'Hermenault-Pouillé,2 Impasse du moulin chaigneau,85570,L'Hermenault,46.514014,-0.900887
-85,Centre d'incendie et de secours de l'Île d'Yeu,3 Rue des ateliers,85350,L'Île-d'Yeu,46.716140,-2.361226
-85,Centre d'incendie et de secours de La Bruffière,6 Rue andré defontaine,85530,La Bruffière,47.005740,-1.190273
-85,Centre d'incendie et de secours de La Bruffière,6 Rue andré defontaine,85530,La Bruffière,47.005685,-1.190311
-85,Centre de Secours,12 Rue des fours à chaux,85410,La Caillère-Saint-Hilaire,46.621427,-0.909978
-85,Caserne de Pompier,1 les granges brideaux,85310,La Chaize-le-Vicomte,46.670960,-1.312839
-85,Centre d'incendie et de secours de La Chataigneraie,27 Avenue du général de gaulle,85120,La Châtaigneraie,46.646458,-0.744051
-85,Centre d'incendie et de secours de La Garnache,196 Rue de la Richardière,85710,La Garnache,46.898951,-1.832017
-85,Centre de secours principal de La Roche-Sur-Yon,85 Boulevard lavoisier,85000,La Roche-sur-Yon,46.662219,-1.443846
-85,Caserne des Sapeurs-Pompiers,18 Rue des salicornes,85360,La Tranche-sur-Mer,46.352849,-1.433166
-85,,18 Rue des salicornes,85360,La Tranche-sur-Mer,46.352818,-1.433064
-85,Centre de Secours,13 Place du pigre,85540,Le Champ-Saint-Père,46.507230,-1.348934
-85,Centre de Secours,28bis Boulevard des deux moulins,85170,Le Poiré-sur-Vie,46.770947,-1.506715
-85,Centre d'incendie et de secours,12 Rue du Général Jolly,85150,Les Achards,46.621237,-1.660587
-85,Centre d'incendie et de Secours des Brouzils,1 Rue de la zone artisanale de la colonne 1,85260,Les Brouzils,46.884977,-1.318099
-85,Centre d'incendie et de secours Les Herbiers,1 Rue Claude Debussy,85500,Les Herbiers,46.860724,-1.017884
-85,Pompiers,29 Rue du gal de gaulle,85130,Les Landes-Genusson,46.962389,-1.116281
-85,Centre d'incendie et de secours des Landes-Genusson,29 Rue du gal de gaulle,85130,Les Landes-Genusson,46.962346,-1.116325
-85,Centre de Secours,380 Rue georges clemenceau,85170,Les Lucs-sur-Boulogne,46.847058,-1.493931
-85,Centre d'incendie et de Secours des Lucs-sur-Boulogne,380 Rue georges clemenceau,85170,Les Lucs-sur-Boulogne,46.847054,-1.493819
-85,Centre de secours principal des Sables-d'Olonne,18 Boulevard de l'Ile Vertime,85100,Les Sables-d'Olonne,46.504749,-1.788453
-85,Centre d'Incendie et de Secours de Longeville-sur-Mer,68 Chemin des Orties,85560,Longeville-sur-Mer,46.425271,-1.484566
-85,,9 Boulevard michel phelippon,85400,Luçon,46.464432,-1.174190
-85,Pompiers,9 Boulevard michel phelippon,85400,Luçon,46.464359,-1.174189
-85,,9 Boulevard michel phelippon,85400,Luçon,46.464364,-1.173951
-85,,9 Route de maille,85420,Maillezais,46.366462,-0.741375
-85,Centre d'incendie et de secours de Maillezais,9 Route de maille,85420,Maillezais,46.366529,-0.741375
-85,,3 Impasse des Artisans,85320,Mareuil-sur-Lay-Dissais,46.525511,-1.209244
-85,Centre d'Incendie et de Secours de Montaigu,33 Rue du colonel taylor,85600,Montaigu-Vendée,46.980039,-1.307776
-85,,15 Rue des lilas,85290,Mortagne-sur-Sèvre,46.990699,-0.944378
-85,Centre d'incendie et de secours de Mortagne-sur-Sèvre,20 Impasse des tulipes,85290,Mortagne-sur-Sèvre,46.990516,-0.944583
-85,Centre d'incendie et de secours de Mouchamps,1 Rue de l'Industrie,85640,Mouchamps,46.786589,-1.066145
-85,,1 Rue de l'Industrie,85640,Mouchamps,46.786517,-1.066234
-85,Centre de Secours,37 Rue nationale,85390,Mouilleron-Saint-Germain,46.677476,-0.849451
-85,,Rue des javelières (mouilleron-en-pareds),85390,Mouilleron-Saint-Germain,46.677680,-0.849410
-85,,1 Rue la Henri Adolphe ARCHEREAU,85540,Moutiers-les-Mauxfaits,46.498999,-1.427424
-85,Centre d'incendie et de secours des Moutiers-les-Mauxfaits,1 Rue la Henri Adolphe ARCHEREAU,85540,Moutiers-les-Mauxfaits,46.499020,-1.427280
-85,Centre d'Incendie et de Secours de Nalliers,25 Rue tivoli,85370,Nalliers,46.466971,-1.011298
-85,Centre de Secours,Rue Jean Louis Grolier,85430,Nieul-le-Dolent,46.574095,-1.509046
-85,Centre de Secours,49 Rue de la Prée aux Ducs,85330,Noirmoutier-en-l'Île,47.004173,-2.255972
-85,,49 Rue de la Prée aux Ducs,85330,Noirmoutier-en-l'Île,47.003868,-2.255780
-85,Centre d'incendie et de secours de Pouzauges,2 Rue de milette,85700,Pouzauges,46.780474,-0.831322
-85,Centre d'Incendie et de Secours de Saint-Florent-des-Bois,25bis Rue georges clemenceau,85310,Rives de l'Yon,46.595360,-1.319020
-85,Centre d'incendie et de Secours de Rocheservière,6 Cité des bruyères,85620,Rocheservière,46.943478,-1.507792
-85,Caserne Saint-Denis La Copechanière,2 l'ardoisière,85170,Saint-Denis-la-Chevasse,46.829296,-1.348926
-85,Sapeurs Pompiers,21 villegaie,85670,Saint-Étienne-du-Bois,46.836482,-1.606673
-85,Centre d'incendie et de secours de Saint-Fulgent,11 Rue des mauges,85250,Saint-Fulgent,46.853392,-1.175390
-85,Centre d'incendie et de secours de Saint-Fulgent,11bis Rue des mauges,85250,Saint-Fulgent,46.853491,-1.175495
-85,Centre de secours de Saint-Gilles-Croix-de-Vie,101 Route du sel,85800,Saint-Gilles-Croix-de-Vie,46.703053,-1.940467
-85,Centre d'incendie et de secours de Sainte-Hermine,10 Rue des Bleuets,85210,Saint-Jean-d'Hermine,46.548690,-1.065168
-85,Centre de Secours,33 Boulevard maréchal leclerc,85160,Saint-Jean-de-Monts,46.790019,-2.061418
-85,,33 Boulevard maréchal leclerc,85160,Saint-Jean-de-Monts,46.790004,-2.061420
-85,CIS Saint-Laurent-sur-Sèvre,1 Rue haute grange,85290,Saint-Laurent-sur-Sèvre,46.947635,-0.895146
-85,Centre d'Incendie et de Secours de Saint-Martin-des-Noyers,110 Chemin de la turquie,85140,Saint-Martin-des-Noyers,46.723526,-1.186743
-85,Centre de Secours,6 Chemin du pont bonnit,85580,Saint-Michel-en-l'Herm,46.350893,-1.246447
-85,Centre d'incendie et de Secours de Saint-Philbert-de-Bouaine,8 Rue du brennus,85660,Saint-Philbert-de-Bouaine,46.983896,-1.520289
-85,Centre d'Incendie et de Secours de Saint-Pierre-du-Chemin,21 Rue de la pacaudière,85120,Saint-Pierre-du-Chemin,46.697546,-0.703179
-85,Centre de Secours,8 Rue des emprelais,85110,Sainte-Cécile,46.740218,-1.115021
-85,Centre d'incendie et de secours de Talmont-Saint-Hilaire,56 Rue du 8 mai 1945,85440,Talmont-Saint-Hilaire,46.464719,-1.604869
-85,Centre d'incendie et de secours de Tiffauges,20 Rue du puy pele,85130,Tiffauges,47.007273,-1.109960
-85,Centre d'Incendie et de Secours de Vix,1 Rue de momlingen,85770,Vix,46.369769,-0.871493
-85,,11 la potence,85120,Vouvant,46.568161,-0.761105
-85,Centre d'Incendie et de Secours de Xanton-Chassenon,15 Zone artisanale du désert,85240,Xanton-Chassenon,46.439331,-0.699772
+85,Benet,"6 Rue de la Borderie, ZA Moulin du Joug",85490,Benet,46.369484,-0.577508
+85,Chaille les Marais,"La Coupe du Rocher, Rue des Venelles",85450,Chaillé-les-Marais,46.401729,-1.031485
+85,Champagne les Marais,Zone Artisanale,85450,Champagné-les-Marais,46.377694,-1.116273
+85,Damvix,La Devise,85420,Damvix,46.324931,-0.729997
+85,Fontenay le Comte,6 Rue Stéphane Hessel,85200,Fontenay-le-Comte,46.453174,-0.800584
+85,Foussais Payre,8 Rue du Moulin,85240,Foussais-Payré,46.528609,-0.681051
+85,L Hermenault-Pouille,Impasse du Moulin Chaigneau,85570,L'Hermenault,46.514014,-0.900887
+85,La Caillere Saint Hilaire,12 Rue des fours à chaux,85410,La Caillère-Saint-Hilaire,46.621391,-0.910159
+85,La Chataigneraie,27 Rue du Général de Gaulle,85120,La Châtaigneraie,46.646619,-0.744221
+85,Lucon,Boulevard Michel Phélippon,85400,Luçon,46.460866,-1.176652
+85,Maillezais Maille,9 Route de Maillé,85420,Maillezais,46.366696,-0.741678
+85,Mareuil sur Lay Dissais-Peault,Z.I. Les Bourelières,85320,Mareuil-sur-Lay-Dissais,46.525511,-1.209244
+85,Mouilleron en Pareds,37 Rue Nationale,85390,Mouilleron en Pareds,46.677378,-0.849266
+85,Nalliers,Chemin de Tivoli,85370,Nalliers,46.466971,-1.011298
+85,Pouzauges,Rue Millette,85700,Pouzauges,46.780474,-0.831322
+85,Saint Michel en l Herm,Rue de la Mer,85580,Saint-Michel-en-l'Herm,46.350893,-1.246447
+85,Saint Pierre du Chemin,52 Rue pierre Bressuire,85120,Saint-Pierre-du-Chemin,46.699295,-0.693835
+85,Sainte Hermine,160 Route de la Rochelle,85210,Ste Hermine,46.548690,-1.065168
+85,Vix,Les Quatre Routes,85770,Vix,46.369769,-0.871493
+85,Vouvant,La Potence RD 31,85120,Vouvant,46.568161,-0.761105
+85,Xanton-Chassenon,Le Désert,85240,Xanton-Chassenon,46.439331,-0.699772
+85,Aizenay,Rue Sainte Barbe,85190,Aizenay,46.737334,-1.608737
+85,Beaurepaire,30 Rue de la Promenade,85500,Beaurepaire,46.908739,-1.085248
+85,Bournezeau,"La Grousselière, 1 Rue Sainte Barbe",85480,Bournezeau,46.633770,-1.165696
+85,Chantonnay,16 Avenue de Lattre de Tassigny,85110,Chantonnay,46.685024,-1.047264
+85,Chavagnes en Paillers,Z.A. Les Chênes,85250,Chavagnes-en-Paillers,46.881494,-1.255656
+85,L Herbergement,Rue Georges Clemenceau,85260,L'Herbergement,46.903292,-1.379313
+85,La Bernardiere,Rue Dominger de Meyrac,85610,La Bernardiere,47.055606,-1.264938
+85,La Bruffiere,6 Rue André Defontaine,85530,La Bruffière,47.005990,-1.189942
+85,La Chaize le Vicomte,1 Les Granges Brideaux,85310,La Chaize-le-Vicomte,46.670774,-1.312791
+85,La Roche sur Yon,Rue Louis Jouvet,85000,La Roche-sur-Yon,46.662219,-1.443846
+85,La Verrie,6 Impasse Denis Papin,85130,La Verrie,46.968407,-0.992511
+85,Le Poire-sur-Vie,28 Boulevard des Deux Moulins,85170,Le Poiré-sur-Vie,46.771030,-1.506838
+85,Les Brouzils,11 Rue de la Colonne,85260,Les Brouzils,46.884118,-1.315390
+85,Les Essarts,12 Avenue St Hubert,85140,Les Essarts,46.770309,-1.233662
+85,Les Herbiers,Rue Pierre de Coubertin,85500,Les Herbiers,46.860724,-1.017884
+85,Les Landes Genusson,20 Rue des tilleuls,85130,Les Landes-Genusson,46.963041,-1.113751
+85,Les Lucs sur Boulogne,Rue Georges Clemenceau,85170,Les Lucs-sur-Boulogne,46.845144,-1.494045
+85,Montaigu,Rue du Colonel Taylor,85600,Montaigu,46.980039,-1.307776
+85,Mortagne sur Sevre,Rue des Lilas,85290,Mortagne-sur-Sèvre,46.991300,-0.944938
+85,Mouchamps,Route de Vendrennes,85640,Mouchamps,46.791827,-1.075194
+85,Rocheserviere,Rue des Ajoncs,85620,Rocheservière,46.943478,-1.507792
+85,Saint Denis la Cope,L'Ardoisière,85170,Saint-Denis-la-Chevasse,46.829296,-1.348926
+85,Saint Etienne du Bois,21 Villegaie,85670,Saint-Étienne-du-Bois,46.836303,-1.606826
+85,Saint Florent des Bois,Rue Georges Clemenceau,85310,St Florent des Bois,46.595360,-1.319020
+85,Saint Fulgent,11 bis Rue des Mauges,85250,Saint-Fulgent,46.853684,-1.175987
+85,Saint Laurent sur Sevre,Rue du Sacré Cœur,85290,Saint-Laurent-sur-Sèvre,46.947635,-0.895146
+85,Saint Martin des Noyers,110 Chemin de la Turquie,85140,Saint-Martin-des-Noyers,46.723429,-1.186271
+85,Saint Philbert de Bouaine,Rue du Brennus,85660,Saint-Philbert-de-Bouaine,46.983896,-1.520289
+85,Sainte Cecile,Rue des Emprelais,85110,Sainte-Cécile,46.740218,-1.115021
+85,Tiffauges,rue du Puy Pelé,85130,Tiffauges,47.007273,-1.109960
+85,Angles,"8 Impasse des Artisans, ZA Les Motettes",85750,Angles,46.413731,-1.393521
+85,Apremont,4 bis Rue des 18 otages,85220,Apremont,46.752661,-1.737488
+85,Avrille,20 Rue de la tranquilité,85440,Avrillé,46.471552,-1.492163
+85,Barbatre,Rue des Sapeurs-Pompiers,85630,Barbâtre,46.942637,-2.178238
+85,Beauvoir sur Mer,Rue des Tamaris,85230,Beauvoir-sur-Mer,46.910931,-2.045906
+85,Bouin,Boulevard de la Reynerie,85230,Bouin,46.973975,-1.991534
+85,Brem sur Mer,22 Rue du Moulin,85017,Brem-sur-Mer,46.610101,-1.826780
+85,Challans,75 Boulevard Albert Schweitzer,85300,Challans,46.837666,-1.883957
+85,Champ Saint Pere,13 Place du Pigre,85540,Le Champ-Saint-Père,46.506927,-1.349144
+85,Coex,2 Rue des Aveneaux,85220,Coëx,46.693685,-1.765991
+85,Jard-sur-Mer,Rue de la Perpoise,85520,Jard-sur-Mer,46.419982,-1.576386
+85,L Aiguillon sur Mer,"Avenue de l'Amiral Courbet, Allée du Banc Cantin",85460,L'Aiguillon sur Mer,46.331992,-1.307554
+85,L Ile d Yeu,Route de la Marèche,85350,L'Île-d'Yeu,46.716140,-2.361226
+85,La Garnache,La Richardière,85710,La Garnache,46.898951,-1.832017
+85,La Mothe Achard,Rue du Général Jolly,85150,La Mothe Achard,46.621237,-1.660587
+85,La Tranche sur Mer,Rue des Salins,85360,La Tranche-sur-Mer,46.352281,-1.432432
+85,Les Sables d Olonne,217 Rue du Docteur Charcot (Boulevard Ile Vertime),85100,Les Sables-d'Olonne,46.504749,-1.788453
+85,Longeville sur Mer,59 Chemin du Grand Fief,85560,Longeville-sur-Mer,46.425166,-1.482661
+85,Moutiers les Mauxfaits,1 ZA La Poiraudière,85540,Moutiers-les-Mauxfaits,46.489767,-1.436150
+85,Nieul le Dolent,Rue Maurice Pompidou,85430,Nieul-le-Dolent,46.574095,-1.509046
+85,Noirmoutier en l Ile,49 Rue de la Prée aux Ducs,85330,Noirmoutier-en-l'Île,47.004236,-2.255937
+85,Saint Gilles Croix de Vie,Boulevard Georges Pompidou,85800,Saint-Gilles-Croix-de-Vie,46.703053,-1.940467
+85,Saint Jean de Monts,31 Boulevard du Maréchal Leclerc,85160,Saint-Jean-de-Monts,46.790120,-2.061003
+85,Talmont St Hilaire,52 Rue du 8 mai 1945,85440,Talmont-Saint-Hilaire,46.464719,-1.604869
 86,Centre d'Incendie et de Secours d'Archigny,15bis Avenue des Acadiens,86210,Archigny,46.675148,0.660431
 86,Centre d'incendie et de secours d'Availles-Limousine,20bis Rue de la Gare,86460,Availles-Limouzine,46.119021,0.654825
 86,Centre d'incendie et de secours de Bonneuil,1 Rue de l’Ancienne Gare,86210,Bonneuil-Matours,46.680252,0.566541
@@ -5750,60 +5714,57 @@ dept,name,street,postalCode,city,lat,lon
 90,Centre de secours des Tourelles,55 Rue de la Basinière,90120,Morvillars,47.556693,6.929243
 90,Centre de secours de Rougemont- le-Château,Allée Gaston et Victor Erhard,90110,Rougemont-le-Château,47.732619,6.967068
 90,Centre de secours de Belfort-Nord,16 Rue du Martinet,90300,Valdoie,47.661871,6.853726
-91,,14 Rue Jacob,91670,Angerville,48.312308,1.996052
-91,Centre d'incendie et de secours d'Angerville,52 Rue du Moulin,91670,Angerville,48.312295,1.995882
-91,,1 Avenue Henri Dunant,91200,Athis-Mons,48.710653,2.385966
-91,Centre d'incendie et de secours de Ballainvilliers,10 Chemin d'Aunette,91160,Ballainvilliers,48.674460,2.300866
-91,Centre d'incendie et de secours de Ballancourt-Itteville,5 Rue de l’Aunette,91610,Ballancourt-sur-Essonne,48.525644,2.383866
-91,Centre d'incendie et de secours de Bièvres,Hôtel de Ville,91570,Bièvres,48.754109,2.215314
-91,Centre d'incendie et de secours de Boissy-le-Cutté,1bis Rue des Alouettes,91590,Boissy-le-Cutté,48.468821,2.282367
-91,Centre d'incendie et de secours de Boutigny-sur-Essonne,8bis Boulevard Jules David,91820,Boutigny-sur-Essonne,48.436522,2.379285
-91,Centre d'incendie et de secours de Brétigny-sur-Orge,19 Rue Christian Bove,91220,Brétigny-sur-Orge,48.604972,2.310084
-91,Centre d'incendie et de secours de Breuillet,27 Grande Rue,91650,Breuillet,48.566840,2.173580
-91,Centre d'incendie et de secours Cerny-La Ferté-Alais,61 Avenue d'Arpajon,91590,Cerny,48.494772,2.350580
-91,Centre d'incendie et de secours Beauce-et-Chalouette,4 Place du Jeu de Paume,91780,Chalo-Saint-Mars,48.427774,2.064312
-91,Centre d'incendie et de secours de Chilly-Mazarin,32 Rue Francois Mouthon,91380,Chilly-Mazarin,48.703428,2.316532
-91,Centre de secours principal de Corbeil-Essonnes,69bis Boulevard Henri Dunant,91100,Corbeil-Essonnes,48.593400,2.478765
-91,Centre d'incendie et de secours de Dourdan,14 Rue des Jalots,91410,Dourdan,48.518629,2.023263
-91,Centre d'incendie et de secours de Draveil-Vigneux,16 Rue des Cépages,91210,Draveil,48.693880,2.428029
-91,Centre de secours principal d'Arpajon,115 Avenue de Verdun,91520,Égly,48.577089,2.239707
-91,Centre d'incendie et de secours de Val d'Yerres,2 Avenue du 8 Mai 1945,91860,Épinay-sous-Sénart,48.694704,2.511791
-91,Centre d'incendie et de secours d'Epinay-sur-Orge,3 Rue de la Gatinelle,91360,Épinay-sur-Orge,48.672068,2.323464
-91,Centre d'incendie et de secours d'Étampes,111 Avenue de Bonnevaux,91150,Étampes,48.430355,2.156365
-91,Centre d'incendie et de secours d'Étréchy,1 Rue de la Chaussee de Vaux,91580,Étréchy,48.485690,2.191883
-91,Centre de secours principal d'Évry,8 Rue du Bois Guillaume,91000,Évry-Courcouronnes,48.639941,2.426494
-91,École départementale d'incendie et de secours de l'Essonne,14 Avenue des Peupliers,91700,Fleury-Mérogis,48.641696,2.385429
-91,Centre d'incendie et de secours de Gif-sur-Yvette,16 Route de l'Abbaye,91190,Gif-sur-Yvette,48.697880,2.126480
-91,Centre d'incendie et de secours de Juvisy-sur-Orge,9 Rue du Docteur Vinot,91260,Juvisy-sur-Orge,48.692019,2.375145
-91,Centre d'incendie et de secours de Lardy,14 Rue Jacques Cartier,91510,Lardy,48.527076,2.287948
-91,Centre d'incendie et de secours de Méréville,Rue Jules Ferry,91660,Le Mérévillois,48.315004,2.087891
-91,Centre d'incendie et de secours d'Orsay-Les Ulis,11bis Avenue des Andes,91940,Les Ulis,48.677846,2.196147
-91,Centre d'incendie et de secours de Limours,8b Rue de la Brélandière,91470,Limours,48.647822,2.075896
-91,Centre d'incendie et de secours de Lisses,Impasse Julien Meriel,91090,Lisses,48.599246,2.428358
-91,Centre d'incendie et de secours de Longjumeau,4bis Avenue du Général de Gaulle,91160,Longjumeau,48.693856,2.298178
-91,Centre d'incendie et de secours de Maisse,35k Rue de la Ferte Alais,91720,Maisse,48.396133,2.375071
-91,Centre d'incendie et de secours de Marcoussis,11 Allee Aymar de la Baume Pluvinel,91460,Marcoussis,48.640578,2.222148
-91,Centre d'incendie et de secours de Marolles-en-Hurepoix,3 Chemin Vert,91630,Marolles-en-Hurepoix,48.557811,2.303660
-91,Centre d'incendie et de secours de Massy-Igny,51 Rue de Vilgénis,91300,Massy,48.730180,2.245742
-91,Centre d'incendie et de secours de Mennecy,1 Rue Victor Grignard,91540,Mennecy,48.567021,2.449905
-91,Centre d'incendie et de secours Beauce-et-Chalouette,52z Grande Rue,91780,Mérobert,48.417386,2.002331
-91,Centre d'incendie et de secours de Milly-la-Forêt,34 Avenue du Marechal Leclerc,91490,Milly-la-Forêt,48.401866,2.478516
-91,Centre d'incendie et de secours de Mondeville,6bis Route de la Padôle,91590,Mondeville,48.489022,2.420939
-91,Centre d'incendie et de secours de Montgeron,27bis Rue de Chalandray,91230,Montgeron,48.704168,2.465347
-91,Centre d'incendie et de secours de Montlhéry-La-Ville-du-Bois,56 Rue des Bourguignons,91310,Montlhéry,48.648520,2.276190
-91,Centre de secours principal de Palaiseau,54c Rue Gutenberg,91120,Palaiseau,48.709860,2.253239
-91,Centre d'incendie et de secours de Puiselet-le-Marais,43 Rue de la Grande Vallée,91150,Puiselet-le-Marais,48.406041,2.264007
-91,Centre d'incendie et de secours de Pussay,7 Place de l’Orme,91740,Pussay,48.348680,1.994703
-91,Centre d'incendie et de secours de Ris-Orangis,chemin du clos Langlet,91130,Ris-Orangis,48.649350,2.399756
-91,Centre d'incendie et de secours de Saclas,Place de la République,91690,Saclas,48.359648,2.125483
-91,Centre d'incendie et de secours de Saint-Chéron,39 Avenue de Dourdan,91530,Saint-Chéron,48.549638,2.114629
-91,Centre d'incendie et de secours de Sainte-Geneviève-des-Bois,9 Rue Paul Langevin,91700,Sainte-Geneviève-des-Bois,48.626813,2.333674
-91,Centre d'incendie et de secours de Savigny-Morangis,Route de Morangis,91600,Savigny-sur-Orge,48.690602,2.338264
-91,Centre d'incendie et de secours de Soisy-sur-École,13 Route de Corbeil,91840,Soisy-sur-École,48.481522,2.493520
-91,Centre d'incendie et de secours de Tigery,1 Rue sainte Barbe,91250,Tigery,48.636420,2.500145
-91,Centre d'incendie et de secours de Vert-le-Grand,40 Rue de la Croix Boissée,91810,Vert-le-Grand,48.571226,2.363670
-91,Centre de secours principal de Viry-Châtillon,4 Avenue de la Grande Borne,91170,Viry-Châtillon,48.657623,2.372944
-91,Centre d'incendie et de secours de Wissous,14 Voie de Montavas,91320,Wissous,48.727086,2.325764
+91,Evry-Courcouronnes,2 à 8 rue du Bois Guillaume,91000,Évry-Courcouronnes,48.639980,2.425780
+91,Ballancourt/itteville,Rue de l’Aunette,91610,Ballancourt-sur-Essonne,48.525644,2.383866
+91,Corbeil-Essonnes,71 à 75 boulevard Henri Dunant,91100,Corbeil-Essonnes,48.593069,2.477808
+91,Draveil/vigneux,203 rue Pierre Brossolette,91210,Draveil,48.693273,2.428520
+91,Lisses,Impasse Julien Mériel,91090,Lisses,48.599246,2.428358
+91,Mennecy,1 rue Victor Grignard,91540,Mennecy,48.566657,2.450024
+91,Montgeron,25 rue de Chalandray,91230,Montgeron,48.703870,2.464838
+91,Ris-Orangis,14 rue du Clos Langlet,91130,Ris-Orangis,48.649209,2.400288
+91,Tigery,"1, rue Sainte-Barbe",91250,Tigery,48.636410,2.500099
+91,Val D’yerres,2 rue du 8 mai 1945,91860,Épinay-sous-Sénart,48.695062,2.511570
+91,Vert-le-Grand,ZA de la Croix Boissée - Bât. D,91810,Vert-le-Grand,48.571226,2.363670
+91,Viry-Chatillon,Rn 445,91170,Viry-Châtillon,48.657623,2.372944
+91,Palaiseau,54 rue Gutenberg,91120,Palaiseau,48.709918,2.254032
+91,Athis-Mons,5 à 7 boulevard Henri Dunant,91200,Athis-Mons,48.710653,2.385966
+91,Ballainvilliers,Chemin d’Aunette,91160,Ballainvilliers,48.674460,2.300866
+91,Bievres,Rue des Terrasses,91570,Bièvres,48.754109,2.215314
+91,Chilly-Mazarin,32 rue François Mouthon,91380,Chilly-Mazarin,48.703527,2.316401
+91,Epinay-sur-Orge,Rue de la Gatinelle,91360,Épinay-sur-Orge,48.672068,2.323464
+91,Gif-sur-Yvette,16 route de l’Abbaye,91190,Gif-sur-Yvette,48.697942,2.126853
+91,Juvisy-sur-Orge,9 rue du Docteur Vinot,91260,Juvisy-sur-Orge,48.691861,2.375292
+91,Longjumeau,9 rue Léontine Sohier,91160,Longjumeau,48.693769,2.297884
+91,Massy/igny,51-55 rue de Vilgénis,91300,Massy,48.730180,2.245742
+91,Orsay/les-Ulis,15 avenue des Andes,91940,Les Ulis,48.677492,2.196048
+91,Savigny/morangis,1 route de Morangis,91600,Savigny-sur-Orge,48.690493,2.339104
+91,Wissous,Voie de Montavas,91320,Wissous,48.727086,2.325764
+91,Arpajon,117 avenue de Verdun,91290,Arpajon,48.577003,2.238793
+91,Bretigny-sur-Orge,Avenue Guynemer,91220,Brétigny-sur-Orge,48.604972,2.310084
+91,Breuillet,46 Grande Rue,91650,Breuillet,48.567030,2.173132
+91,Dourdan,Rue Robert Benoist (ZAC des Jalots),91410,Dourdan,48.518629,2.023263
+91,Lardy,Rond-Point du Canada,91510,Lardy,48.527076,2.287948
+91,Limours,Rue de la Brelandière,91470,Limours,48.647822,2.075896
+91,Marcoussis,Allée de Aymar de la Baume Pluvinel,91460,Marcoussis,48.640578,2.222148
+91,Marolles-en-Hurepoix,3 Chemin Vert,91630,Marolles-en-Hurepoix,48.557780,2.303472
+91,Montlhery/la-Ville-du-Bois,Allée du Pont aux Pins,91310,Longpont-sur-Orge,48.648824,2.276465
+91,Saint-Cheron,Route de Dourdan,91530,Saint-Chéron,48.549638,2.114629
+91,Ste-Genevieve-des-Bois,9 rue Paul Langevin,91700,Sainte-Geneviève-des-Bois,48.626950,2.333251
+91,Etampes,Place du Marché Franc,91150,Étampes,48.430355,2.156365
+91,Angerville,Rue Jacob,91670,Angerville,48.311577,1.996479
+91,Beauce-et-Chalouette,Rue du Dr Solon Chalo St Mars,91780,Chalo-Saint-Mars,48.427774,2.064312
+91,Boissy-le-Cutte,1 rue des Alouettes,91590,Boissy-le-Cutté,48.468790,2.282357
+91,Boutigny-sur-Essonne,8 boulevard Jules David,91820,Boutigny-sur-Essonne,48.436448,2.378978
+91,Cerny/la-Ferte-Alais,Rd 449,91590,Cerny,48.494772,2.350580
+91,Etrechy,ZA les Aunettes,91580,Étréchy,48.485690,2.191883
+91,Maisse,Route de la Ferté Alais,91720,Courdimanche-sur-Essonne,48.412722,2.379042
+91,Le Merevillois,Rue Jules Ferry,91660,Le Mérévillois,48.315004,2.087891
+91,Milly-la-Foret,Avenue du Général Leclerc,91490,Oncy-sur-École,48.383433,2.476634
+91,Puiselet-le-Marais,Rue de la Grande Vallée,91150,Puiselet-le-Marais,48.406041,2.264007
+91,Pussay,Place de l’Eglise,91740,Pussay,48.348680,1.994703
+91,Saclas,Place de la République,91690,Saclas,48.359648,2.125483
+91,Val D’ecole,Route de Corbeil à Soisy-sur-École,91840,Soisy-sur-École,48.481522,2.493520
+91,Val d'École (Mondeville),Route de la Padole,91590,Mondeville,48.489022,2.420939
 92,Centre de secours d'Antony,1bis Rue Dupressoir Chailloux,92160,Antony,48.749081,2.304805
 92,Centre de secours de Boulogne,55 Rue Gallieni,92100,Boulogne-Billancourt,48.837172,2.247399
 92,Centre de secours de Bourg-la-Reine,15 Boulevard Carnot,92340,Bourg-la-Reine,48.778977,2.318676
