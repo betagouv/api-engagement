@@ -8,6 +8,8 @@ models:
       device/geo PostHog, acquisition, flag interne). Conserve `properties` brut pour les modèles par-event.
       Exclut les événements système PostHog (préfixe `$`). Aucun filtrage des utilisateurs internes ici :
       le staging reste exhaustif, l'exclusion est appliquée à partir des intermediate.
+      Matérialisé en table une fois par run (exception à la convention), car la fenêtre de rang des
+      `quiz.started` était recalculée par chaque modèle en aval.
     columns:
       - name: event_uuid
         description: UUID fourni par PostHog, pouvant être partagé par plusieurs événements.

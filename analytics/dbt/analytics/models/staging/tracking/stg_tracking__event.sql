@@ -1,3 +1,13 @@
+-- Matérialisé en table (exception à « staging en vue ») : la fenêtre sur toute
+-- la table brute était recalculée par chaque vue et chaque mart en aval,
+-- environ 49 fois par nuit. Index sur event_name pour les vues par événement.
+{{ config(
+  materialized = 'table',
+  post_hook = [
+    'create index if not exists "stg_tracking__event_event_name_idx" on {{ this }} (event_name)'
+  ]
+) }}
+
 -- Rang du `quiz.started` en cours dans la session PostHog (0 avant le
 -- premier), base des tentatives reconstituées pour les visiteurs sans cookies.
 with source_events as (
