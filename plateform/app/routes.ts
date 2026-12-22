@@ -62,6 +62,9 @@ export default [
   route("actualites", "routes/blog.tsx", { id: "blog-list" }),
   route("actualites/categorie/:slug", "routes/blog.tsx", { id: "blog-category" }),
   route("actualites/:slug", "routes/blog-article.tsx"),
+  // Fichiers d'une vidéo, tirés de son .vtt : transcript à télécharger et sous-titres (même origine que la page, sans réglage CORS du bucket).
+  route("actualites/:slug/transcription.txt", "routes/blog-video-file.ts", { id: "video-transcription" }),
+  route("actualites/:slug/sous-titres.vtt", "routes/blog-video-file.ts", { id: "video-subtitles" }),
 
   // Dispositifs d'engagement (Strapi) : liste /dispositifs et page /dispositifs/<slug>. Avant le splat, comme le blog.
   route("dispositifs", "routes/dispositifs.tsx"),
