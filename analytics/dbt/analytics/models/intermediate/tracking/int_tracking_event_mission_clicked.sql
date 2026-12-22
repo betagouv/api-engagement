@@ -28,7 +28,7 @@ with base as (
     properties ->> 'list_order' as list_order,
     properties ->> 'slot_type' as slot_type,
     properties -> 'active_filters' as active_filters
-  from {{ ref('stg_tracking__event') }}
+  from {{ ref('int_tracking_event') }}
   where event_name = 'mission.clicked'
 )
 

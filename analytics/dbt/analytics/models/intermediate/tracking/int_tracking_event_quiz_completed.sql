@@ -26,7 +26,7 @@ with base as (
     properties ->> 'statut' as statut,
     properties ->> 'motivation' as motivation,
     properties ->> 'age_bracket' as age_bracket
-  from {{ ref('stg_tracking__event') }}
+  from {{ ref('int_tracking_event') }}
   where event_name = 'quiz.completed'
 )
 

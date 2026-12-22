@@ -16,7 +16,7 @@ with base as (
     properties ->> 'publisher_id' as publisher_id,
     properties ->> 'publisher_name' as publisher_name,
     properties ->> 'entry_source' as entry_source
-  from {{ ref('stg_tracking__event') }}
+  from {{ ref('int_tracking_event') }}
   where event_name = 'mission_detail.viewed'
 )
 

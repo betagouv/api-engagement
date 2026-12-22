@@ -48,7 +48,7 @@ with events as (
       nullif(posthog_session_id, ''),
       distinct_id || ':' || event_at::date
     ) as tracking_session_id
-  from {{ ref('stg_tracking__event') }}
+  from {{ ref('int_tracking_event') }}
   where {{ exclude_internal_distinct_ids('distinct_id') }}
 ),
 
