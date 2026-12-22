@@ -11,3 +11,13 @@ export const BLOG = {
   seoTitle: "L'actualité de l'engagement | TrouveTaMission.gouv.fr",
   seoDescription: "Articles et témoignages : toute l'actualité de celles et ceux qui font vivre l'engagement en France.",
 };
+
+// Ouvrir ou fermer la modale vidéo (`?video=<slug>`) ne change pas la page : pas de rechargement des données du loader.
+export const skipVideoParamRevalidation = ({ currentUrl, nextUrl, defaultShouldRevalidate }: { currentUrl: URL; nextUrl: URL; defaultShouldRevalidate: boolean }): boolean => {
+  const withoutVideo = (url: URL) => {
+    const copy = new URL(url);
+    copy.searchParams.delete("video");
+    return copy.href;
+  };
+  return withoutVideo(currentUrl) === withoutVideo(nextUrl) ? false : defaultShouldRevalidate;
+};

@@ -1,7 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 
 import { dropIncomplete } from "~/services/cms-components.server";
-import type { CmsArticle, CmsDispositif, CmsDispositifsPage, CmsMedia, CmsNavigation, CmsPage, CmsTag } from "~/types/cms";
+import type { CmsArticle, CmsDispositif, CmsDispositifsPage, CmsMedia, CmsNavigation, CmsPage, CmsTag, CmsVideo } from "~/types/cms";
 
 // Client serveur du CMS (Strapi) : lit les landings depuis les loaders SSR. Jamais importé côté navigateur (`.server`).
 // Sans CMS_API_TOKEN, le CMS est considéré comme non configuré (ex. environnement sans CMS) : les landings répondent 404.
@@ -176,7 +176,13 @@ async function fetchCmsEntry<T>(endpoint: CmsEndpoint, slug: string, populate: s
 
 // Aperçu d'un article pour les listes et le carrousel.
 // Les listes ne contiennent que du publié : la couverture y est toujours présente.
-export type CmsArticleCard = Pick<CmsArticle, "title" | "slug" | "chapeau" | "tags" | "publicationDate"> & { cover: CmsMedia };
+// Une vidéo porte sa durée (affichée sur la carte) ; `kind` vide vaut « article ».
+export type CmsArticleCard = Pick<CmsArticle, "title" | "slug" | "chapeau" | "tags" | "publicationDate" | "kind"> & {
+  cover: CmsMedia;
+  video?: Pick<CmsVideo, "durationSeconds"> | null;
+};
+// Champs et relations d'une carte (liste, derniers articles).
+const CARD_QUERY = `${["title", "slug", "chapeau", "publicationDate", "kind"].map((field, i) => `fields[${i}]=${field}`).join("&")}&populate[cover]=true&populate[tags]=true&populate[video][fields][0]=durationSeconds`;
 
 // Derniers articles publiés (cache de 60 s, comme les pages). Panne du CMS : liste vide, jamais une erreur (la page de l'article reste servie).
 let latest: { items: CmsArticleCard[]; at: number } | null = null;
@@ -186,8 +192,7 @@ export async function getCmsLatestArticles(exceptSlug: string, limit = 6): Promi
   if (!CMS_API_TOKEN) return [];
   if (!latest || Date.now() - latest.at >= CACHE_TTL_MS) {
     try {
-      const fields = ["title", "slug", "chapeau", "publicationDate"].map((field, i) => `fields[${i}]=${field}`).join("&");
-      const query = `status=published&sort=publicationDate:desc&pagination[pageSize]=${LATEST_FETCHED}&populate[cover]=true&populate[tags]=true&${fields}`;
+      const query = `status=published&sort=publicationDate:desc&pagination[pageSize]=${LATEST_FETCHED}&${CARD_QUERY}`;
       const response = await fetch(`${CMS_URL}/api/articles?${query}`, { headers: { Authorization: `Bearer ${CMS_API_TOKEN}` }, signal: AbortSignal.timeout(5000) });
       if (!response.ok) throw new Error(`CMS indisponible (${response.status})`);
       const { data } = (await response.json()) as { data: CmsArticleCard[] };
@@ -240,9 +245,23 @@ async function getJson<T>(path: string): Promise<{ status: number; body: T | nul
   return { status: response.status, body: (await response.json()) as T };
 }
 
+export type CmsVideoLink = { slug: string; title: string };
+
+// Vidéos publiées voisines de `slug` dans l'ordre de la liste (la plus récente d'abord) : « précédente » est plus récente, « suivante » plus ancienne.
+// ponytail : 100 vidéos au plus (plafond de l'API) ; une pagination ou un point d'accès dédié du CMS au-delà.
+export async function getCmsVideoNeighbours(slug: string): Promise<{ previous: CmsVideoLink | null; next: CmsVideoLink | null }> {
+  if (!CMS_API_TOKEN) return { previous: null, next: null };
+  const videos = await cachedRead("videos", async () => {
+    const query = "status=published&filters[kind][$eq]=video&sort[0]=publicationDate:desc&sort[1]=slug:asc&fields[0]=title&fields[1]=slug&pagination[pageSize]=100";
+    return (await getJson<{ data: CmsVideoLink[] }>(`articles?${query}`)).body?.data ?? [];
+  }).catch(() => [] as CmsVideoLink[]);
+  const index = videos.findIndex((video) => video.slug === slug);
+  const link = (video?: CmsVideoLink) => (video ? { slug: video.slug, title: video.title } : null);
+  return index === -1 ? { previous: null, next: null } : { previous: link(videos[index - 1]), next: link(videos[index + 1]) };
+}
+
 export const BLOG_PAGE_SIZE = 9;
 export type CmsArticleList = { articles: CmsArticleCard[]; page: number; pageCount: number; total: number };
-const CARD_QUERY = `${["title", "slug", "chapeau", "publicationDate"].map((field, i) => `fields[${i}]=${field}`).join("&")}&populate[cover]=true&populate[tags]=true`;
 
 // Une page d'articles publiés, du plus récent au plus ancien (slug en départage : la date n'a pas d'heure, la pagination doit rester stable), éventuellement d'une seule catégorie (slug de tag).
 export async function getCmsArticleList({ tag, page }: { tag?: string; page: number }): Promise<CmsArticleList> {

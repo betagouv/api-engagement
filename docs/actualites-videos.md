@@ -35,8 +35,8 @@ Ajouter du contenu vidéo aux actualités gérées dans Strapi. Les vidéos et l
 - **Transcript** : le `.vtt` est lu côté serveur ; panneau horodaté (composant DSFR de transcription), ligne courante en `aria-current="true"` pendant la lecture (pas d'`aria-live`), lien de téléchargement TXT généré par une route `/actualites/<slug>/transcription.txt`.
 - **Sous-titres** : si `burnedInSubtitles` est faux, `<track kind="subtitles">` affiché, avec un bouton « Sous-titres » dans « Contrôles » ; sinon aucun `<track>` (éviter le double affichage).
 - **Vidéo précédente / suivante** : parcourent les seules vidéos, par date de publication ; requête légère (slug et titre) mise en cache comme le reste.
-- **Modale** `fr-modal` depuis la liste et l'accueil : l'URL passe à `/actualites/<slug>`, retour du focus sur la carte à la fermeture, Échap ferme. Accès direct ou sans JavaScript : la page complète. Modale et page partagent le même composant.
-- **Cartes** : `ArticleCard` reçoit l'icône de lecture, le badge et la durée ; à reprendre aussi dans `blog/latest-articles.tsx` (accueil).
+- **Modale** `<dialog>` natif depuis la liste et le bloc « Toute l'actualité » : l'URL de la page reçoit `?video=<slug>` (Précédent ferme la modale, l'adresse avec le paramètre rouvre la même vidéo), Échap ferme, retour du focus sur la carte. Le lien direct reste la page `/actualites/<slug>` (celle que copie le lecteur) ; sans JavaScript, la carte y mène. Données du lecteur : `/actualites/<slug>/video.json`.
+- **Cartes** : `ArticleCard` reçoit l'icône de lecture, le badge et la durée ; le bloc `blog/latest-articles.tsx` n'est aujourd'hui que sur les pages d'article : l'ajouter à l'accueil (maquette) est une décision à part.
 - **SEO** : JSON-LD `VideoObject`, sitemap, plan du site.
 
 ## Accessibilité (RGAA thème 4)
