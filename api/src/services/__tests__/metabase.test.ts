@@ -5,6 +5,7 @@ import { metabaseService } from "@/services/metabase";
 vi.mock("@/config", () => ({
   METABASE_URL: "https://metabase.example",
   METABASE_API_KEY: "test-key",
+  METABASE_SCW_TOKEN: "test-iam-token",
 }));
 
 describe("metabaseService.queryCard", () => {
@@ -27,6 +28,12 @@ describe("metabaseService.queryCard", () => {
     } as Parameters<typeof metabaseService.queryCard>[1]);
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
+    for (const [, request] of fetchMock.mock.calls) {
+      expect(request).toMatchObject({
+        headers: { "x-api-key": "test-key", "x-auth-token": "test-iam-token" },
+        redirect: "error",
+      });
+    }
     const [, options] = fetchMock.mock.calls[1];
     expect(JSON.parse(options.body)).toEqual({ parameters: [{ id: "publisher-param", value: "own-publisher" }] });
   });
