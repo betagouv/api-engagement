@@ -68,7 +68,7 @@ select
         and e.properties ->> 'step_name' = 'localisation'
       )
   ) as properties
-from {{ ref('stg_tracking__event') }} as e
+from {{ ref('int_tracking_event') }} as e
 where
   not e.is_internal_user
   and {{ exclude_internal_distinct_ids('e.distinct_id') }}

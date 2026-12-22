@@ -40,7 +40,7 @@ models:
       PIÈGE DE GRAIN : la géo n'existe que pour les tentatives ayant atteint l'étape `localisation` (les abandons
       antérieurs ont les colonnes géo à null) ; les analyses d'abandon par géo ne sont valides qu'à partir de
       cette étape. VISITEURS SANS COOKIES : tentative reconstituée depuis la session PostHog (voir
-      `stg_tracking__event.quiz_attempt_id`) ; `quiz.completed` n'y porte pas de `quiz_session_id`, repris du
+      `int_tracking_event.quiz_attempt_id`) ; `quiz.completed` n'y porte pas de `quiz_session_id`, repris du
       premier `results.viewed` de la tentative (id lu dans l'URL `/results/<id>`). RUPTURE DE SÉRIE à la mise en
       production du suivi des visiteurs sans cookies (octobre 2026) : les tentatives sans cookies (~30 % des
       démarrages en septembre 2026) sont incluses.
@@ -311,7 +311,7 @@ models:
         description: >
           Vrai si TOUS les événements de la session sont en mode cookieless (sans consentement cookies). Un
           consentement donné en cours de session rend la session non cookieless. Une session cookieless peut
-          posséder un `quiz_session_id` issu de l'URL des résultats (voir `stg_tracking__event`).
+          posséder un `quiz_session_id` issu de l'URL des résultats (voir `int_tracking_event`).
         tests:
           - not_null
       - name: front_mission_click_count

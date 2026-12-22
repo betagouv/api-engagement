@@ -11,7 +11,7 @@ with page_views as (
     referring_domain,
     utm_source,
     utm_campaign
-  from {{ ref('stg_tracking__page_viewed') }}
+  from {{ ref('int_tracking_event_page_viewed') }}
 )
 
 select

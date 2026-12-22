@@ -11,7 +11,7 @@ with started as (
     max(quiz_version) as quiz_version,
     max(prompt_version) as prompt_version,
     max(algo_version) as algo_version
-  from {{ ref('stg_tracking__quiz_started') }}
+  from {{ ref('int_tracking_event_quiz_started') }}
   where quiz_attempt_id is not null
   group by quiz_attempt_id
 ),
@@ -29,7 +29,7 @@ steps as (
       array_agg(step_name order by step_index desc nulls last)
       filter (where step_name <> 'email')
     )[1] as last_step_name
-  from {{ ref('stg_tracking__quiz_step_completed') }}
+  from {{ ref('int_tracking_event_quiz_step_completed') }}
   where quiz_attempt_id is not null
   group by quiz_attempt_id
 ),
@@ -49,7 +49,7 @@ completed as (
     max(motivation) as motivation,
     max(age_bracket) as age_bracket,
     max(quiz_duration_ms) as quiz_duration_ms
-  from {{ ref('stg_tracking__quiz_completed') }}
+  from {{ ref('int_tracking_event_quiz_completed') }}
   where quiz_attempt_id is not null
   group by quiz_attempt_id
 ),
@@ -62,7 +62,7 @@ first_results as (
   select distinct on (quiz_attempt_id)
     quiz_attempt_id,
     quiz_session_id
-  from {{ ref('stg_tracking__results_viewed') }}
+  from {{ ref('int_tracking_event_results_viewed') }}
   where quiz_attempt_id is not null and quiz_session_id is not null
   order by quiz_attempt_id asc, event_at asc, event_uuid asc
 ),
@@ -76,7 +76,7 @@ localisation_geo as (
     max(geo_lat) as geo_lat,
     max(geo_lon) as geo_lon,
     max(geo_country_code) as country_code
-  from {{ ref('stg_tracking__quiz_step_completed') }}
+  from {{ ref('int_tracking_event_quiz_step_completed') }}
   where
     quiz_attempt_id is not null
     and step_name = 'localisation'

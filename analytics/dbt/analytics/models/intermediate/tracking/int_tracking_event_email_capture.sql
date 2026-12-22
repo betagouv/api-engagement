@@ -21,7 +21,7 @@ with base as (
     properties ->> 'mission_id' as mission_id,
     properties ->> 'publisher_id' as publisher_id,
     properties ->> 'entry_source' as entry_source
-  from {{ ref('stg_tracking__event') }}
+  from {{ ref('int_tracking_event') }}
   where event_name in (
     'email_capture.viewed',
     'email_capture.submitted',
