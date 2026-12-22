@@ -26,6 +26,7 @@ locals {
     "SCW_QUEUE_URL_MISSION_INDEX"       = var.enable_async_tasks ? module.async_task_queues["mission_index"].url : ""
     "SCW_QUEUE_URL_MISSION_DIFFUSION"   = var.enable_async_tasks ? module.async_task_queues["mission_diffusion"].url : ""
     "SCW_QUEUE_URL_PUBLISHER_DIFFUSION" = var.enable_async_tasks ? module.async_task_queues["publisher_diffusion"].url : ""
+    "SCW_QUEUE_URL_BREVO_CONTACT_SYNC"  = var.enable_async_tasks ? module.async_task_queues["brevo_contact_sync"].url : ""
     "SCW_QUEUE_ACCESS_KEY"              = var.enable_async_tasks ? scaleway_mnq_sqs_credentials.async_task_publisher[0].access_key : ""
     "SCW_QUEUE_SECRET_KEY"              = var.enable_async_tasks ? scaleway_mnq_sqs_credentials.async_task_publisher[0].secret_key : ""
   }

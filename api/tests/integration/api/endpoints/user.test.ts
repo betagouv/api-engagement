@@ -255,4 +255,20 @@ describe("Dashboard user controller", () => {
       expectPublicUser(res.body.data);
     });
   });
+
+  describe("PUT /user/:id", () => {
+    it("updates a user without lastname when the admin form sends lastname: null", async () => {
+      const { token: adminToken } = await createTestUser({ role: "admin" });
+      const { user: targetUser } = await createTestUser({ role: "user", lastname: null, publishers: [publisherId] });
+
+      const res = await request(app)
+        .put(`/user/${targetUser.id}`)
+        .set({ Authorization: `jwt ${adminToken}` })
+        .send({ firstname: targetUser.firstname, lastname: null, email: "new-email@example.com", publishers: [publisherId], slackUserId: null });
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.email).toBe("new-email@example.com");
+      expect(res.body.data.lastname).toBeNull();
+    });
+  });
 });

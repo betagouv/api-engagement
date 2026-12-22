@@ -298,7 +298,7 @@ describe("RedirectController /:missionId/:publisherId", () => {
 
     const response = await request(app)
       .get(`/r/email/${mission.id}/${emailPublisher.id}`)
-      .query({ user_scoring_id: userScoring.id, email_source: "quiz" })
+      .query({ user_scoring_id: userScoring.id, email_source: "quiz", utm_campaign: "ttm_missions_listing", email_link: "carte-mission-2" })
       .set("Host", "redirect.test")
       .set("Origin", "https://email.example.com");
 
@@ -307,9 +307,11 @@ describe("RedirectController /:missionId/:publisherId", () => {
     expect(`${redirectUrl.origin}${redirectUrl.pathname}`).toBe("https://mission.example.com/apply");
     const clickId = redirectUrl.searchParams.get("apiengagement_id");
     expect(clickId).toBeTruthy();
-    expect(redirectUrl.searchParams.get("utm_source")).toBe("email-publisher");
+    expect(redirectUrl.searchParams.get("utm_source")).toBe("brevo");
     expect(redirectUrl.searchParams.get("utm_medium")).toBe("email");
-    expect(redirectUrl.searchParams.get("utm_campaign")).toBe("user_scoring");
+    expect(redirectUrl.searchParams.get("utm_campaign")).toBe("ttm_missions_listing");
+    expect(redirectUrl.searchParams.get("utm_content")).toBe("transac");
+    expect(redirectUrl.searchParams.has("email_link")).toBe(false);
 
     const storedClick = await prisma.statEvent.findUnique({ where: { id: clickId! } });
     expect(storedClick).toMatchObject({
@@ -325,6 +327,11 @@ describe("RedirectController /:missionId/:publisherId", () => {
       customAttributes: {
         user_scoring_id: userScoring.id,
         email_source: "quiz",
+        utm_source: "brevo",
+        utm_medium: "email",
+        utm_content: "transac",
+        utm_campaign: "ttm_missions_listing",
+        email_link: "carte-mission-2",
       },
       missionId: mission.id,
       toPublisherId: mission.publisherId,

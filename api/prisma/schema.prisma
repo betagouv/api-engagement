@@ -375,6 +375,7 @@ model Publisher {
   feed                    String?      @map("feed")
   feedUsername            String?      @map("feed_username")
   feedPassword            String?      @map("feed_password")
+  feedPasswordUpdatedAt   DateTime?    @map("feed_password_updated_at")
   // Token API Démarches Simplifiées fourni par le partenaire, chiffré (cf. utils/encryption) ; si absent, on utilise le token global (DEMARCHES_SIMPLIFIEES_TOKEN).
   demarcheSimplifieeToken String?      @map("demarche_simplifiee_token")
   apikey                  String?      @map("apikey")

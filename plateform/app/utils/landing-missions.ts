@@ -1,5 +1,7 @@
 import type { MissionBrowseFilters, MissionBrowseSlot, MissionBrowseTaxonomyParams } from "@engagement/dto";
 
+import type { MissionListOrder, MissionsFilterType } from "~/services/tracking/types";
+
 // Filtres proposables sur la liste de missions d'une landing. La clé est aussi le param d'URL et la clé
 // de taxonomie ; `departmentCode` est renvoyé par l'API sous la facette `departmentCodes`.
 export type LandingFilterKey = "departmentCode" | "tranche_age" | "activite" | "domaine_engagement" | "dispositif" | "type_mission";
@@ -42,7 +44,23 @@ export const getPage = (searchParams: URLSearchParams): number => {
   return Number.isNaN(page) ? 1 : Math.max(1, page);
 };
 
+// filter_type de la spec tracking (departmentCode → departement).
+export const FILTER_TYPES: Record<LandingFilterKey, MissionsFilterType> = {
+  departmentCode: "departement",
+  tranche_age: "tranche_age",
+  activite: "activite",
+  domaine_engagement: "domaine_engagement",
+  dispositif: "dispositif",
+  type_mission: "type_mission",
+};
+
 export const getSelectedValues = (searchParams: URLSearchParams, key: LandingFilterKey): string[] => searchParams.getAll(key);
+
+// Ordre de la liste, lu sur les paramètres envoyés à l'API : distance (localisation), emplacements (sans filtre) ou date.
+export const getListOrder = (filters: MissionBrowseFilters): MissionListOrder => {
+  if (filters.lat !== undefined && filters.lon !== undefined) return "distance";
+  return filters.slots?.length ? "slots" : "recent";
+};
 
 // Ordre par défaut des premiers résultats, pour que chaque dispositif apparaisse en première page (11 emplacements).
 const DIVERSITY_ORDER = [
@@ -74,8 +92,18 @@ export const getDiversitySlots = (dispositifs?: string[] | null, priority: SlotP
   }));
 };
 
+// Valeurs de l'URL réellement appliquées : un filtre sur un critère du périmètre le restreint, sans jamais en sortir.
+const getAppliedValues = (searchParams: URLSearchParams, key: LandingFilterKey, include: LandingMissionsConfig["include"]): string[] => {
+  const scope = include?.[key];
+  return getSelectedValues(searchParams, key).filter((value) => !scope || [scope].flat().includes(value));
+};
+
+// Filtres appliqués à la liste, au format du tracking (ex. ["dispositif:service_civique"]).
+export const getActiveFilters = (searchParams: URLSearchParams, { filters, include }: Pick<LandingMissionsConfig, "filters" | "include">): string[] =>
+  filters.flatMap((key) => getAppliedValues(searchParams, key, include).map((value) => `${FILTER_TYPES[key]}:${value}`));
+
 // Paramètres de `/missions/browse` pour une landing : seuls les filtres affichés sont lus dans l'URL,
-// la liste est triée par date. Un filtre sur un critère du périmètre le restreint, sans jamais en sortir.
+// la liste est triée par date.
 export const buildLandingBrowseFilters = (searchParams: URLSearchParams, config: LandingMissionsConfig): MissionBrowseFilters => {
   const page = getPage(searchParams);
   const filters: MissionBrowseFilters = {
@@ -87,8 +115,7 @@ export const buildLandingBrowseFilters = (searchParams: URLSearchParams, config:
   };
   let hasSelection = false;
   for (const key of config.filters) {
-    const scope = config.include?.[key];
-    const values = getSelectedValues(searchParams, key).filter((value) => !scope || [scope].flat().includes(value));
+    const values = getAppliedValues(searchParams, key, config.include);
     if (values.length) {
       filters[key] = values;
       hasSelection = true;

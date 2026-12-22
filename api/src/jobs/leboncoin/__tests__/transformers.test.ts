@@ -35,7 +35,9 @@ describe("missionToOffer — service-civique", () => {
     expect(offer.business_sector).toBe(7); // education
     expect(offer.occupation).toBe(14); // "soutien" → 14
     expect(offer.title).toBe("Service Civique - Aider les personnes âgées");
-    expect(offer.description.startsWith("Le Service Civique permet")).toBe(true);
+    expect(offer.description.startsWith("Mission de service civique proposée par Une association")).toBe(true);
+    expect(offer.description).toContain("Conditions d'éligibilité");
+    expect(offer.description.endsWith("se découvrir.")).toBe(true);
     expect(offer.description).toContain("Description propre");
     expect(offer.location).toEqual({ city: "Lyon", zip_code: "69001", country: "FR" });
     expect(offer.application).toEqual({ mode: "URL", contact: "https://api/r/uuid-sc-1/60cd04a0d2321e05a743fa8d" });

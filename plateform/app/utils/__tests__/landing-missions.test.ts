@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   buildLandingBrowseFilters,
+  getActiveFilters,
   getDiversitySlots,
   getLandingMissionsConfig,
+  getListOrder,
   getDepartmentCodeFromPostcode,
   getPage,
   getPageWindow,
@@ -193,5 +195,31 @@ describe("getLandingMissionsConfig", () => {
 
   it("traite une liste vide comme aucune restriction", () => {
     expect(getLandingMissionsConfig({ dispositifs: [], domainesEngagement: null, departements: undefined }).include).toEqual({});
+  });
+});
+
+describe("getListOrder", () => {
+  it("distingue emplacements, date et distance", () => {
+    expect(getListOrder({ slots: [{ filters: { dispositif: ["benevolat"] } }] })).toBe("slots");
+    expect(getListOrder({ slots: [] })).toBe("recent");
+    expect(getListOrder({ sort: "recent" })).toBe("recent");
+    expect(getListOrder({ lat: 48.8, lon: 2.3, sort: "recent" })).toBe("distance");
+  });
+});
+
+describe("getActiveFilters", () => {
+  it("liste les filtres de l'URL au format du tracking, en ignorant les autres paramètres", () => {
+    const params = new URLSearchParams("dispositif=benevolat&dispositif=service_civique&departmentCode=75&page=2&utm_source=x");
+    expect(getActiveFilters(params, { filters: ["departmentCode", "dispositif", "tranche_age"] })).toEqual([
+      "departement:75",
+      "dispositif:benevolat",
+      "dispositif:service_civique",
+    ]);
+  });
+
+  it("écarte les valeurs hors du périmètre du bloc, comme la recherche", () => {
+    const config = getLandingMissionsConfig({ dispositifs: ["benevolat", "service_civique"] });
+    const params = new URLSearchParams("dispositif=service_civique&dispositif=reserve_armees");
+    expect(getActiveFilters(params, config)).toEqual(["dispositif:service_civique"]);
   });
 });

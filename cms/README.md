@@ -35,6 +35,8 @@ Pour ajouter une page de dev : créer `cms/seed/pages/<slug>.json` (s'inspirer d
 
 `seed:remote` crée d'abord les collections manquantes, puis classe les pages qu'il envoie.
 
+Les **dispositifs** (`/dispositifs/<slug>`) ont leur propre seed : un fichier JSON par dispositif dans `cms/seed/dispositifs/` (même format, sans `collection`), images dans `cms/seed/images/dispositifs/`. Les deux scripts les prennent avec `--dispositifs` : `npm run seed:pages -- --dispositifs [slug]` en local, `npm run seed:remote -- --dispositifs [slug…] [--replace]` pour staging et production. Sans slug, ils créent aussi la page liste `/dispositifs` (type unique « Page Dispositifs », depuis `cms/seed/dispositifs-page.json`) ; `seed:remote` ne l'écrase qu'avec `--replace`. Seul le Service Civique est seedé : les autres dispositifs se créent dans l'admin.
+
 Une page dont le slug existe déjà est **ignorée** : elle a pu être retouchée dans l'admin. Ajouter `--replace` pour l'écraser (elle est supprimée puis recréée, publiée). Les images sont réutilisées si un média du même nom existe déjà dans la médiathèque : renommer le fichier pour forcer l'envoi d'une nouvelle version. Les composants utilisés par la page doivent déjà être déployés sur l'environnement visé.
 
 Compte admin perdu : `docker compose exec cms npx strapi admin:list-users` pour retrouver l'email, puis `docker compose exec cms npx strapi admin:reset-user-password --email <email>`.
@@ -78,6 +80,25 @@ La page du seed est rendue sur `/chacun-pour-tous` (la landing n'existe plus en 
 - Inscriptions à la newsletter (carte d'alertes, blocs `benefits` et `newsletter`) : la source envoyée à Brevo est déduite du slug (`engagement-securite` → `cms_engagement_securite`). Les listes alimentées se choisissent sur la page (`listesNewsletter` : `newsletter`, par défaut, ou `newsletter_et_recommandations`) ; les ids Brevo restent dans `api/src/services/brevo/newsletter.ts`, et un nouveau choix s'ajoute là, dans `NEWSLETTER_LIST_CHOICES` (`packages/dto`) et dans le schéma de la page. Renommer le slug change la source, pas les listes.
 - Champs texte des blocs « tout faits » : `==mot==` surligne, `[libellé](/chemin)` crée un lien, un retour à la ligne est conservé.
 - Texte riche (`rich-text`) : éditeur « Blocks » de Strapi (sans tableaux). « Titre 1 » donne un h2 (le h1 est le titre de la page), « Titre 2 » un h3, etc. Le texte alternatif des images se renseigne dans la médiathèque ; sans lui, l'image est décorative.
+
+## Vidéos
+
+Une vidéo est un `article` dont `kind` vaut `video` (même URL `/actualites/<slug>`, mêmes tags, même liste que les articles). Le composant `items.video` porte :
+
+- `file` : mp4 vertical (9:16) ;
+- `captions` : fichier WebVTT (`.vtt`) horodaté, **obligatoire**, source du transcript et des sous-titres ;
+- `burnedInSubtitles` : à cocher si les sous-titres sont incrustés dans l'image (le `.vtt` ne sert alors qu'au transcript) ;
+- `durationSeconds` : durée affichée sur la carte.
+
+Les blocs sont facultatifs pour une vidéo (texte sous le lecteur) et obligatoires pour un article. Les règles de publication (`src/api/article/validation.ts`, appliquées à la publication seulement : un brouillon peut être incomplet) se vérifient avec `npm run check`.
+
+Ré-encoder le mp4 une fois avant l'envoi (Strapi ne transcode pas) :
+
+```bash
+ffmpeg -i source.mov -vf "scale=720:-2" -c:v libx264 -profile:v high -crf 23 -preset slow -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart video.mp4
+```
+
+Pas de lecture automatique, pas d'audiodescription pour le moment. Cadrage complet : `docs/actualites-videos.md`.
 
 ## Historique des pages
 

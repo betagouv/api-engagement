@@ -187,8 +187,8 @@ describe("page liste du blog", () => {
       .mockResolvedValueOnce(list([article("a", "2026-11-01T10:00:00.000Z", [actus])], 2))
       .mockResolvedValueOnce(list([article("b", "2026-11-05T10:00:00.000Z", [actus], true), article("c", "2026-11-03T10:00:00.000Z", [])], 2));
     expect(await getCmsBlogSitemapUrls()).toEqual([
-      { path: "/actualites", lastmod: "2026-11-03" },
-      { path: "/actualites/categorie/actualites", lastmod: "2026-11-01" },
+      { path: "/actualites", lastmod: "2026-11-05" },
+      { path: "/actualites/categorie/actualites", title: "Actualités", lastmod: "2026-11-01" },
       { path: "/actualites/a", lastmod: "2026-11-01" },
       { path: "/actualites/c", lastmod: "2026-11-03" },
     ]);
@@ -203,6 +203,114 @@ describe("page liste du blog", () => {
     expect(fetchMock.mock.calls[0][0]).toContain("pagination[page]=2");
     expect(fetchMock.mock.calls[0][0]).toContain("sort[0]=publicationDate:desc&sort[1]=slug:asc"); // départage stable à date égale
     expect(result).toMatchObject({ page: 2, pageCount: 3 });
+  });
+});
+
+describe("dispositifs", () => {
+  const list = (data: unknown[]) => ({ ok: true, status: 200, json: async () => ({ data, meta: { pagination: { pageCount: 1, total: data.length } } }) });
+
+  beforeEach(() => fetchMock.mockReset());
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("interroge /api/dispositifs sans peupler le hero, avec un cache séparé de celui des articles", async () => {
+    const { getCmsDispositif, getCmsArticle } = await load();
+    expect(await getCmsDispositif("a/b")).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    fetchMock.mockResolvedValue(published("a"));
+    await getCmsDispositif("a");
+    await getCmsDispositif("a");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][0]).toContain("/api/dispositifs?");
+    expect(fetchMock.mock.calls[0][0]).not.toContain("blocks.hero");
+    expect(fetchMock.mock.calls[0][0]).toContain("populate[keyFigures]=true");
+
+    await getCmsArticle("a"); // même slug, autre type : pas de collision de cache
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("trie la liste par ordre choisi dans le CMS et en exclut les noindex du sitemap", async () => {
+    const { getCmsDispositifList, getCmsDispositifSitemapUrls } = await load();
+    fetchMock.mockResolvedValue(
+      list([
+        { slug: "a", name: "A", updatedAt: "2026-11-01T10:00:00.000Z", noindex: false },
+        { slug: "b", updatedAt: "2026-11-05T10:00:00.000Z", noindex: true },
+        { slug: "c", name: "C", updatedAt: "2026-11-03T10:00:00.000Z", noindex: false },
+      ]),
+    );
+    expect((await getCmsDispositifList()).map((dispositif) => dispositif.slug)).toEqual(["a", "b", "c"]);
+    expect(fetchMock.mock.calls[0][0]).toContain("sort[0]=order:asc&sort[1]=name:asc");
+    expect(await getCmsDispositifSitemapUrls()).toEqual([
+      { path: "/dispositifs", lastmod: "2026-11-05" },
+      { path: "/dispositifs/a", title: "A", lastmod: "2026-11-01" },
+      { path: "/dispositifs/c", title: "C", lastmod: "2026-11-03" },
+    ]);
+    expect(fetchMock).toHaveBeenCalledTimes(1); // le sitemap relit la liste en cache
+  });
+
+  it("lit les textes de la page liste publiés (en cache), le brouillon en preview, et null tant qu'ils ne sont pas publiés", async () => {
+    const { getCmsDispositifsPage } = await load();
+    fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => ({ data: { title: "Titre" } }) });
+    expect(await getCmsDispositifsPage()).toEqual({ title: "Titre" });
+    await getCmsDispositifsPage();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await getCmsDispositifsPage({ draft: true });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls[1][0]).toContain("dispositifs-page?status=draft");
+
+    const fresh = await load();
+    fetchMock.mockResolvedValue({ ok: false, status: 404, json: async () => ({}) });
+    expect(await fresh.getCmsDispositifsPage()).toBeNull();
+  });
+});
+
+describe("getCmsPageSitemapUrls", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("liste les pages publiées hors noindex, et aucune si le CMS est indisponible", async () => {
+    const { getCmsPageSitemapUrls } = await load();
+    fetchMock.mockReset();
+    const page = (slug: string, noindex: boolean) => ({ slug, title: slug.toUpperCase(), updatedAt: "2026-11-01T10:00:00.000Z", noindex });
+    fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => ({ data: [page("a/b", false), page("c", true)], meta: { pagination: { pageCount: 1 } } }) });
+    expect(await getCmsPageSitemapUrls()).toEqual([{ path: "/a/b", title: "A/B", lastmod: "2026-11-01" }]);
+    expect(fetchMock.mock.calls[0][0]).toContain("/api/pages?status=published");
+
+    const fresh = await load();
+    fetchMock.mockResolvedValue({ ok: false, status: 500, json: async () => ({}) });
+    expect(await fresh.getCmsPageSitemapUrls()).toEqual([]);
+  });
+});
+
+describe("getCmsNavigation", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("lit la navigation publiée, avec les slugs des cibles", async () => {
+    const { getCmsNavigation } = await load();
+    fetchMock.mockReset();
+    fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => ({ data: { items: [{ label: "A", type: "url", url: "/quiz" }] } }) });
+    expect(await getCmsNavigation()).toEqual({ items: [{ label: "A", type: "url", url: "/quiz" }] });
+    const url = fetchMock.mock.calls[0][0] as string;
+    expect(url).toContain("navigation?status=published");
+    expect(url).toContain("populate[items][populate][children][populate][dispositif][fields][0]=slug");
+  });
+
+  it("renvoie null quand la navigation n'est pas publiée ou le CMS en panne", async () => {
+    const { getCmsNavigation } = await load();
+    fetchMock.mockReset();
+    fetchMock.mockResolvedValue({ ok: false, status: 404, json: async () => ({}) });
+    expect(await getCmsNavigation()).toBeNull();
+    const second = await load();
+    fetchMock.mockRejectedValue(new Error("panne"));
+    expect(await second.getCmsNavigation()).toBeNull();
   });
 });
 

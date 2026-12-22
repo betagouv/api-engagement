@@ -123,6 +123,21 @@ models:
           Score de la mission cliquée = moyenne de ses `taxonomyScores` dans le run de matching actif au
           clic. Même base que `score_top5` (sous-score thématique), donc PAS le score total pondéré géo
           (non persisté). Null si le clic n'est pas réconcilié au backend (`matched_to_backend = false`).
+      - name: block_index
+        description: >
+          Landings : index du bloc dans la page CMS, pour distinguer plusieurs listes de missions sur une même page. Null ailleurs.
+      - name: position_in_page
+        description: >
+          Landings, liste paginée : place de la carte dans la page (1 = première), carte d'alertes comprise. Différent de `rank`, qui est global. Null ailleurs.
+      - name: list_order
+        description: >
+          Landings et /missions, liste paginée : ordre de la liste au clic, `slots` (emplacements par dispositif, sans filtre), `recent` (date) ou `distance` (localisation). Null ailleurs.
+      - name: slot_type
+        description: >
+          Landings, carrousel : `fixed` (emplacement choisi dans le CMS) ou `random` (tirage au hasard, rang sans signification). Null ailleurs.
+      - name: active_filters
+        description: >
+          Landings et /missions, liste paginée : filtres actifs au clic (jsonb, ex. `["dispositif:service_civique"]`). Null sans filtre.
 
   - name: tracking_page_view_daily
     description: >
@@ -331,13 +346,18 @@ models:
       - name: acquisition_channel
         description: >
           Canal d'acquisition (macro `acquisition_channel`), évalué dans cet ordre : `campaign` si la
-          session est attribuée à une campagne (`is_from_campaign`) ; `direct` si pas de referrer, `$direct`
-          ou l'un de nos domaines (`TROUVE_TA_MISSION_HOST_PATTERNS`) ; `email` (webmails, applis mail) ;
-          `ai_assistant` (ChatGPT, Perplexity, Claude, Gemini, Copilot, Mistral) ; `search` (Google, Bing,
-          Qwant, DuckDuckGo, Ecosia, Yahoo, Lilo, Brave) ; `social` (Facebook, Instagram, LinkedIn, X,
-          TikTok, YouTube, Snapchat, WhatsApp) ; `website` pour tout le reste (partenaires, intranets,
-          Slack, Teams…). `email` et `ai_assistant` passent avant `search` car Gmail et Gemini sont des
-          domaines Google. Libellés français posés dans Metabase.
+          session est attribuée à une campagne (`is_from_campaign`) ; puis les UTM hors référentiel, avant
+          le referrer : `ai_assistant` si `utm_source` est le domaine d'un assistant IA (ChatGPT ajoute
+          `utm_source=chatgpt.com` sans transmettre de referrer), `email` si `utm_medium` vaut `email`,
+          `e-mail`, `e_mail`, `mail` ou `newsletter` (liens HubSpot ou Substack sans `utm_campaign`) ;
+          puis le referrer : `direct` si pas de referrer, `$direct` ou l'un de nos domaines
+          (`TROUVE_TA_MISSION_HOST_PATTERNS`) ; `email` (webmails, applis mail, relais de liens Brevo,
+          Mailinblack, Vade) ; `ai_assistant` (ChatGPT, Perplexity, Claude, Gemini, Copilot, Mistral) ;
+          `search` (Google, Bing, Qwant, DuckDuckGo, Ecosia, Yahoo, Lilo, Brave, Kagi, Startpage,
+          PrivacyWall) ; `social` (Facebook, Instagram, LinkedIn, X, TikTok, YouTube, Snapchat, WhatsApp,
+          Threads, Telegram, applis Android comprises) ; `website` pour tout le reste (partenaires,
+          intranets, Slack, Teams…). `email` et `ai_assistant` passent avant `search` car Gmail et Gemini
+          sont des domaines Google. Libellés français posés dans Metabase.
         tests:
           - not_null
           - accepted_values:
@@ -576,9 +596,10 @@ models:
           restent dans `analytics_raw.tracking_event` si besoin. Sur tous les événements, si présentes :
           `landing_origin` (landing d'arrivée du visiteur), `utm_term`, `utm_content`. Par événement
           (source : `plateform/app/services/tracking/events.ts`) :
-          `page.viewed` : `page_name`, `active_filters` (filtres actifs au chargement de /missions),
+          `page.viewed` : `page_name`, `active_filters` (filtres actifs au chargement de /missions ou d'une landing),
           `filters_preselected` ;
           `cta.clicked` : `page_name`, `cta_section`, `cta_label`, `cta_destination`, `destination_path` ;
+          `nav.clicked` : `nav_item` (stable : cible du CMS ou URL), `nav_label`, `nav_slug` (slug courant, cibles du CMS), `destination_path`, `origin_page` ;
           `quiz.started` : `entry_source`, `entry_section` (bloc de la landing d'où part le bouton) ;
           `quiz.step_completed` : `step_name`, `step_index`, `total_visible_steps`, `quiz_path`,
           `answer_value` (sauf `localisation`), et pour `localisation` `geo_postcode`, `geo_country_code`
@@ -600,7 +621,8 @@ models:
           `results.recap_opened` : aucune propriété (modale « Ton profil » des résultats) ;
           `mission.clicked` : `mission_id`, `publisher_id`, `publisher_name`, `section`, `rank`,
           `page_number`, `mission_domain`, `mission_type`, `opens_external`, `distance_km`, `entry_page`
-          (préférer `tracking_mission_click`) ;
+          et, sur les landings, `block_index`, `position_in_page`, `list_order`, `slot_type`,
+          `active_filters` (préférer `tracking_mission_click`) ;
           `mission_detail.viewed` : `mission_id`, `publisher_id`, `publisher_name`, `entry_source`,
           `rank` ;
           `missions_filter.applied` : `filter_type`, `filter_value`, `active_filter_count`,

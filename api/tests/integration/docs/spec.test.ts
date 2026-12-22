@@ -3,7 +3,7 @@
  *
  * Each test makes one real HTTP request against the API and asserts:
  *   1. The response status matches the expected HTTP code for the scenario
- *   2. The response body conforms to the schema declared in docs/openapi.yaml
+ *   2. The response body conforms to the schema declared in docs/api/reference/openapi.yaml
  *
  * A 500 response means express-openapi-validator rejected the response shape —
  * either the spec is wrong or the API drifted.
@@ -125,6 +125,8 @@ describe("OpenAPI spec compliance", () => {
         .send({
           clientId: `spec-test-${Date.now()}`,
           title: "Mission de test spec",
+          description: "Description de test",
+          applicationUrl: "https://example.com/apply",
           addresses: [{ city: "Paris", postalCode: "75001", country: "France" }],
         });
       expect(res.status).toBe(201);

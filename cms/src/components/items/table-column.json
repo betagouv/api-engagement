@@ -1,0 +1,36 @@
+{
+  "collectionName": "components_items_table_columns",
+  "info": {
+    "displayName": "Colonne (tableau)",
+    "icon": "layout"
+  },
+  "attributes": {
+    "label": {
+      "type": "string",
+      "required": true,
+      "maxLength": 40
+    },
+    "icon": {
+      "type": "enumeration",
+      "enum": [
+        "heart-line",
+        "compass-3-line",
+        "fire-line",
+        "shield-line",
+        "time-line",
+        "user-line",
+        "star-line",
+        "team-line",
+        "calendar-line",
+        "money-euro-circle-line",
+        "map-pin-2-line",
+        "award-line",
+        "book-2-line",
+        "briefcase-line",
+        "earth-line",
+        "home-4-line"
+      ],
+      "description": "Icône DSFR (facultative)."
+    }
+  }
+}

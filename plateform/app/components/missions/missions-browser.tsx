@@ -12,9 +12,9 @@ import EmailMissionsModal from "~/components/results/email-missions-modal";
 import Pagination from "~/components/ui/pagination";
 import { useFocusTrap } from "~/hooks/useFocusTrap";
 import { PUBLISHER_ID } from "~/services/config";
-import { trackMissionClickedFromBrowse, trackMissionsFilterApplied, trackMissionsPageChanged } from "~/services/tracking/events";
-import type { LandingName, MissionDetailNavState, MissionsFilterType } from "~/services/tracking/types";
-import { getPageWindow, getSelectedValues, getTotalPages, type LandingFilterKey } from "~/utils/landing-missions";
+import { trackMissionClickedFromBrowse, trackMissionHeartClicked, trackMissionsFilterApplied, trackMissionsPageChanged } from "~/services/tracking/events";
+import type { LandingName, MissionDetailNavState, MissionListOrder } from "~/services/tracking/types";
+import { FILTER_TYPES, getActiveFilters, getPageWindow, getSelectedValues, getTotalPages, type LandingFilterKey } from "~/utils/landing-missions";
 import { buildMissionBrowseHref } from "~/utils/mission";
 import { getScrollBehavior } from "~/utils/motion";
 
@@ -28,16 +28,6 @@ const FILTER_LABELS: Record<LandingFilterKey, string> = {
   domaine_engagement: "Domaines",
   dispositif: "Type de mission",
   type_mission: "Rythme",
-};
-
-// filter_type de la spec tracking (departmentCode → departement).
-export const FILTER_TYPES: Record<LandingFilterKey, MissionsFilterType> = {
-  departmentCode: "departement",
-  tranche_age: "tranche_age",
-  activite: "activite",
-  domaine_engagement: "domaine_engagement",
-  dispositif: "dispositif",
-  type_mission: "type_mission",
 };
 
 // Options fixes dans l'ordre de la taxonomie (départements : alphabétique), quels que soient les résultats (une combinaison sans mission mène à
@@ -248,6 +238,8 @@ export default function MissionsBrowser({
   exclude,
   include,
   pageName,
+  listOrder,
+  blockIndex,
   backTo,
   alertCard = false,
   signupSource,
@@ -263,6 +255,10 @@ export default function MissionsBrowser({
   // Périmètre de la page : les filtres affichés ne proposent que ses valeurs.
   include?: MissionBrowseTaxonomyParams;
   pageName: "missions_list" | LandingName;
+  // Ordre de la liste affichée (calculé par le loader avec les paramètres envoyés à l'API), pour lire les rangs.
+  listOrder: MissionListOrder;
+  // Index du bloc dans la page CMS (landings uniquement).
+  blockIndex?: number;
   backTo: string;
   // Carte d'inscription aux alertes en première page (`alertCard` de la `LandingMissionsConfig`) : la page 1 compte alors une mission de moins.
   alertCard?: boolean;
@@ -398,17 +394,25 @@ export default function MissionsBrowser({
                     state={{ entrySource: pageName, backTo } satisfies MissionDetailNavState}
                     onClick={() =>
                       trackMissionClickedFromBrowse(mission, {
-                        section: pageName,
+                        section: pageName === "missions_list" ? "missions_list" : "missions_browser",
                         entryPage: pageName,
                         opensExternal: false,
                         rank: offset + index + 1,
                         pageNumber: page,
+                        blockIndex,
+                        // Place visuelle dans la page : la carte d'alertes occupe un emplacement de la page 1.
+                        positionInPage: index + 1 + (alertCard && page === 1 && index > alertCardAfterIndex ? 1 : 0),
+                        listOrder,
+                        activeFilters: getActiveFilters(searchParams, { filters, include }),
                       })
                     }
                     tags={buildMissionBrowseTags(mission)}
                     publisherName={mission.publisherName}
                     publisherLogo={mission.publisherLogo}
-                    onEmailClick={() => setEmailMissionId(mission.id)}
+                    onEmailClick={() => {
+                      trackMissionHeartClicked({ heartLocation: pageName, missionId: mission.id });
+                      setEmailMissionId(mission.id);
+                    }}
                   />
                 </li>
                 {alertCard && page === 1 && index === alertCardAfterIndex && (
@@ -441,6 +445,7 @@ export default function MissionsBrowser({
         userScoringId={undefined}
         entryPage={pageName}
         missionId={emailMissionId ?? undefined}
+        heartLocation={pageName}
         open={emailMissionId !== null}
         onOpenChange={(open) => !open && setEmailMissionId(null)}
       />

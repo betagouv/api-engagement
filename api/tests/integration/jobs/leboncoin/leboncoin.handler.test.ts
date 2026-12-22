@@ -267,13 +267,13 @@ describe("LeboncoinHandler — formatage des descriptions", () => {
     expect(getDescription(getStoredXmlForSlug(SPV_SLUG), mission.id)).toBe("Titre\n\nParagraphe");
   });
 
-  it("Service Civique : intro puis description séparées par une ligne vide", async () => {
+  it("Service Civique : intro, description puis conditions d'éligibilité séparées par une ligne vide", async () => {
     await publisherDiffusionRuleService.findOrCreateScopeRoot(LEBONCOIN_ID, SC_ID);
-    const mission = await createTestMission({ publisherId: SC_ID, statusCode: "ACCEPTED", addresses: LYON, description: "Ma mission\nsur 2 lignes" });
+    const mission = await createTestMission({ publisherId: SC_ID, statusCode: "ACCEPTED", addresses: LYON, description: "Ma mission\nsur 2 lignes", organizationName: "Asso Test" });
     await missionDiffusionService.rebuildForDistributionPublisher(LEBONCOIN_ID);
     await handler.handle();
     const description = getDescription(getStoredXmlForSlug(SC_SLUG), mission.id);
-    expect(description).toMatch(/^Le Service Civique permet[\s\S]*\n\nMa mission\nsur 2 lignes$/);
+    expect(description).toMatch(/^Mission de service civique proposée par Asso Test\.\n\nMa mission\nsur 2 lignes\n\nConditions d'éligibilité[\s\S]*se découvrir\.$/);
   });
 
   it("flux à URL stable : aucun objet horodaté", async () => {

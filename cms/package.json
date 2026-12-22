@@ -7,6 +7,7 @@
     "dev": "strapi develop",
     "build": "strapi build",
     "start": "strapi start",
+    "check": "ts-node scripts/check-article-validation.ts",
     "seed": "ts-node scripts/seed.ts",
     "seed:pages": "ts-node scripts/seed-pages.ts",
     "seed:remote": "node --env-file-if-exists=.env --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/seed-remote.ts",
@@ -19,7 +20,7 @@
     "@notum-cz/strapi-plugin-record-locking": "2.1.1",
     "@strapi/plugin-users-permissions": "5.64.0",
     "@strapi/provider-upload-aws-s3": "5.61.0",
-    "@strapi/strapi": "5.64.0",
+    "@strapi/strapi": "5.66.0",
     "pg": "8.13.0",
     "react": "18.3.1",
     "react-dom": "18.3.1",
@@ -42,6 +43,7 @@
     "typescript": "5.9.3"
   },
   "engines": {
-    "node": ">=20.0.0 <=24.x.x"
+    "node": ">=20.19.0 <=24.x.x",
+    "npm": ">=10.9.0"
   }
 }

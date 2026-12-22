@@ -8,10 +8,13 @@ import Footer, { FooterContent } from "~/components/layout/footer";
 import Header from "~/components/layout/header";
 import InternalUserFlagIndicator from "~/components/layout/internal-user-flag-indicator";
 import SkipLinks from "~/components/layout/skip-links";
+import { useNavigationVisible } from "~/hooks/useNavigationVisible";
 import { canonicalHostMiddleware } from "~/middlewares/canonical-host";
+import { getCmsNavigation } from "~/services/cms.server";
 import { PUBLISHER_ID } from "~/services/config";
 import { getCookieConsentPreferences } from "~/services/cookie-consent";
 import { isBetaBannerDismissed } from "~/utils/beta-banner";
+import { resolveNavigation } from "~/utils/navigation";
 import { serializeForInlineScript } from "~/utils/string";
 import type { Route } from "./+types/root";
 import "./main.css";
@@ -26,11 +29,12 @@ export const middleware: Route.MiddlewareFunction[] = [canonicalHostMiddleware];
 // Bandeaux pilotés par cookie (consentement, bêta) : lus côté serveur pour les rendre dès le HTML initial. Affichés
 // seulement après l'hydratation, ils retardaient l'affichage principal (LCP) et décalaient la page (CLS).
 // On ne renvoie que l'état calculé : l'en-tête Cookie brut exposerait tous les cookies dans la page.
-export function loader({ request }: Route.LoaderArgs) {
+export async function loader({ request }: Route.LoaderArgs) {
   const cookieHeader = request.headers.get("Cookie") ?? "";
   return {
+    navigation: resolveNavigation(await getCmsNavigation()),
     consentPreferences: getCookieConsentPreferences(cookieHeader),
-    betaBannerDismissed: isBetaBannerDismissed(cookieHeader),
+    betaBannerDismissed: isBetaBannerDismissed(cookieHeader, "quiz"),
   };
 }
 
@@ -56,6 +60,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   // Absent quand la route racine elle-même échoue : le bandeau cookies retombe alors sur la lecture après montage.
   const rootData = useRouteLoaderData<typeof loader>("root");
+  const { visible: hasNavigation } = useNavigationVisible();
 
   // Le démarrage automatique du DSFR (avant l'hydratation) rate le thème : sans cette relance, `data-fr-theme` n'est jamais posé et le mode sombre ne s'applique pas.
   useEffect(() => {
@@ -77,7 +82,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <Links />
       </head>
       <body className="flex flex-col min-h-screen">
-        {!isCmsTool(pathname) && <SkipLinks />}
+        {!isCmsTool(pathname) && <SkipLinks hasMenu={hasNavigation} />}
         {children}
         {!isCmsTool(pathname) && <CookieConsentManager initialPreferences={rootData?.consentPreferences ?? null} />}
         <ScrollRestoration />

@@ -87,12 +87,16 @@ const Edit = () => {
     try {
       const res = await api.put(`/user/${id}`, values);
       if (!res.ok) {
+        if (res.code === "RESSOURCE_ALREADY_EXIST") {
+          toast.error("Cet email ou cet ID Slack est déjà utilisé par un autre compte");
+          return;
+        }
         throw res;
       }
       setUser(res.data);
       toast.success("Paramètres mis à jour");
     } catch (error) {
-      captureError(error, { extra: { id, values } });
+      captureError(error, { message: "Erreur lors de la mise à jour de l'utilisateur", extra: { id, values } });
     }
   };
 
@@ -113,7 +117,7 @@ const Edit = () => {
       setValues((v) => ({ ...v, photo: res.data.photo }));
       toast.success("Photo mise à jour");
     } catch (error) {
-      captureError(error, { extra: { id } });
+      captureError(error, { message: "Erreur lors de la mise à jour de la photo", extra: { id } });
     }
   };
 
@@ -125,7 +129,7 @@ const Edit = () => {
       }
       toast.success("Invitation envoyée");
     } catch (error) {
-      captureError(error, { extra: { id } });
+      captureError(error, { message: "Erreur lors de l'envoi de l'invitation", extra: { id } });
     }
   };
 
@@ -143,7 +147,7 @@ const Edit = () => {
       toast.success("Utilisateur supprimé");
       navigate("/accounts");
     } catch (error) {
-      captureError(error, { extra: { id } });
+      captureError(error, { message: "Erreur lors de la suppression de l'utilisateur", extra: { id } });
     }
   };
 

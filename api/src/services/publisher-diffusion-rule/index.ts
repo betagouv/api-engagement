@@ -221,7 +221,7 @@ export const publisherDiffusionRuleService = {
     const publishers = await publisherRepository.findMany({
       where: {
         deletedAt: null,
-        OR: [{ hasApiRights: true }, { diffusionRules: { some: DIFFUSION_SCOPE_ROOT_CRITERIA } }],
+        OR: [{ hasApiRights: true }, { diffusionRules: { some: { ...DIFFUSION_SCOPE_ROOT_CRITERIA, deletedAt: null } } }],
       },
       select: { id: true },
     });

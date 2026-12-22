@@ -22,7 +22,12 @@ with base as (
     properties ->> 'section' as section,
     properties ->> 'mission_domain' as mission_domain,
     properties ->> 'mission_type' as mission_type,
-    properties ->> 'entry_page' as entry_page
+    properties ->> 'entry_page' as entry_page,
+    (properties ->> 'block_index')::int as block_index,
+    (properties ->> 'position_in_page')::int as position_in_page,
+    properties ->> 'list_order' as list_order,
+    properties ->> 'slot_type' as slot_type,
+    properties -> 'active_filters' as active_filters
   from {{ ref('stg_tracking__event') }}
   where event_name = 'mission.clicked'
 )

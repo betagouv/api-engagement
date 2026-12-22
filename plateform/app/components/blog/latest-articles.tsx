@@ -4,9 +4,11 @@ import Carousel from "~/components/ui/carousel";
 import Highlight from "~/components/ui/highlight";
 import type { CmsArticleCard } from "~/services/cms.server";
 import ArticleCard from "./article-card";
+import { useVideoModal } from "./use-video-modal";
 
 // Bas de page d'un article : les derniers articles publiés. Textes en dur (non administrables). Rien à afficher : section omise.
 export default function LatestArticles({ articles }: { articles: CmsArticleCard[] }) {
+  const { open, modal } = useVideoModal();
   if (articles.length === 0) return null;
   return (
     <section className="bg-brown-cafe-creme-975 py-10 md:py-16" aria-labelledby="latest-articles-title">
@@ -27,10 +29,11 @@ export default function LatestArticles({ articles }: { articles: CmsArticleCard[
           }
         >
           {articles.map((article) => (
-            <ArticleCard key={article.slug} article={article} headingLevel={3} />
+            <ArticleCard key={article.slug} article={article} headingLevel={3} onOpenVideo={open} />
           ))}
         </Carousel>
       </div>
+      {modal}
     </section>
   );
 }

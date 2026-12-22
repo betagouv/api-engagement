@@ -382,6 +382,7 @@ export const SDIS_DATA: SdisEntry[] = [
     organizationUrl: "https://www.sdis88.fr/",
   },
   { dept: "89", organizationName: "SDIS de l'Yonne", applicationUrl: "https://www.sdis89.fr/devenir-sapeur-pompier-volontaire/", organizationUrl: "https://www.sdis89.fr/" },
+  { dept: "90", organizationName: "SDIS du Territoire de Belfort", applicationUrl: "https://www.sdis90.fr/devenez-sapeur-pompier/", organizationUrl: "https://www.sdis90.fr/" },
   { dept: "91", organizationName: "SDIS de l'Essonne", applicationUrl: "https://sdis91.fr/sapeur-pompier-volontaire/", organizationUrl: "https://sdis91.fr/" },
   {
     dept: "95",
@@ -455,7 +456,7 @@ export const DESCRIPTION_SPV = `<h2>🔥 Et si vous deveniez sapeur-pompier volo
 <p>Pas besoin d'être un grand sportif ou d'avoir déjà de l'expérience : vous serez préparé et formé pas à pas.</p>
 
 <h3>Comment candidater ?</h3>
-<p>Cliquez sur <strong>Je m'engage</strong> pour accéder au formulaire officiel. Vous serez ensuite contacté pour :</p>
+<p>Cliquez sur <strong>Découvrir la mission</strong> pour accéder au formulaire officiel. Vous serez ensuite contacté pour :</p>
 <ul>
 <li>un entretien pour échanger sur votre motivation</li>
 <li>des tests simples d'aptitude physique et médicale</li>

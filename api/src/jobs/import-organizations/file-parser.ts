@@ -1,5 +1,6 @@
 import { parse } from "csv-parse";
 import { Readable } from "stream";
+import { pipeline } from "stream/promises";
 
 import { DEPARTMENTS } from "@/constants/departments";
 import { DataGouvRnaRecord } from "@/services/data-gouv/types";
@@ -200,97 +201,32 @@ const createOrganizationFromRecord = (doc: DataGouvRnaRecord): OrganizationUpser
   };
 };
 
-const writeBatch = async (records: DataGouvRnaRecord[]): Promise<number> => {
-  let count = 0;
-  const payload: OrganizationUpsertInput[] = [];
-
-  for (const doc of records) {
-    // Remove header
-    if (doc.id === "id") {
-      continue;
-    }
-
-    const obj = createOrganizationFromRecord(doc);
-    payload.push(obj);
-    count++;
-  }
-
-  if (payload.length > 0) {
-    await organizationService.bulkUpsertByRna(payload);
-    console.log(`[Organizations] Upserted ${payload.length} organizations`);
-  }
-
-  return count;
+const writeBatch = async (batch: OrganizationUpsertInput[]) => {
+  const written = await organizationService.bulkUpsertByRna(batch);
+  console.log(`[Organizations] Upserted ${written} organizations (${batch.length} records read)`);
 };
 
 export const parseFile = async (stream: Readable): Promise<number> => {
-  return new Promise((resolve, reject) => {
+  const BATCH_SIZE = 1000;
+  const parser = parse({ skip_empty_lines: true, delimiter: ";" });
+
+  return pipeline(stream, parser, async (records: AsyncIterable<string[]>) => {
     let totalCount = 0;
-    let batch: DataGouvRnaRecord[] = [];
-    const BATCH_SIZE = 1000; // Process 1000 records at a time
-    let writeQueue = Promise.resolve();
-    let queueError: Error | null = null;
-
-    // Create a parser stream
-    const parser = parse({
-      skip_empty_lines: true,
-      delimiter: ";",
-    });
-
-    // Handle parser errors
-    parser.on("error", (err) => {
-      reject(err);
-    });
-
-    // Process each record as it comes in
-    parser.on("readable", () => {
-      let record: string[];
-      while ((record = parser.read()) !== null) {
-        const dataRecord = processRecord(record);
-        batch.push(dataRecord);
-
-        // When batch size is reached, process it sequentially
-        if (batch.length >= BATCH_SIZE) {
-          const currentBatch = [...batch];
-          batch = [];
-
-          writeQueue = writeQueue
-            .then(async () => {
-              const count = await writeBatch(currentBatch);
-              totalCount += count;
-            })
-            .catch((err) => {
-              console.error("Error processing batch:", err);
-              queueError = err;
-            });
-        }
+    let batch: OrganizationUpsertInput[] = [];
+    for await (const record of records) {
+      if (record[0] === "id") {
+        continue;
       }
-    });
-
-    // When parsing is complete, process any remaining records
-    parser.on("end", async () => {
-      try {
-        if (batch.length > 0) {
-          const currentBatch = [...batch];
-          batch = [];
-          writeQueue = writeQueue.then(async () => {
-            const count = await writeBatch(currentBatch);
-            totalCount += count;
-          });
-        }
-
-        await writeQueue;
-        if (queueError) {
-          reject(queueError);
-          return;
-        }
-        resolve(totalCount);
-      } catch (err) {
-        reject(err);
+      batch.push(createOrganizationFromRecord(processRecord(record)));
+      totalCount++;
+      if (batch.length === BATCH_SIZE) {
+        await writeBatch(batch);
+        batch = [];
       }
-    });
-
-    // Pipe the input stream to the parser
-    stream.pipe(parser);
+    }
+    if (batch.length) {
+      await writeBatch(batch);
+    }
+    return totalCount;
   });
 };

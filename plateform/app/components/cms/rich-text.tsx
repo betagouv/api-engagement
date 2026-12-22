@@ -2,6 +2,8 @@ import type { CmsInlineNode, CmsListNode, CmsRichTextNode, CmsTextNode } from "~
 import { Fragment, type ReactNode } from "react";
 import { Link } from "react-router";
 
+import InlineText from "./inline-text";
+
 // Rendu du texte riche de Strapi (éditeur « Blocks ») avec les balises HTML simples, mises en forme par le DSFR.
 // Aucun HTML brut du CMS n'est injecté : tout passe par React, et les URL de liens sont filtrées.
 const EXTERNAL_URL = /^https?:\/\//i;
@@ -10,11 +12,12 @@ const SAFE_URL = /^(https?:\/\/|mailto:|tel:|#|\/(?!\/))/i;
 
 const isBlank = (nodes: CmsInlineNode[]) => nodes.every((node) => node.type === "text" && !node.text.trim());
 
-export default function RichText({ nodes }: { nodes: CmsRichTextNode[] }) {
-  return nodes.map((node, index) => <Node key={index} node={node} />);
+// `highlightClassName` : couleur du surlignage `==mots==` des titres (jaune par défaut).
+export default function RichText({ nodes, highlightClassName = "bg-yellow-tournesol-925 dark:bg-transparent" }: { nodes: CmsRichTextNode[]; highlightClassName?: string }) {
+  return nodes.map((node, index) => <Node key={index} node={node} highlightClassName={highlightClassName} />);
 }
 
-function Node({ node }: { node: CmsRichTextNode }) {
+function Node({ node, highlightClassName }: { node: CmsRichTextNode; highlightClassName: string }) {
   switch (node.type) {
     case "paragraph":
       // L'éditeur produit des paragraphes vides pour les sauts de ligne : ils n'ont pas leur place dans le HTML.
@@ -28,7 +31,12 @@ function Node({ node }: { node: CmsRichTextNode }) {
       const Tag = `h${Math.min(node.level + 1, 6)}` as "h2" | "h3" | "h4" | "h5" | "h6";
       return (
         <Tag>
-          <Inline nodes={node.children} />
+          {/* Titre en texte simple : `==mots==` pour surligner, comme les titres de bloc. */}
+          {node.children.every((child) => child.type === "text") ? (
+            <InlineText text={node.children.map((child) => (child as CmsTextNode).text).join("")} highlightClassName={highlightClassName} />
+          ) : (
+            <Inline nodes={node.children} />
+          )}
         </Tag>
       );
     }

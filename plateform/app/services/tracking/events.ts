@@ -3,6 +3,7 @@ import { resolveTrancheAgeValues } from "@engagement/taxonomy";
 
 import { QUIZ_FLOW_VERSION, type StepId } from "~/config/quiz-flow";
 import type { QuizAnswers } from "~/types/quiz";
+import type { BetaBannerSource } from "~/utils/beta-banner";
 
 import { track } from "./index";
 import type {
@@ -14,9 +15,12 @@ import type {
   EmailCaptureSkipMethod,
   EmailMissionDetailEntrySource,
   EmailMissionsEntryPage,
+  CarouselSlotType,
   EventCategory,
   LandingName,
   MissionClickedEntryPage,
+  MissionListOrder,
+  MissionHeartLocation,
   MissionClickedPayload,
   MissionClickedSection,
   MissionDetailEntrySource,
@@ -42,6 +46,7 @@ import { buildQuizPath, countAnsweredSteps, resolveAnswerValue, resolveGeoProps 
 export const EVENT_CATALOG = {
   "page.viewed": "lifecycle",
   "cta.clicked": "feature_usage",
+  "nav.clicked": "feature_usage",
   "quiz.started": "lifecycle",
   "quiz.step_completed": "core_value",
   "quiz.completed": "core_value",
@@ -55,6 +60,7 @@ export const EVENT_CATALOG = {
   "mission.clicked": "core_value",
   "mission_detail.viewed": "feature_usage",
   "missions_filter.applied": "feature_usage",
+  "mission_heart.clicked": "feature_usage",
   "email_capture.viewed": "feature_usage",
   "email_capture.submitted": "core_value",
   "email_capture.failed": "feature_usage",
@@ -92,6 +98,18 @@ export function trackCtaClicked(params: { pageName: CtaPageName; ctaSection: Cta
     cta_label: params.ctaLabel,
     cta_destination: params.ctaDestination,
     destination_path: params.destinationPath,
+  });
+}
+
+// `nav.clicked` (feature_usage) : clic sur une entrée de la navigation principale. `nav_item` est stable (cible du CMS ou URL),
+// `nav_label` et `nav_slug` suivent le libellé et le slug courants pour la lecture ; `origin_page` = chemin de la page d'où part le clic.
+export function trackNavClicked(params: { navItem: string; navLabel: string; navSlug?: string; destinationPath: string; originPage: string }): void {
+  track("nav.clicked", {
+    nav_item: params.navItem,
+    nav_label: params.navLabel,
+    nav_slug: params.navSlug,
+    destination_path: params.destinationPath,
+    origin_page: params.originPage,
   });
 }
 
@@ -136,13 +154,19 @@ export function trackMissionClickedFromMatch(
 export function trackMissionClickedFromBrowse(
   mission: MissionBrowse,
   context: {
-    section: Extract<MissionClickedSection, "missions_list" | "homepage_examples" | LandingName>;
+    section: Extract<MissionClickedSection, "missions_list" | "homepage_examples" | "missions_carousel" | "missions_browser">;
     entryPage: MissionClickedEntryPage;
     opensExternal: boolean;
     // Position ordinale (1-based) quand la liste est ordonnée (ex. carrousel d'une landing) ; null sinon.
     rank?: number | null;
     // Numéro de page quand la liste est paginée (ex. liste filtrable d'une landing) ; null sinon.
     pageNumber?: number | null;
+    // Landings : index du bloc dans la page, position dans la page, ordre de la liste, origine (carrousel) et filtres actifs.
+    blockIndex?: number | null;
+    positionInPage?: number | null;
+    listOrder?: MissionListOrder | null;
+    slotType?: CarouselSlotType | null;
+    activeFilters?: string[];
   },
 ): void {
   trackMissionClicked({
@@ -159,6 +183,11 @@ export function trackMissionClickedFromBrowse(
     opens_external: context.opensExternal,
     distance_km: null,
     entry_page: context.entryPage,
+    block_index: context.blockIndex,
+    position_in_page: context.positionInPage,
+    list_order: context.listOrder,
+    slot_type: context.slotType,
+    active_filters: context.activeFilters?.length ? context.activeFilters : undefined,
   });
 }
 
@@ -365,13 +394,26 @@ export function trackMissionsFilterApplied(params: { filterType: MissionsFilterT
 // Emails
 // ============================================================================
 
+// `mission_heart.clicked` (feature_usage) : clic sur un cœur, avant l'ouverture de la modale « Reçois cette mission par e-mail ».
+// `publisherId` et `rank` ne sont connus que sur les résultats.
+export function trackMissionHeartClicked(params: { heartLocation: MissionHeartLocation; missionId: string; publisherId?: string; rank?: number }): void {
+  track("mission_heart.clicked", { heart_location: params.heartLocation, mission_id: params.missionId, publisher_id: params.publisherId, rank: params.rank });
+}
+
 // Contexte d'un point de collecte d'email. `quiz` porte `completion_type` (recopié car `quiz_attempt_id` est retiré en
 // cookieless, impossible de joindre `quiz.shortcut_taken`) ; `save_mission` (cœur) et `mission_detail` (fiche) décrivent la mission
-// envoyée (`publisherId` et `rank` absents hors résultats, ex. landings).
+// envoyée (`publisherId` et `rank` absents hors résultats, ex. landings). `heartLocation` : emplacement du cœur, seulement pour `save_mission`.
 export type EmailCaptureContext =
   | { signupSource: "quiz"; completionType: QuizCompletionType }
   | { signupSource: "result_list" | "landing_accompagnateurs" }
-  | { signupSource: "save_mission" | "mission_detail"; missionId: string; publisherId?: string; rank?: number; entrySource?: EmailMissionDetailEntrySource };
+  | {
+      signupSource: "save_mission" | "mission_detail";
+      missionId: string;
+      publisherId?: string;
+      rank?: number;
+      entrySource?: EmailMissionDetailEntrySource;
+      heartLocation?: MissionHeartLocation;
+    };
 
 function emailCaptureProps(context: EmailCaptureContext) {
   switch (context.signupSource) {
@@ -382,7 +424,14 @@ function emailCaptureProps(context: EmailCaptureContext) {
       return { signup_source: context.signupSource };
     case "save_mission":
     case "mission_detail":
-      return { signup_source: context.signupSource, mission_id: context.missionId, publisher_id: context.publisherId, rank: context.rank, entry_source: context.entrySource };
+      return {
+        signup_source: context.signupSource,
+        mission_id: context.missionId,
+        publisher_id: context.publisherId,
+        rank: context.rank,
+        entry_source: context.entrySource,
+        heart_location: context.heartLocation,
+      };
   }
 }
 
@@ -397,9 +446,15 @@ export function trackEmailCaptureSubmitted(context: EmailCaptureContext): void {
   track("email_capture.submitted", emailCaptureProps(context));
 }
 
-// `email_capture.failed` (feature_usage) : soumission refusée (validation locale ou erreur API).
-export function trackEmailCaptureFailed(params: { signupSource: EmailCaptureSignupSource; errorType: EmailCaptureErrorType }): void {
-  track("email_capture.failed", { signup_source: params.signupSource, error_type: params.errorType });
+// `email_capture.failed` (feature_usage) : soumission refusée (validation locale ou erreur API). `missionId` et `heartLocation`
+// seulement depuis la modale d'une mission.
+export function trackEmailCaptureFailed(params: {
+  signupSource: EmailCaptureSignupSource;
+  errorType: EmailCaptureErrorType;
+  missionId?: string;
+  heartLocation?: MissionHeartLocation;
+}): void {
+  track("email_capture.failed", { signup_source: params.signupSource, error_type: params.errorType, mission_id: params.missionId, heart_location: params.heartLocation });
 }
 
 // `email_capture.skipped` (feature_usage) : sortie sans email. Pas de skip pour l'encart des résultats, qui est passif.
@@ -410,7 +465,9 @@ export function trackEmailCaptureSkipped(
   track("email_capture.skipped", {
     signup_source: context.signupSource,
     skip_method: skipMethod,
-    ...(context.signupSource === "quiz" ? { quiz_version: QUIZ_FLOW_VERSION, completion_type: context.completionType } : { mission_id: context.missionId }),
+    ...(context.signupSource === "quiz"
+      ? { quiz_version: QUIZ_FLOW_VERSION, completion_type: context.completionType }
+      : { mission_id: context.missionId, heart_location: context.heartLocation }),
   });
 }
 
@@ -434,8 +491,8 @@ export function trackEmailMissionDetailSent(params: { missionId: string; publish
 // beta_banner.clicked
 // ============================================================================
 
-// `beta_banner.clicked` (feature_usage) : clic sur le lien de feedback du bandeau du quiz.
+// `beta_banner.clicked` (feature_usage) : clic sur le lien de feedback du bandeau (quiz ou résultats).
 // `source` reprend la valeur du champ caché Tally.
-export function trackBetaBannerClicked(): void {
-  track("beta_banner.clicked", { source: "quiz" });
+export function trackBetaBannerClicked(source: BetaBannerSource): void {
+  track("beta_banner.clicked", { source });
 }

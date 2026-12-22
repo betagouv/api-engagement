@@ -1,9 +1,11 @@
+import { handleBrevoContactSync } from "./handlers/brevo-contact-sync";
 import { handleMissionDiffusion } from "./handlers/mission-diffusion";
 import { handleMissionEnrichment } from "./handlers/mission-enrichment";
 import { handleMissionIndex } from "./handlers/mission-index";
 import { handleMissionScoring } from "./handlers/mission-scoring";
 import { handlePublisherDiffusion } from "./handlers/publisher-diffusion";
 import {
+  brevoContactSyncPayloadSchema,
   defineTask,
   missionDiffusionPayloadSchema,
   missionEnrichmentPayloadSchema,
@@ -14,6 +16,11 @@ import {
 } from "./types";
 
 export const taskRegistry: Record<string, TaskRegistryEntry> = {
+  "brevo.contact-sync": defineTask({
+    queueUrl: process.env.SCW_QUEUE_URL_BREVO_CONTACT_SYNC ?? "",
+    schema: brevoContactSyncPayloadSchema,
+    handler: handleBrevoContactSync,
+  }),
   "mission.enrichment": defineTask({
     queueUrl: process.env.SCW_QUEUE_URL_MISSION_ENRICHMENT ?? "",
     schema: missionEnrichmentPayloadSchema,

@@ -297,6 +297,39 @@ router.post("/:id/apikey", passport.authenticate("user", { session: false }), re
   }
 });
 
+// Identifiants du flux XML : accessibles au partenaire propriétaire et aux admins (`null` ou "" = suppression).
+router.put("/:id/feed-credentials", passport.authenticate("user", { session: false }), requirePublisherWriteAccess, async (req: UserRequest, res: Response, next: NextFunction) => {
+  try {
+    const publisherId = readRequiredParam(req, res, "id");
+    if (!publisherId) {
+      return;
+    }
+    const body = zod.object({ feedUsername: nullableString, feedPassword: nullableString }).safeParse(req.body);
+    if (!body.success) {
+      return res.status(400).send({ ok: false, code: INVALID_BODY, error: body.error });
+    }
+
+    try {
+      const updated = await publisherService.updatePublisher(publisherId, { feedUsername: body.data.feedUsername, feedPassword: body.data.feedPassword });
+      // Pas de valeurs dans l'audit : uniquement les champs modifiés.
+      appendAuditEvent(req, {
+        action: "publisher.feed_credentials.update",
+        outcome: "success",
+        target: { type: "publisher", id: publisherId },
+        metadata: { fields: Object.keys(body.data).filter((key) => body.data[key as keyof typeof body.data] !== undefined) },
+      });
+      return res.status(200).send({ ok: true, data: updated });
+    } catch (error) {
+      if (error instanceof PublisherNotFoundError) {
+        return res.status(404).send({ ok: false, code: NOT_FOUND, message: "Publisher not found" });
+      }
+      throw error;
+    }
+  } catch (error) {
+    next(error);
+  }
+});
+
 router.put("/:id", passport.authenticate("admin", { session: false }), async (req: UserRequest, res: Response, next: NextFunction) => {
   try {
     const params = zod

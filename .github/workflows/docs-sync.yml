@@ -20,6 +20,6 @@ jobs:
         run: npm install -g @gitbook/cli
 
       - name: Publish OpenAPI spec to GitBook
-        run: gitbook openapi publish --spec ${{ secrets.GITBOOK_SPEC_NAME }} --organization ${{ secrets.GITBOOK_ORGANIZATION_ID }} api/docs/openapi.yaml
+        run: gitbook openapi publish --spec ${{ secrets.GITBOOK_SPEC_NAME }} --organization ${{ secrets.GITBOOK_ORGANIZATION_ID }} docs/api/reference/openapi.yaml
         env:
           GITBOOK_TOKEN: ${{ secrets.GITBOOK_TOKEN }}

@@ -80,6 +80,22 @@ describe("Dashboard publisher controller", () => {
     expect(res.body.data.map((publisher: { id: string }) => publisher.id)).toEqual([diffuseur.id]);
   });
 
+  it("excludes from POST /publisher/search diffuseursOf a diffuseur whose root was removed", async () => {
+    const { token: adminToken } = await createTestUser({ role: "admin" });
+    const annonceur = await createTestPublisher({ name: "Annonceur" });
+    const diffuseur = await createTestPublisher({ name: "Ancien diffuseur", publishers: [{ publisherId: annonceur.id }] });
+    await publisherDiffusionRuleService.syncScopeRoots(diffuseur.id, []);
+
+    const res = await request(app)
+      .post("/publisher/search")
+      .set({ Authorization: `jwt ${adminToken}` })
+      .send({ diffuseursOf: annonceur.id });
+
+    expect(res.status).toBe(200);
+    expect(res.body.data).toEqual([]);
+    expect(res.body.total).toBe(0);
+  });
+
   it("matches POST /publisher/search name filter against the publisher id", async () => {
     const { token: adminToken } = await createTestUser({ role: "admin" });
     const target = await createTestPublisher({ name: "Cible" });
@@ -164,6 +180,35 @@ describe("Dashboard publisher controller", () => {
       expect(publisher).not.toHaveProperty("feedUsername");
       expect(publisher).not.toHaveProperty("feedPassword");
     }
+  });
+
+  it("saves feed credentials without ever returning the password, and deletes them on null", async () => {
+    const res = await request(app).put(`/publisher/${publisherId}/feed-credentials`).set(authHeader()).send({ feedUsername: "feed-user", feedPassword: "feed-pass" });
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.feedUsername).toBe("feed-user");
+    expect(res.body.data.hasFeedPassword).toBe(true);
+    expect(res.body.data.feedPasswordUpdatedAt).toBeTruthy();
+    expect(JSON.stringify(res.body)).not.toContain("feed-pass");
+    expect(await publisherService.findFeedPassword(publisherId)).toBe("feed-pass");
+
+    const get = await request(app).get(`/publisher/${publisherId}`).set(authHeader());
+    expect(get.body.data).not.toHaveProperty("feedPassword");
+    expect(get.body.data.hasFeedPassword).toBe(true);
+
+    const del = await request(app).put(`/publisher/${publisherId}/feed-credentials`).set(authHeader()).send({ feedUsername: null, feedPassword: null });
+    expect(del.status).toBe(200);
+    expect(del.body.data.feedUsername).toBeNull();
+    expect(del.body.data.hasFeedPassword).toBe(false);
+    expect(del.body.data.feedPasswordUpdatedAt).toBeNull();
+  });
+
+  it("rejects PUT /publisher/:id/feed-credentials for another publisher", async () => {
+    const otherPublisher = await createTestPublisher();
+
+    const res = await request(app).put(`/publisher/${otherPublisher.id}/feed-credentials`).set(authHeader()).send({ feedUsername: "u" });
+
+    expect(res.status).toBe(403);
   });
 
   it("rejects POST /publisher/:id/apikey for another publisher", async () => {

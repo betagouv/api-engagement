@@ -8,10 +8,10 @@ site:
       path: documentation-api-engagement
       default: true
       content:
-        directory: ./documentation-api-engagement
+        directory: ./docs/api/produit
     - type: space
       key: space-2
       title: API Reference
       path: api-reference
       content:
-        directory: ./api/docs
+        directory: ./docs/api/reference

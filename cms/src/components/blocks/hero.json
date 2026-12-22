@@ -72,7 +72,15 @@
       "allowedTypes": [
         "images"
       ],
-      "description": "Visuel à droite du texte à partir de la tablette (et sur mobile si aucune image mobile)."
+      "description": "Visuel à droite du texte sur desktop (et sur tablette ou mobile si aucune image dédiée)."
+    },
+    "imageTablette": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images"
+      ],
+      "description": "Visuel à droite du texte sur tablette (de 768 à 991 px). Sans elle, l'image principale est utilisée."
     },
     "imageMobile": {
       "type": "media",

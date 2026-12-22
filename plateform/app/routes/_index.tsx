@@ -14,6 +14,7 @@ import type { CtaSection } from "~/services/tracking/types";
 import { useQuizStore } from "~/stores/quiz";
 
 import type { Route } from "./+types/_index";
+import { skipVideoParamRevalidation } from "~/utils/blog";
 import { pageMeta } from "~/utils/seo";
 
 const STRUCTURED_DATA = {
@@ -48,6 +49,9 @@ export function meta({ location }: Route.MetaArgs): Route.MetaDescriptors {
     { "script:ld+json": STRUCTURED_DATA },
   ];
 }
+
+// Ouvrir la modale d'une vidéo (`?video=`) ne recharge pas les articles de l'accueil.
+export const shouldRevalidate = skipVideoParamRevalidation;
 
 // Articles « à la une » du blog (ou, à défaut, les derniers) pour la section d'actualité ; panne du CMS : liste vide, la section est omise sans faire échouer l'accueil.
 export async function loader() {

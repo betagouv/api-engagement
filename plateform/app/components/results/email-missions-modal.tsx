@@ -12,7 +12,7 @@ import {
   trackEmailMissionDetailSent,
   trackEmailMissionsSent,
 } from "~/services/tracking/events";
-import type { EmailCaptureSkipMethod, EmailMissionsEntryPage, MissionDetailNavState } from "~/services/tracking/types";
+import type { EmailCaptureSkipMethod, EmailMissionsEntryPage, MissionDetailNavState, MissionHeartLocation } from "~/services/tracking/types";
 import { resolveEmailMissionDetailEntrySource } from "~/services/tracking/utils";
 import { useQuizStore } from "~/stores/quiz";
 import { INVALID_EMAIL_FORMAT_ERROR, isValidEmail } from "~/utils/string";
@@ -31,13 +31,25 @@ interface EmailMissionsModalProps {
   publisherId?: string;
   // Position de la mission dans les résultats (`email_capture.*`), absente hors résultats.
   rank?: number;
+  // Emplacement du cœur qui a ouvert la modale (`email_capture.*`), absent depuis la fiche mission.
+  heartLocation?: MissionHeartLocation;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
 // Modale « Reçois cette mission par e-mail » (cœur d'une carte ou CTA de la fiche mission) : envoie la mission par email
 // et inscrit l'utilisateur aux listes Brevo de la source `save_mission` ou `mission_detail`.
-export default function EmailMissionsModal({ userScoringId, signupSource = "save_mission", entryPage, missionId, publisherId, rank, open, onOpenChange }: EmailMissionsModalProps) {
+export default function EmailMissionsModal({
+  userScoringId,
+  signupSource = "save_mission",
+  entryPage,
+  missionId,
+  publisherId,
+  rank,
+  heartLocation,
+  open,
+  onOpenChange,
+}: EmailMissionsModalProps) {
   const distinctId = useQuizStore((s) => s.distinctId);
   const location = useLocation();
   const [email, setEmail] = useState("");
@@ -53,9 +65,9 @@ export default function EmailMissionsModal({ userScoringId, signupSource = "save
   const missionDetailEntrySource = resolveEmailMissionDetailEntrySource(navState?.entrySource, Boolean(userScoringId));
   const cardEntrySource = publisherId !== undefined ? "results_card" : undefined;
   const entrySource = signupSource === "mission_detail" ? missionDetailEntrySource : cardEntrySource;
-  const captureContext: SaveMissionContext | null = missionId ? { signupSource, missionId, publisherId: publisherId || undefined, rank, entrySource } : null;
+  const captureContext: SaveMissionContext | null = missionId ? { signupSource, missionId, publisherId: publisherId || undefined, rank, entrySource, heartLocation } : null;
 
-  // Ouverture de la modale = clic sur le cœur (simultanés) : un seul `viewed` par ouverture.
+  // Un seul `viewed` par ouverture (le clic sur le cœur a son propre évènement, `mission_heart.clicked`).
   useEffect(() => {
     if (open && captureContext) trackEmailCaptureViewed(captureContext);
   }, [open, missionId]);
@@ -74,7 +86,7 @@ export default function EmailMissionsModal({ userScoringId, signupSource = "save
     if (!missionId) return;
     const trimmedEmail = email.trim();
     if (!isValidEmail(trimmedEmail)) {
-      trackEmailCaptureFailed({ signupSource, errorType: "invalid_format" });
+      trackEmailCaptureFailed({ signupSource, errorType: "invalid_format", missionId, heartLocation });
       setError(INVALID_EMAIL_FORMAT_ERROR);
       return;
     }
@@ -105,7 +117,7 @@ export default function EmailMissionsModal({ userScoringId, signupSource = "save
       else if (entryPage) trackEmailMissionsSent({ hasAlertOptIn: false, entryPage });
       setSuccess(true);
     } catch {
-      trackEmailCaptureFailed({ signupSource, errorType: "api_error" });
+      trackEmailCaptureFailed({ signupSource, errorType: "api_error", missionId, heartLocation });
       setError("Une erreur est survenue. Merci de réessayer.");
     } finally {
       setLoading(false);

@@ -101,10 +101,20 @@ export const WARNINGS = {
     name: "Nombre de candidatures inhabituel",
     advice: "Le nombre de candidatures depuis vos widgets est inhabituel. Nous vous conseillons de vérifier votre tracking.",
   },
-  API_WARNING: {
+  API_FREQUENCE_WARNING: {
     emoji: <span aria-hidden="true">🚨</span>,
     name: "Irrégularité dans les appels API",
     advice: "Les appels à l’API présentent une irrégularité. Nous vous conseillons de vérifier votre intégration.",
+  },
+  API_ERROR_WARNING: {
+    emoji: <span aria-hidden="true">🚨</span>,
+    name: "Taux d’échec élevé dans les appels API",
+    advice: "Une part importante des appels à l’API échoue. Nous vous conseillons de vérifier votre intégration.",
+  },
+  WIDGET_IMPRESSION_WARNING: {
+    emoji: <span aria-hidden="true">🚨</span>,
+    name: "Baisse des impressions du widget",
+    advice: "Les impressions de votre widget sont en baisse. Nous vous conseillons de vérifier son intégration sur votre site.",
   },
   ATTRIBUTES_TRACKING_WARNING: {
     emoji: <span aria-hidden="true">🤔</span>,

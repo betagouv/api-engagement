@@ -277,9 +277,13 @@ models:
 
   - name: click_pde_attrs
     description: >
-      Extraction des attributs personnalisés portés par les clics de la Plateforme de
-      l'Engagement (Trouve Ta Mission), dérivés du JSON `custom_attributes` des `stat_event`
-      de type `click`. Une ligne par clic porteur d'un `user_scoring_id` ou d'un `origin_click_id`.
+      Extraction des attributs personnalisés portés par les clics de Trouve Ta Mission (TTM),
+      dérivés du JSON `custom_attributes` des `stat_event` de type `click`. Une ligne par clic
+      porteur d'un `user_scoring_id`, d'un `origin_click_id`, d'un `email_source` ou d'une campagne transactionnelle.
+      Rattrapage de l'historique : `--vars '{click_pde_attrs_backfill_since: "AAAA-MM-JJ"}'`
+      (mode incrémental, upsert sur `click_id`). Les consommateurs qui veulent le parcours quiz
+      filtrent `user_scoring_id is not null` : la seule présence d'une ligne ne veut pas dire
+      quiz.
     columns:
       - name: click_id
         description: Identifiant du clic (référence à `public."StatEvent"`).
@@ -296,3 +300,99 @@ models:
           des résultats du quiz ou d'un email.
       - name: origin_click_id
         description: Identifiant du dernier clic de campagne API transmis par TTM, avec ou sans session quiz.
+      - name: email_source
+        description: >
+          Source de la saisie d'adresse qui a déclenché l'e-mail des missions d'où vient le clic
+          (`signup_source` de `email_capture.submitted` : quiz, result_list, save_mission,
+          mission_detail…). Renseignée sur les clics `source = 'email'` depuis le 06/10/2026,
+          nulle sinon.
+        tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - quiz
+                  - result_list
+                  - save_mission
+                  - mission_detail
+                  - landing_page_reengagement_police_nationale
+                  - home_newsletter
+                  - missions_newsletter
+                  - cms_newsletter
+                  - chacun_pour_tous_newsletter
+                  - landing_accompagnateurs
+              config:
+                severity: warn
+      - name: utm_source
+        description: Source de l'email transactionnel (`brevo`).
+      - name: utm_medium
+        description: Canal de l'email transactionnel (`email`).
+      - name: utm_content
+        description: Marqueur des emails transactionnels (`transac`).
+      - name: utm_campaign
+        description: Clé du template de l'email transactionnel (`ttm_missions_listing` ou `ttm_mission_saved`).
+
+  - name: email_send_request
+    description: >
+      Journal des demandes d'envoi des e-mails transactionnels de Trouve Ta Mission (TTM)
+      (« Liste de missions », « Une mission »), journalisées par l'API depuis le 16/12/2026
+      (`stat_event` de type `print`, source `email`). Grain : une ligne par demande d'envoi.
+      Statut, gabarit, point de collecte et quiz d'origine sont enregistrés côté serveur,
+      visiteurs sans cookies compris. Incrémental sur `updated_at`, upsert sur
+      `stat_event_id`.
+    columns:
+      - name: stat_event_id
+        description: Identifiant `stat_event` de la demande d'envoi (clé d'origine).
+        tests:
+          - not_null
+          - unique
+      - name: created_at
+        description: Horodatage (UTC) de la demande d'envoi.
+        tests:
+          - not_null
+      - name: email_event
+        description: Événement journalisé (`send_request`).
+        tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - send_request
+              config:
+                severity: warn
+      - name: email_status
+        description: >
+          Issue de la demande : `sent` envoyé à Brevo, `failed` refusé par Brevo,
+          `skipped` aucune mission à envoyer.
+        tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - sent
+                  - failed
+                  - skipped
+              config:
+                severity: warn
+      - name: utm_campaign
+        description: >
+          Gabarit de l'e-mail : `ttm_missions_listing` (« Liste de missions ») ou
+          `ttm_mission_saved` (« Une mission »).
+        tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - ttm_missions_listing
+                  - ttm_mission_saved
+              config:
+                severity: warn
+      - name: email_source
+        description: >
+          Source de la saisie d'adresse qui a déclenché l'e-mail (`signup_source` de
+          `email_capture.submitted` : quiz, result_list, save_mission, mission_detail…).
+      - name: user_scoring_id
+        description: >
+          Quiz d'origine, nul pour un envoi sans quiz (cœur ou fiche mission hors
+          résultats).
+      - name: email_link
+        description: >
+          Zone de clic dans l'email transactionnel, hors UTM et non transmise à l'annonceur :
+          `carte-mission` ou `bouton-voir-mission` (mission gardée), `carte-mission-1` à `carte-mission-6`
+          (sélection de missions). Vide avant décembre 2026.

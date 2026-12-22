@@ -1,0 +1,91 @@
+{
+  "collectionName": "components_items_nav_links",
+  "info": {
+    "displayName": "Entrée de navigation",
+    "icon": "link"
+  },
+  "attributes": {
+    "label": {
+      "type": "string",
+      "required": true,
+      "maxLength": 40
+    },
+    "type": {
+      "type": "enumeration",
+      "enum": ["page", "article", "dispositif", "url"],
+      "description": "Nature de la cible. Vide si l'entrée déplie un sous-menu (elle n'a alors pas de lien propre)."
+    },
+    "page": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::page.page",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "type"
+            },
+            "page"
+          ]
+        }
+      }
+    },
+    "article": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::article.article",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "type"
+            },
+            "article"
+          ]
+        }
+      }
+    },
+    "dispositif": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::dispositif.dispositif",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "type"
+            },
+            "dispositif"
+          ]
+        }
+      }
+    },
+    "url": {
+      "type": "string",
+      "maxLength": 300,
+      "description": "Chemin du site (/quiz) ou adresse https://… Pour le type « url » uniquement.",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "type"
+            },
+            "url"
+          ]
+        }
+      }
+    },
+    "openInNewTab": {
+      "type": "boolean",
+      "default": false,
+      "description": "Ouvre le lien dans une nouvelle fenêtre (à réserver aux liens externes)."
+    },
+    "children": {
+      "type": "component",
+      "repeatable": true,
+      "component": "items.nav-sublink",
+      "max": 8,
+      "description": "Sous-menu : si renseigné, l'entrée n'a pas de lien propre."
+    }
+  }
+}

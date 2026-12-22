@@ -27,7 +27,7 @@ app.use(passport.initialize());
 
 app.use(
   OpenApiValidator.middleware({
-    apiSpec: path.join(process.cwd(), "docs/openapi.yaml"),
+    apiSpec: path.join(process.cwd(), "../docs/api/reference/openapi.yaml"),
     validateRequests: false,
     validateResponses: true,
     validateSecurity: false,

@@ -457,3 +457,79 @@ variable "cms_max_scale" {
   type    = number
   default = 1
 }
+
+# Metabase
+
+variable "enable_metabase" {
+  type        = bool
+  default     = false
+  description = "Deploy Metabase after its application database is restored or initialized and its secrets are configured."
+}
+
+variable "metabase_hostname" {
+  type        = string
+  default     = ""
+  description = "Custom HTTPS hostname for Metabase, without a scheme or path."
+}
+
+variable "metabase_image" {
+  type        = string
+  default     = ""
+  description = "Official Metabase image or registry mirror with an explicit release tag or SHA-256 digest."
+
+  validation {
+    condition     = var.metabase_image == "" || can(regex("(:v[0-9]+(\\.[0-9]+){2,3}|@sha256:[0-9a-f]{64})$", var.metabase_image))
+    error_message = "metabase_image must use a fixed release tag (for example v0.65.9) or a SHA-256 digest."
+  }
+}
+
+variable "metabase_cpu_limit" {
+  type        = number
+  default     = 2000
+  description = "CPU allocation per Metabase instance in milli-vCPU."
+}
+
+variable "metabase_memory_limit" {
+  type        = number
+  default     = 4096
+  description = "Memory allocation per Metabase instance in MB."
+}
+
+variable "metabase_min_scale" {
+  type        = number
+  default     = 1
+  description = "Minimum number of Metabase instances. Keep at least one running for scheduled alerts."
+}
+
+variable "metabase_max_scale" {
+  type        = number
+  default     = 1
+  description = "Maximum number of Metabase instances."
+}
+
+variable "enable_snu_redirect" {
+  type        = bool
+  description = "Déployer la fonction de redirection SNU dans le workspace production."
+  default     = false
+}
+
+variable "snu_redirect_urls" {
+  type = object({
+    www       = string
+    moncompte = string
+    admin     = string
+  })
+  description = "Destinations HTTPS des anciens sites SNU, requises si enable_snu_redirect est actif."
+  default     = null
+}
+
+variable "snu_redirect_domains" {
+  type        = set(string)
+  description = "Domaines SNU dont le CNAME pointe déjà vers la fonction de redirection."
+  default     = []
+
+  validation {
+    condition     = alltrue([for domain in var.snu_redirect_domains : contains(["www.snu.gouv.fr", "moncompte.snu.gouv.fr", "admin.snu.gouv.fr"], domain)])
+    error_message = "Seuls www.snu.gouv.fr, moncompte.snu.gouv.fr et admin.snu.gouv.fr peuvent être rattachés."
+  }
+}

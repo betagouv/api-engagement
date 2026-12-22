@@ -126,8 +126,80 @@ export const CMS_COMPONENT_EXAMPLES: { label: string; block: CmsBlock }[] = [
   {
     label: "Exemple",
     block: {
+      __component: "blocks.checklist",
+      title: "Est-ce que c'est ==pour moi== ?",
+      items: [
+        { label: "Tu as entre 16 et 25 ans", detail: "Jusqu'à 30 ans si tu es en situation de handicap." },
+        { label: "Pas besoin de diplôme ni d'expérience", detail: "Ta motivation suffit." },
+        { label: "Tu peux étudier ou travailler à côté", detail: null },
+      ],
+    },
+  },
+  {
+    label: "Exemple",
+    block: {
+      __component: "blocks.table",
+      caption: "Comparaison des dispositifs d'engagement",
+      columns: [
+        { label: "Ton rythme", icon: "time-line" },
+        { label: "Comment ça se passe", icon: "user-line" },
+        { label: "Ce que tu y gagnes", icon: "star-line" },
+      ],
+      rows: [
+        { label: "Bénévolat", sublabel: null, url: "/missions", icon: "heart-line", cells: "À ton rythme\nLibre, sans contrat\nAucune rémunération" },
+        { label: "Service Civique", sublabel: null, url: null, icon: "compass-3-line", cells: "6 à 12 mois\nContrat d'engagement\nIndemnité mensuelle" },
+        { label: "Réserves", sublabel: "(armées, police, gendarmerie)", url: null, icon: "shield-line", cells: "Quelques jours par an\nStatut réglementé\nSolde selon le corps" },
+      ],
+    },
+  },
+  {
+    label: "Exemple",
+    block: {
+      __component: "blocks.callout",
+      icon: "book",
+      text: [
+        {
+          type: "paragraph",
+          children: [
+            { type: "text", text: "Pendant ta mission, " },
+            { type: "text", text: "tu suis une formation civique et citoyenne", bold: true },
+            { type: "text", text: ", dont la formation aux premiers secours." },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    label: "Bouton vers le quiz (sans lien)",
+    block: {
+      __component: "blocks.cta-banner",
+      title: "Trouve la mission qui te correspond",
+      text: "Réponds à quelques questions et on te recommande des missions.",
+      ctaLabel: "Fais le test",
+      ctaUrl: null,
+    },
+  },
+  {
+    label: "Plusieurs citations (carrousel)",
+    block: {
+      __component: "blocks.quote",
+      quotes: [
+        { quote: "Cette expérience m'a permis de présenter un dossier plus solide et d'être retenu un an après.", author: "Alexandre, 19 ans", role: null, photo: null },
+        {
+          quote: "Je me suis engagée afin de lutter contre l'isolement chez les personnes âgées.",
+          author: "Noélie",
+          role: "Ancienne volontaire en mission intergénérationnelle",
+          photo: null,
+        },
+      ],
+    },
+  },
+  {
+    label: "Exemple",
+    block: {
       __component: "blocks.rich-text",
-      title: "Un titre de section",
+      title: "Un titre de section ==surligné==",
+      highlightColor: "vert",
       body: [
         {
           type: "paragraph",
@@ -170,6 +242,22 @@ export const CMS_COMPONENT_EXAMPLES: { label: string; block: CmsBlock }[] = [
       fillWithRandom: true,
       examples: true,
       background: "galet",
+    },
+  },
+  {
+    label: "Encart (pages dispositif)",
+    block: {
+      __component: "blocks.missions",
+      title: "Quelques missions de Service Civique",
+      description: null,
+      slots: [],
+      fillWithRandom: true,
+      examples: false,
+      background: "galet",
+      layout: "encart",
+      emailButton: false,
+      ctaLabel: "Voir toutes les missions de Service Civique",
+      ctaUrl: "/missions?dispositif=service_civique",
     },
   },
   {

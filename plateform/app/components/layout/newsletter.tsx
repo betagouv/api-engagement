@@ -1,5 +1,5 @@
 import type { NewsletterListChoice, NewsletterSignupSource } from "@engagement/dto";
-import { type SubmitEvent, useState } from "react";
+import { type SubmitEvent, useId, useState } from "react";
 
 import { subscribeNewsletter } from "~/services/newsletter";
 import { useQuizStore } from "~/stores/quiz";
@@ -31,6 +31,7 @@ export default function Newsletter({
   newsletterLists,
 }: NewsletterProps) {
   const distinctId = useQuizStore((s) => s.distinctId);
+  const id = useId();
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -75,19 +76,19 @@ export default function Newsletter({
                 ) : (
                   <form onSubmit={handleSubmit}>
                     <div className={`fr-input-group ${error ? "fr-input-group--error" : ""}`}>
-                      <label className="fr-label" htmlFor="newsletter-email">
+                      <label className="fr-label" htmlFor={`${id}-email`}>
                         Ton adresse e-mail (ex. : nom@domaine.fr)
                       </label>
                       <div className="fr-input-wrap fr-input-wrap--addon">
                         <input
-                          id="newsletter-email"
+                          id={`${id}-email`}
                           name="email"
                           type="email"
                           autoComplete="email"
                           required
                           aria-required="true"
                           aria-invalid={error ? true : undefined}
-                          aria-describedby={`newsletter-email-hint ${error ? "newsletter-email-messages" : ""}`}
+                          aria-describedby={`${id}-hint ${error ? `${id}-messages` : ""}`}
                           className="fr-input"
                           placeholder="Ton adresse e-mail (ex. : nom@domaine.fr)"
                         />
@@ -96,12 +97,12 @@ export default function Newsletter({
                         </button>
                       </div>
                       {error && (
-                        <div className="fr-messages-group" id="newsletter-email-messages" role="alert">
+                        <div className="fr-messages-group" id={`${id}-messages`} role="alert">
                           <p className="fr-message fr-message--error">{error}</p>
                         </div>
                       )}
                     </div>
-                    <p id="newsletter-email-hint" className="fr-hint-text">
+                    <p id={`${id}-hint`} className="fr-hint-text">
                       {hintText}
                     </p>
                   </form>

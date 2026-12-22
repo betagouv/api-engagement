@@ -63,11 +63,31 @@ describe("missionToOffer — Service Civique", () => {
     expect(profil.endsWith("<ul><li>Être motivé</li></ul>")).toBe(true);
   });
 
+  it("garde le contrat Stage pour le Service Civique et les autres dispositifs", () => {
+    expect(missionToOffer(scMission as MissionRecord, PUBLISHER_IDS.JOBIJOBA)!.Criteres.CritereContrat).toBe("Stage");
+    expect(missionToOffer({ ...scMission, publisherId: PUBLISHER_IDS.JEVEUXAIDER } as MissionRecord, PUBLISHER_IDS.JOBIJOBA)!.Criteres.CritereContrat).toBe("Stage");
+  });
+
   it("n'applique ni préfixe ni profil Service Civique aux autres dispositifs, et trace pour le diffuseur demandé", () => {
     const offer = missionToOffer({ ...scMission, publisherId: PUBLISHER_IDS.JEVEUXAIDER, title: "Maintenir un lien" } as MissionRecord, "jobijoba-id")!;
     expect(offer.Poste).toBe("Maintenir un lien");
     expect(offer.Profil).toBe("<ul><li>Être motivé</li></ul>");
     expect(offer.Url_Reponse).toBe("https://api/r/uuid-sc-1/jobijoba-id");
+  });
+
+  it.each([PUBLISHER_IDS.POLICE, PUBLISHER_IDS.GENDARMERIE, PUBLISHER_IDS.ROC])("Réserve %s : contrat CDD, sans préfixe ni profil Service Civique", (publisherId) => {
+    const offer = missionToOffer({ ...scMission, publisherId, type: "volontariat_reserve_operationnelle" } as MissionRecord, PUBLISHER_IDS.JOBIJOBA)!;
+    expect(offer.Criteres.CritereContrat).toBe("CDD");
+    expect(offer.Poste).toBe("Aider les personnes âgées");
+    expect(offer.Profil).toBe("<ul><li>Être motivé</li></ul>");
+  });
+
+  it("SPV : contrat CDD", () => {
+    expect(missionToOffer({ ...scMission, type: "volontariat_sapeurs_pompiers" } as MissionRecord, PUBLISHER_IDS.JOBIJOBA)!.Criteres.CritereContrat).toBe("CDD");
+  });
+
+  it.each(["volontariat_service_civique", "benevolat", null])("contrat Stage par défaut pour le type %s", (type) => {
+    expect(missionToOffer({ ...scMission, type } as MissionRecord, PUBLISHER_IDS.JOBIJOBA)!.Criteres.CritereContrat).toBe("Stage");
   });
 
   it("ignore une mission sans organisation, non localisable ou expirée", () => {

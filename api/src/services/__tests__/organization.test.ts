@@ -44,6 +44,7 @@ describe("organizationService searchText maintenance", () => {
   });
 
   it("sets searchText in bulkUpsertByRna for create and update payloads", async () => {
+    organizationCrud.findMany.mockResolvedValue([{ rna: "W123456789" }]);
     organizationCrud.upsert.mockResolvedValue({ id: "org-1" });
 
     await organizationService.bulkUpsertByRna(

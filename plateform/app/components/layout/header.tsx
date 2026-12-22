@@ -1,11 +1,30 @@
+import { useEffect, useId, useRef } from "react";
 import { Link } from "react-router";
 
 import TtmLogoSvg from "~/assets/svg/ttm-logo.svg";
+import MainNavigation from "~/components/layout/main-navigation";
+import { useNavigationVisible } from "~/hooks/useNavigationVisible";
 
 export const SERVICE_TITLE = "TrouveTaMission.gouv.fr";
 export const SERVICE_TAGLINE = "Tout l’engagement public à portée de clic";
 
 export default function Header() {
+  const { items, visible: hasNavigation } = useNavigationVisible();
+  const menuId = useId();
+  const burgerRef = useRef<HTMLButtonElement>(null);
+  // Lien d'évitement « Menu » : tant que le menu est replié derrière le burger (tablette, mobile), il l'ouvre au lieu de viser une cible masquée.
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      const link = event.target instanceof Element ? event.target.closest('a[href="#navigation"]') : null;
+      if (link && burgerRef.current?.offsetParent) {
+        event.preventDefault();
+        burgerRef.current.click();
+      }
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
+
   // Retour SIG : même header sur toutes les pages, quiz compris, en mobile comme en desktop.
   // Le DSFR passe le nom du service sous le bloc marque en mobile. Les liens « Retour » vivent dans les pages.
   return (
@@ -23,8 +42,24 @@ export default function Header() {
                   </p>
                 </div>
                 <div className="fr-header__operator">
-                  <img src={TtmLogoSvg} alt="TrouveTaMission.gouv.fr" width={149} height={78} className="h-auto w-24 lg:w-38" />
+                  <img src={TtmLogoSvg} alt="TrouveTaMission.gouv.fr" width={626} height={316} className="h-auto w-24 lg:w-38" />
                 </div>
+                {hasNavigation && (
+                  <div className="fr-header__navbar">
+                    <button
+                      ref={burgerRef}
+                      type="button"
+                      className="fr-btn--menu fr-btn"
+                      id={`${menuId}-burger`}
+                      data-fr-opened="false"
+                      aria-controls={menuId}
+                      aria-haspopup="menu"
+                      title="Menu"
+                    >
+                      Menu
+                    </button>
+                  </div>
+                )}
               </div>
               <div className="fr-header__service">
                 <Link to="/" title={`Accueil — ${SERVICE_TITLE}`}>
@@ -36,6 +71,16 @@ export default function Header() {
           </div>
         </div>
       </div>
+      {hasNavigation && (
+        <div id={menuId} className="fr-header__menu fr-modal" aria-labelledby={`${menuId}-burger`}>
+          <div className="fr-container">
+            <button type="button" className="fr-btn--close fr-btn" aria-controls={menuId} title="Fermer">
+              Fermer
+            </button>
+            <MainNavigation items={items} />
+          </div>
+        </div>
+      )}
     </header>
   );
 }

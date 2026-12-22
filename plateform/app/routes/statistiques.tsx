@@ -9,10 +9,14 @@ import { TAXONOMY } from "@engagement/taxonomy";
 import { STATS_REGIONS } from "~/config/public-stats";
 import { loadPublicStats } from "~/services/public-stats";
 import { parseTerritory, sortDepartments } from "~/utils/public-stats";
+import { pageMeta } from "~/utils/seo";
 import type { Route } from "./+types/statistiques";
 
-export function meta(): Route.MetaDescriptors {
-  return [{ title: "Statistiques — TrouveTaMission.gouv.fr" }];
+export function meta({ location }: Route.MetaArgs): Route.MetaDescriptors {
+  return pageMeta(location, {
+    title: "Statistiques — TrouveTaMission.gouv.fr",
+    description: "Les chiffres publics de TrouveTaMission.gouv.fr, pour toute la France et par territoire.",
+  });
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -57,7 +61,14 @@ export default function Statistiques({ loaderData }: Route.ComponentProps) {
             Territoire
             <span className="fr-hint-text">Département ou région indiqué par le jeune dans le quiz</span>
           </label>
-          <select className="fr-select" key={territory} id="stats-territoire" name="territoire" defaultValue={territory ?? ""} onChange={(e) => e.currentTarget.form?.requestSubmit()}>
+          <select
+            className="fr-select"
+            key={territory}
+            id="stats-territoire"
+            name="territoire"
+            defaultValue={territory ?? ""}
+            onChange={(e) => e.currentTarget.form?.requestSubmit()}
+          >
             <option value="">Toute la France</option>
             <optgroup label="Régions">
               {REGION_OPTIONS.map(([code, label]) => (

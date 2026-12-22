@@ -1,6 +1,6 @@
 // Liens d'évitement DSFR (RGAA 12.7). Doit rester le premier élément focusable du <body>.
-// Pas de lien « Menu » : le site n'a pas de menu de navigation à cibler.
-export default function SkipLinks() {
+// Le lien « Menu » n'existe que si la navigation est affichée (sinon il n'aurait pas de cible).
+export default function SkipLinks({ hasMenu = false }: { hasMenu?: boolean }) {
   return (
     <div className="fr-skiplinks">
       <nav className="fr-container" role="navigation" aria-label="Accès rapide">
@@ -10,6 +10,13 @@ export default function SkipLinks() {
               Contenu
             </a>
           </li>
+          {hasMenu && (
+            <li>
+              <a className="fr-link" href="#navigation">
+                Menu
+              </a>
+            </li>
+          )}
           <li>
             <a className="fr-link" href="#footer">
               Pied de page

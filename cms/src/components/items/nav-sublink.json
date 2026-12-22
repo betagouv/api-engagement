@@ -1,0 +1,84 @@
+{
+  "collectionName": "components_items_nav_sublinks",
+  "info": {
+    "displayName": "Sous-entrée de navigation",
+    "icon": "link"
+  },
+  "attributes": {
+    "label": {
+      "type": "string",
+      "required": true,
+      "maxLength": 60
+    },
+    "type": {
+      "type": "enumeration",
+      "enum": ["page", "article", "dispositif", "url"],
+      "required": true
+    },
+    "page": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::page.page",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "type"
+            },
+            "page"
+          ]
+        }
+      }
+    },
+    "article": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::article.article",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "type"
+            },
+            "article"
+          ]
+        }
+      }
+    },
+    "dispositif": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::dispositif.dispositif",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "type"
+            },
+            "dispositif"
+          ]
+        }
+      }
+    },
+    "url": {
+      "type": "string",
+      "maxLength": 300,
+      "description": "Chemin du site (/dispositifs) ou adresse https://… Pour le type « url » uniquement.",
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "type"
+            },
+            "url"
+          ]
+        }
+      }
+    },
+    "openInNewTab": {
+      "type": "boolean",
+      "default": false,
+      "description": "Ouvre le lien dans une nouvelle fenêtre (à réserver aux liens externes)."
+    }
+  }
+}

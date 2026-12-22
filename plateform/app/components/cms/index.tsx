@@ -1,8 +1,9 @@
 import type { MissionBrowse, MissionDetailResponse, NewsletterListChoice } from "@engagement/dto";
+import { Link } from "react-router";
 
 import Histoires from "~/components/landings/defis-engagement/histoires";
 import Etapes from "~/components/landings/etapes";
-import Hero from "~/components/landings/hero";
+import Hero, { HERO_IMAGE_CLASS, HERO_MIN_HEIGHT } from "~/components/landings/hero";
 import LocationFilter, { type Location } from "~/components/landings/location-filter";
 import Missions from "~/components/landings/missions";
 import Newsletter from "~/components/layout/newsletter";
@@ -10,6 +11,7 @@ import { CMS_PARTNERS } from "~/config/cms-partners";
 import Partners from "~/components/layout/partners";
 import MissionsBrowser from "~/components/missions/missions-browser";
 import { getLandingMissionsConfig } from "~/utils/landing-missions";
+import Pictogram from "~/components/ui/pictogram";
 import Accordion from "./accordion";
 import Benefits from "./benefits";
 import Cards from "./cards";
@@ -17,27 +19,32 @@ import Faq from "./faq";
 import HeroActions, { HeroButton } from "./hero-actions";
 import InlineText from "./inline-text";
 import MissionDetail from "./mission-detail";
+import Quotes from "./quotes";
 import RichText from "./rich-text";
 import Stories from "./stories";
+import Table from "./table";
 import Testimonials from "./testimonials";
-import type { CtaSection, LandingCta, LandingName, QuizEntrySection } from "~/services/tracking/types";
+import type { CtaSection, LandingCta, LandingName, MissionListOrder, QuizEntrySection } from "~/services/tracking/types";
 import type { CmsBlock } from "~/types/cms";
+import type { CarouselMission } from "~/utils/cms-missions";
 
 import { PICTOGRAMS } from "./pictograms";
 
 const HIGHLIGHT_GREEN = "bg-[#9ef9be] dark:bg-transparent";
 const HIGHLIGHT_YELLOW = "bg-yellow-tournesol-925 dark:bg-transparent";
+// Couleur de surlignage choisie dans le bloc (jaune par défaut).
+const HIGHLIGHTS = { jaune: HIGHLIGHT_YELLOW, vert: HIGHLIGHT_GREEN } as const;
 const BACKGROUNDS = { creme: "bg-brown-cafe-creme-975", galet: "bg-beige-gris-galet-975" } as const;
 
 // Page de résultats chargée par le loader pour le bloc « Liste de missions filtrable ».
-export type CmsBrowserResults = { missions: MissionBrowse[]; total: number; page: number };
+export type CmsBrowserResults = { missions: MissionBrowse[]; total: number; page: number; order: MissionListOrder };
 
 // Contexte partagé par les blocs : nom de la page (tracking), chemin de retour depuis une fiche mission, missions
 // chargées par le loader (par index de bloc), CTA.
 export type CmsBlocksContext = {
   landing: LandingName;
   path: string;
-  missionsByBlock: Record<number, MissionBrowse[]>;
+  missionsByBlock: Record<number, CarouselMission[]>;
   missionDetailsByBlock: Record<number, MissionDetailResponse>;
   browsersByBlock: Record<number, CmsBrowserResults>;
   // La page contient une liste de missions filtrable (le hero affiche alors la recherche par localisation).
@@ -65,6 +72,7 @@ function Block({ block, index, context }: { block: CmsBlock; index: number; cont
     case "blocks.hero": {
       const { image } = block;
       const mobileImage = block.imageMobile ?? image;
+      const tabletImage = block.imageTablette;
       const primary = block.primaryLabel && block.primaryUrl ? { label: block.primaryLabel, url: block.primaryUrl } : null;
       const secondary = block.secondaryLabel && block.secondaryUrl ? { label: block.secondaryLabel, url: block.secondaryUrl } : null;
       // Sans pastille ni bouton renseigné : hero historique avec le seul bouton quiz, sauf au-dessus d'une liste de
@@ -73,12 +81,14 @@ function Block({ block, index, context }: { block: CmsBlock; index: number; cont
       const { searchDispositif } = block;
       const withActions = !searchDispositif && (block.tags.length > 0 || primary || secondary);
       const withQuiz = !searchDispositif && !withActions && !context.hasMissionsBrowser;
+      // Recherche par localisation au-dessus d'une liste filtrable : dans le hero sur mobile, sous le hero sur tablette
+      // (maquette), dans la colonne de filtres sur desktop.
+      const browserSearch = !searchDispositif && context.hasMissionsBrowser;
       const hero = (
         <Hero
           badge={block.badge ?? undefined}
           kicker={block.kicker ?? undefined}
           title={block.title}
-          titleClassName="lg:text-[72px]! lg:leading-20!"
           description={<InlineText text={block.description} />}
           hint={withQuiz ? (block.hint ?? undefined) : undefined}
           onStartQuiz={withQuiz ? () => context.onStartQuiz("hero") : undefined}
@@ -103,15 +113,17 @@ function Block({ block, index, context }: { block: CmsBlock; index: number; cont
                   className="mb-16 max-w-149 max-lg:hidden"
                 />
               )}
-              {!searchDispositif && context.hasMissionsBrowser && <LocationFilter id="hero-localisation" className="mb-8 lg:hidden" />}
+              {browserSearch && <LocationFilter id="hero-localisation" className="mb-8 md:hidden" />}
             </>
           }
-          className={`${BACKGROUNDS[block.background ?? "creme"]} ${searchDispositif ? "overflow-visible! rounded-none! md:max-lg:pb-14" : ""} ${image ? "md:min-h-130 lg:min-h-187" : "pb-8 md:pb-11"}`}
+          className={`${BACKGROUNDS[block.background ?? "creme"]} ${searchDispositif ? "overflow-visible! rounded-none! md:max-lg:pb-14" : ""} ${image ? HERO_MIN_HEIGHT : "pb-8 md:pb-11"}`}
         >
           {/* Visuel du CMS : sous le texte, en pleine largeur et collé au bas du hero sur mobile (image mobile si
               renseignée), calé en bas à droite à partir de la tablette (48em, point de rupture `md` du DSFR). */}
           {image && (
             <picture>
+              <source media="(min-width: 62em)" srcSet={image.url} width={image.width ?? undefined} height={image.height ?? undefined} />
+              {tabletImage && <source media="(min-width: 48em)" srcSet={tabletImage.url} width={tabletImage.width ?? undefined} height={tabletImage.height ?? undefined} />}
               <source media="(min-width: 48em)" srcSet={image.url} width={image.width ?? undefined} height={image.height ?? undefined} />
               <img
                 src={mobileImage?.url}
@@ -119,12 +131,22 @@ function Block({ block, index, context }: { block: CmsBlock; index: number; cont
                 fetchPriority="high"
                 width={mobileImage?.width ?? undefined}
                 height={mobileImage?.height ?? undefined}
-                className="mt-8 block h-auto w-full md:absolute md:right-0 md:bottom-0 md:mt-0 md:w-[46%] lg:w-[56%] lg:max-w-[812px]"
+                className={HERO_IMAGE_CLASS}
               />
             </picture>
           )}
         </Hero>
       );
+      if (browserSearch) {
+        return (
+          <div>
+            {hero}
+            <div className="fr-container mt-8 max-md:hidden lg:hidden">
+              <LocationFilter id="hero-localisation-tablette" />
+            </div>
+          </div>
+        );
+      }
       if (!searchDispositif) return hero;
       // Recherche par adresse : sous le texte sur desktop ; sur mobile et tablette, sous le visuel, à cheval sur le bas
       // du hero (cf. maquette). Deux instances, une seule affichée selon la largeur.
@@ -149,10 +171,76 @@ function Block({ block, index, context }: { block: CmsBlock; index: number; cont
     case "blocks.rich-text":
       return (
         <section className="fr-container max-w-3xl">
-          {block.title && <h2>{block.title}</h2>}
-          <RichText nodes={block.body} />
+          {block.title && (
+            <h2>
+              <InlineText text={block.title} highlightClassName={HIGHLIGHTS[block.highlightColor ?? "jaune"]} />
+            </h2>
+          )}
+          <RichText nodes={block.body} highlightClassName={HIGHLIGHTS[block.highlightColor ?? "jaune"]} />
         </section>
       );
+    case "blocks.checklist":
+      return (
+        <section className="fr-container max-w-3xl">
+          <h2 className="mb-5!">
+            <InlineText text={block.title} highlightClassName={HIGHLIGHTS[block.highlightColor ?? "jaune"]} />
+          </h2>
+          <ul className="fr-raw-list flex flex-col gap-5">
+            {block.items.map((item) => (
+              <li key={item.label} className="flex items-start gap-3">
+                <span className="fr-icon-success-fill shrink-0 text-blue-france-sun" aria-hidden="true" />
+                <div>
+                  <p className="mb-0! text-lg leading-7 font-medium">{item.label}</p>
+                  {item.detail && <p className="fr-text--sm mb-0! text-mention-grey">{item.detail}</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
+    case "blocks.table":
+      return <Table caption={block.caption} columns={block.columns} rows={block.rows} />;
+    case "blocks.callout":
+      return (
+        <aside className="fr-container">
+          <div className="flex items-start gap-6 border border-blue-france-950 px-6 py-8 text-title-grey dark:border-[#4a4a7d]">
+            <Pictogram src={PICTOGRAMS[block.icon]} className="size-15 shrink-0" />
+            <div className="[&_p]:text-lg! [&_p]:leading-7! [&_p:last-child]:mb-0!">
+              <RichText nodes={block.text} />
+            </div>
+          </div>
+        </aside>
+      );
+    case "blocks.quote":
+      return <Quotes quotes={block.quotes} layout={block.layout} icon={block.icon ? PICTOGRAMS[block.icon] : undefined} />;
+    case "blocks.cta-banner": {
+      const custom = block.ctaUrl ? context.missionsCta("cta_banner", { label: block.ctaLabel, url: block.ctaUrl }) : null;
+      return (
+        <section className="fr-container">
+          <div className="flex flex-col items-start gap-4 bg-blue-france-975 p-4 md:flex-row md:items-center md:px-10 md:py-8">
+            <div className="flex-1">
+              {/* Hors sommaire de la page : c'est un appel à l'action, pas une section. */}
+              <h2 className="fr-h6 mb-1!" data-toc="false">
+                {block.title}
+              </h2>
+              {block.text && <p className="fr-text--sm mb-0! text-default-grey">{block.text}</p>}
+            </div>
+            {/* Sans lien : le quiz (vrai lien, navigation sans JavaScript ; `onStartQuiz` réinitialise le quiz et trace le clic). */}
+            <Link
+              to={custom?.to ?? "/quiz/age"}
+              onClick={(event) => {
+                if (custom) return custom.onClick();
+                event.preventDefault();
+                context.onStartQuiz("cta_banner");
+              }}
+              className="fr-btn fr-btn--lg w-full! justify-center md:w-auto!"
+            >
+              {block.ctaLabel}
+            </Link>
+          </div>
+        </section>
+      );
+    }
     case "blocks.image":
       // Sans texte alternatif renseigné dans la médiathèque, l'image est décorative.
       return (
@@ -176,15 +264,24 @@ function Block({ block, index, context }: { block: CmsBlock; index: number; cont
           title={<InlineText text={block.title} highlightClassName={HIGHLIGHT_GREEN} />}
           description={block.description}
           landing={context.landing}
+          blockIndex={index}
           backTo={context.path}
           examples={block.examples}
           className={block.background === "creme" ? BACKGROUNDS.creme : undefined}
+          encart={block.layout === "encart"}
+          emailButton={block.emailButton !== false}
         />
       );
     case "blocks.etapes":
       return (
         <Etapes
-          etapes={block.items.map((item) => ({ ...item, icon: PICTOGRAMS[item.icon] }))}
+          description={block.description ?? undefined}
+          etapes={block.items.map((item) => ({
+            icon: PICTOGRAMS[item.icon],
+            title: item.title,
+            description: item.description,
+            link: item.linkLabel && item.linkUrl ? { label: item.linkLabel, url: item.linkUrl } : undefined,
+          }))}
           onStartQuiz={() => context.onStartQuiz("etapes")}
           ctaLabel={context.ctaLabel ?? undefined}
           cta={block.ctaLabel && block.ctaUrl ? <HeroButton link={{ label: block.ctaLabel, url: block.ctaUrl }} className="fr-btn--secondary fr-btn--lg" /> : undefined}
@@ -236,6 +333,7 @@ function Block({ block, index, context }: { block: CmsBlock; index: number; cont
       return (
         <Accordion
           title={<InlineText text={block.title} highlightClassName={HIGHLIGHT_YELLOW} />}
+          left={block.align === "gauche"}
           questions={block.questions}
           linkLabel={block.linkLabel}
           linkUrl={block.linkUrl}
@@ -274,6 +372,8 @@ function Block({ block, index, context }: { block: CmsBlock; index: number; cont
           missions={results.missions}
           total={results.total}
           page={results.page}
+          listOrder={results.order}
+          blockIndex={index}
           filters={filters}
           include={include}
           alertCard={alertCard}

@@ -37,22 +37,20 @@ const logContactInDev = (params: CreateOrUpdateContactParams, body: ContactBody)
   console.log(`---- BREVO CONTACT ----`);
 };
 
-// Une réponse d'erreur Brevo est un objet, pas une Error : sans conversion, l'issue Sentry s'intitule seulement « captureException ».
-const captureContactError = (error: unknown, body: ContactBody) => {
-  const brevoCode = typeof error === "object" && error !== null && "code" in error ? String(error.code) : "unknown_error";
+// On garde le code et le statut Brevo sans joindre la réponse brute, qui peut contenir l'adresse du contact.
+const captureContactError = (error: unknown, status?: number) => {
+  const code = typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
+  const brevoCode = typeof code === "string" && /^[a-z0-9_]+$/i.test(code) ? code : "unknown_error";
   const reportedError = error instanceof Error ? error : new Error(`Brevo contact request failed: ${brevoCode}`);
-  captureException(reportedError, {
-    extra: {
-      ...body,
-      email: redactEmail(),
-      brevoResponse: error,
-    },
-  });
+  captureException(reportedError, status === undefined ? undefined : { extra: { status } });
 };
 
 // Crée le contact avec ses attributs d'origine. S'il existe déjà, on met seulement à jour ses listes et
 // ses attributs courants : un upsert Brevo écraserait SIGNUP_SOURCE avec la source de la dernière inscription.
-export const createOrUpdateContact = async (params: CreateOrUpdateContactParams): Promise<{ ok: boolean; data?: any }> => {
+export const createOrUpdateContact = async (
+  params: CreateOrUpdateContactParams,
+  signal?: AbortSignal
+): Promise<{ ok: boolean; data?: unknown; status?: number }> => {
   const createBody = buildCreateContactBody(params);
 
   try {
@@ -61,24 +59,24 @@ export const createOrUpdateContact = async (params: CreateOrUpdateContactParams)
       return { ok: true, data: { dev: true } };
     }
 
-    const createRes = await requestBrevoApi("/contacts", createBody);
+    const createRes = await requestBrevoApi<{ code?: string }>("/contacts", createBody, "POST", signal);
     if (createRes.ok) {
       return { ok: true, data: createRes.data };
     }
     if (createRes.data?.code !== BREVO_DUPLICATE_CONTACT_CODE) {
-      captureContactError(createRes.data, createBody);
-      return { ok: false, data: createRes.data };
+      captureContactError(createRes.data, createRes.status);
+      return { ok: false, data: createRes.data, status: createRes.status };
     }
 
     const { listIds, attributes } = buildContactBody(params);
-    const updateRes = await requestBrevoApi(`/contacts/${encodeURIComponent(params.email)}`, { listIds, attributes }, "PUT");
+    const updateRes = await requestBrevoApi<unknown>(`/contacts/${encodeURIComponent(params.email)}`, { listIds, attributes }, "PUT", signal);
     if (!updateRes.ok) {
-      captureContactError(updateRes.data, createBody);
-      return { ok: false, data: updateRes.data };
+      captureContactError(updateRes.data, updateRes.status);
+      return { ok: false, data: updateRes.data, status: updateRes.status };
     }
     return { ok: true, data: updateRes.data };
   } catch (error) {
-    captureContactError(error, createBody);
+    captureContactError(error);
     return { ok: false };
   }
 };

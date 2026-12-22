@@ -32,6 +32,7 @@ jobs:
           filters: |
             api:
               - 'api/**'
+              - 'docs/api/reference/**'
               - 'packages/**'
             app:
               - 'app/**'

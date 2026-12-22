@@ -1,0 +1,60 @@
+{
+  "kind": "singleType",
+  "collectionName": "dispositifs_pages",
+  "info": {
+    "singularName": "dispositifs-page",
+    "pluralName": "dispositifs-pages",
+    "displayName": "Page Dispositifs",
+    "description": "Textes de la liste /dispositifs. Les cartes viennent des dispositifs publiés, dans leur ordre."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true,
+      "maxLength": 120,
+      "description": "Titre de niveau 1 de la page."
+    },
+    "subtitle": {
+      "type": "text",
+      "required": true,
+      "maxLength": 300,
+      "description": "Texte sous le titre. Texte brut."
+    },
+    "quizTitle": {
+      "type": "string",
+      "required": true,
+      "maxLength": 80,
+      "description": "Titre de la tuile vers le quiz, après les cartes (ex. : Besoin d'un coup de pouce pour choisir ?)."
+    },
+    "quizText": {
+      "type": "text",
+      "required": true,
+      "maxLength": 300,
+      "description": "Texte de la tuile vers le quiz. Texte brut."
+    },
+    "quizCtaLabel": {
+      "type": "string",
+      "required": true,
+      "maxLength": 40,
+      "description": "Libellé du bouton de la tuile (ex. : Trouver ma mission)."
+    },
+    "seoTitle": {
+      "type": "string",
+      "description": "Par défaut, le titre de la page."
+    },
+    "seoDescription": {
+      "type": "text",
+      "description": "Par défaut, le texte sous le titre."
+    },
+    "ogTitle": {
+      "type": "string"
+    },
+    "ogDescription": {
+      "type": "text"
+    }
+  }
+}

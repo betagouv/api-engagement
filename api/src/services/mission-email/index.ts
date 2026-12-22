@@ -1,10 +1,16 @@
+import { randomUUID } from "node:crypto";
+
 import { API_URL, PLATEFORM_URL } from "@/config";
+import { captureException } from "@/error";
 import { missionMatchingResultRepository } from "@/repositories/mission-matching-result";
 import { userScoringRepository } from "@/repositories/user-scoring";
-import { sendTemplate, subscribeToNewsletter, TEMPLATE_IDS } from "@/services/brevo";
+import { asyncTaskBus } from "@/services/async-task";
+import { sendTemplate, TEMPLATE_IDS } from "@/services/brevo";
+import { buildNewsletterContactParams } from "@/services/brevo/newsletter";
 import { CURRENT_MATCHING_ENGINE_VERSION, MATCHING_ENGINE_VERSIONS } from "@/services/matching-engine/config";
 import type { MissionMatchingResultItem } from "@/services/matching-engine/types";
 import { missionService } from "@/services/mission";
+import { statEventService } from "@/services/stat-event";
 import {
   buildMissionBrowseTags,
   buildMissionMatchTags,
@@ -17,6 +23,16 @@ import {
 import { getMissionCardTag, TAXONOMY } from "@engagement/taxonomy";
 
 import { buildAnswersContentHtml, buildListMissionCardsParams, buildSavedMissionContentHtml, type MissionContent } from "./mission-content";
+import {
+  addMissionEmailTracking,
+  getMissionEmailUtms,
+  MISSION_BUTTON_LINK,
+  MISSION_CARD_LINK,
+  MISSIONS_LISTING_CAMPAIGN,
+  SINGLE_MISSION_CAMPAIGN,
+  type MissionEmailCampaign,
+  type MissionEmailLink,
+} from "./tracking";
 
 const USER_SCORING_EMAIL_MISSION_LIMIT = 6;
 
@@ -78,14 +94,9 @@ const buildMissionEmailUrl = (missionId: string, publisherId: string, userScorin
 
 // Lien « voir mes résultats » : les UTM sont repris par le tracking de la plateforme (PostHog), ce qui mesure les clics depuis l'email.
 // Sans scoring (envoi d'une mission depuis une landing), on renvoie vers la liste des missions.
-const buildResultsUrl = (userScoringId: string | undefined, signupSource?: SignupSource) => {
+const buildResultsUrl = (userScoringId: string | undefined, campaign: MissionEmailCampaign) => {
   const url = new URL(userScoringId ? `/results/${userScoringId}` : "/missions", PLATEFORM_URL);
-  if (signupSource) {
-    url.searchParams.set("utm_source", "brevo");
-    url.searchParams.set("utm_medium", "email");
-    url.searchParams.set("utm_campaign", `${signupSource}_missions`);
-  }
-  return url.toString();
+  return addMissionEmailTracking(url, campaign);
 };
 
 const toMissionCardInfo = (mission: EmailMission): MissionCardInfo => ({
@@ -204,6 +215,38 @@ export const getMissionEmailSkipReason = (missionIds?: string[]): MissionEmailSk
   return missionIds?.length ? MISSION_EMAIL_SKIP_REASONS.MISSION_NOT_FOUND : MISSION_EMAIL_SKIP_REASONS.NO_MATCHING_RESULT;
 };
 
+// Le rattachement au quiz est enregistré côté serveur, indépendamment du consentement au tracking web.
+const recordEmailRequest = async (input: SendMissionEmailRequest, campaign: MissionEmailCampaign, createdAt: Date, status: "sent" | "failed" | "skipped") => {
+  try {
+    await statEventService.createStatEvent({
+      _id: randomUUID(),
+      type: "print",
+      source: "email",
+      sourceId: "",
+      sourceName: "email",
+      origin: "",
+      referer: "",
+      userAgent: "",
+      host: "",
+      createdAt,
+      fromPublisherId: input.publisherId,
+      toPublisherId: input.publisherId,
+      isBot: false,
+      isHuman: false,
+      status: undefined,
+      customAttributes: {
+        ...getMissionEmailUtms(campaign),
+        email_event: "send_request",
+        email_status: status,
+        ...(input.userScoringId ? { user_scoring_id: input.userScoringId } : {}),
+        ...(input.signupSource ? { email_source: input.signupSource } : {}),
+      },
+    });
+  } catch (error) {
+    captureException(error);
+  }
+};
+
 export const sendMissionEmail = async (input: SendMissionEmailRequest): Promise<SendMissionEmailResult> => {
   let missionAlertEnabled = false;
   if (input.userScoringId) {
@@ -221,7 +264,7 @@ export const sendMissionEmail = async (input: SendMissionEmailRequest): Promise<
   // Inscription Brevo depuis le quiz (scoring) ou depuis un point d'entrée identifié, même sans scoring
   // (ex. cœur d'une carte sur une landing).
   if (input.userScoringId || input.signupSource) {
-    const contactResult = await subscribeToNewsletter({
+    const contact = buildNewsletterContactParams({
       email: input.email,
       publisherId: input.publisherId,
       distinctId: input.distinctId,
@@ -230,17 +273,25 @@ export const sendMissionEmail = async (input: SendMissionEmailRequest): Promise<
       signupSource: input.signupSource,
     });
 
-    // Brevo en panne (brevo_failed) : l'inscription est perdue, déjà remontée dans Sentry, mais l'email part quand même.
-    if (!contactResult.ok && contactResult.reason === "publisher_not_allowed") {
+    if (!contact) {
       return { status: "failed" };
     }
+    try {
+      await asyncTaskBus.publish({ type: "brevo.contact-sync", payload: contact });
+    } catch {
+      // Le bus journalise l'échec de publication ; l'envoi transactionnel peut continuer.
+    }
   }
+
+  const singleMission = input.missionIds?.length === 1;
+  const campaign = singleMission ? SINGLE_MISSION_CAMPAIGN : MISSIONS_LISTING_CAMPAIGN;
+  const requestedAt = new Date();
 
   // Sans scoring (envoi depuis une landing), pas de réponses à rappeler, de ville ni de tags de matching.
   const emailContext = input.userScoringId ? await userScoringRepository.findEmailContext(input.userScoringId) : null;
   const scoringValues = emailContext?.values ?? [];
 
-  const missions = await buildMissionEmailParams({
+  const missionItems = await buildMissionEmailParams({
     publisherId: input.publisherId,
     userScoringId: input.userScoringId,
     missionIds: input.missionIds,
@@ -248,26 +299,36 @@ export const sendMissionEmail = async (input: SendMissionEmailRequest): Promise<
     userValueKeys: new Set(scoringValues.map((value) => `${value.taxonomyKey}.${value.valueKey}`)),
   });
 
-  if (!missions) {
+  if (!missionItems) {
+    await recordEmailRequest(input, campaign, requestedAt, "skipped");
     return { status: "skipped", reason: getMissionEmailSkipReason(input.missionIds) };
   }
 
-  // Une seule mission demandée (cœur d'une carte, fiche mission) : grande carte, et le CTA « Découvrir la mission »
-  // du template pointe vers la mission. Sinon : la sélection de résultats en grille.
-  if (input.missionIds?.length === 1) {
-    const [mission] = missions;
+  // Une seule mission demandée (cœur d'une carte, fiche mission) : grande carte, dont l'encadré et le bouton
+  // « Voir la mission » pointent vers la mission avec un email_link distinct. Sinon : la sélection de résultats en grille.
+  if (singleMission) {
+    const [missionItem] = missionItems;
+    const mission = { ...missionItem, url: addMissionEmailTracking(new URL(missionItem.url), campaign, MISSION_CARD_LINK) };
+    const missionButtonUrl = addMissionEmailTracking(new URL(missionItem.url), campaign, MISSION_BUTTON_LINK);
     const savedResult = await sendTemplate(TEMPLATE_IDS.TTM_MISSION_SAVED, {
       emailTo: [input.email],
       params: {
-        contentHtml: buildSavedMissionContentHtml(mission),
-        missionUrl: mission.url,
+        contentHtml: buildSavedMissionContentHtml(mission, missionButtonUrl),
+        missionUrl: missionButtonUrl,
         missionTitle: mission.title,
         publisherName: mission.publisherName,
       },
       tags: ["mission-saved"],
     });
+    await recordEmailRequest(input, campaign, requestedAt, savedResult.ok ? "sent" : "failed");
     return savedResult.ok ? { status: "sent" } : { status: "failed" };
   }
+
+  // Chaque carte porte son numéro (carte-mission-1 à carte-mission-6) pour distinguer les clics selon la position.
+  const missions = missionItems.map((mission, index) => ({
+    ...mission,
+    url: addMissionEmailTracking(new URL(mission.url), campaign, `carte-mission-${index + 1}` as MissionEmailLink),
+  }));
 
   // Les réponses neutres (« peu importe », « une cause qui me tient à cœur »…) ne sont pas enregistrées : elles ne sont pas rappelées.
   const answers = buildQuizAnswers(emailContext?.geo?.address ?? null, scoringValues);
@@ -278,14 +339,10 @@ export const sendMissionEmail = async (input: SendMissionEmailRequest): Promise<
       answersHtml: buildAnswersContentHtml(answers),
       city: emailContext?.geo?.city ?? "",
       missionCount: missions.length,
-      resultUrl: buildResultsUrl(input.userScoringId, input.signupSource),
+      resultUrl: buildResultsUrl(input.userScoringId, campaign),
     },
     tags: ["user-scoring", "mission-matching-results"],
   });
-
-  if (!emailResult.ok) {
-    return { status: "failed" };
-  }
-
-  return { status: "sent" };
+  await recordEmailRequest(input, campaign, requestedAt, emailResult.ok ? "sent" : "failed");
+  return { status: emailResult.ok ? "sent" : "failed" };
 };

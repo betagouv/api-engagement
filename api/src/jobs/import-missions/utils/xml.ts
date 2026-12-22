@@ -1,19 +1,19 @@
 import { XMLParser } from "fast-xml-parser";
 
 import { captureException } from "@/error";
-import type { PublisherRecord } from "@/types/publisher";
 import { MissionXML } from "@/jobs/import-missions/types";
+import type { PublisherRecord } from "@/types/publisher";
 import { safeFetch, UnsafeFetchUrlError } from "@/utils/safe-fetch";
 
-export const fetchXML = async (publisher: PublisherRecord): Promise<{ ok: boolean; data: string; error?: string; status?: number }> => {
+export const fetchXML = async (publisher: PublisherRecord, feedPassword?: string | null): Promise<{ ok: boolean; data: string; error?: string; status?: number }> => {
   try {
     if (!publisher.feed) {
       return { ok: false, data: "", error: "No feed", status: 400 };
     }
     const headers = new Headers();
 
-    if (publisher.feedUsername && publisher.feedPassword) {
-      headers.set("Authorization", `Basic ${btoa(`${publisher.feedUsername}:${publisher.feedPassword}`)}`);
+    if (publisher.feedUsername && feedPassword) {
+      headers.set("Authorization", `Basic ${Buffer.from(`${publisher.feedUsername}:${feedPassword}`).toString("base64")}`);
     }
     console.log(`[${publisher.name}] Fetching xml from ${publisher.feed}`);
     const response = await safeFetch(publisher.feed.trim(), { headers });

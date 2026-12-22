@@ -58,6 +58,14 @@ enable_mfa            = true
 
 enable_mission_v2_list = false
 
+enable_snu_redirect = true
+snu_redirect_urls = {
+  www       = "https://api.api-engagement.beta.gouv.fr/r/campaign/81ab9bcb-0af7-4dc2-82b0-d809b1474af1"
+  moncompte = "https://api.api-engagement.beta.gouv.fr/r/campaign/5eae0e97-7a3e-463c-bdf0-60b44dfd64d0"
+  admin     = "https://www.jeveuxaider.gouv.fr/inscription/responsable"
+}
+snu_redirect_domains = []
+
 # CMS : le CNAME du hostname doit exister avant l'apply, cf. cms/README.md.
 enable_cms   = true
 cms_hostname = "cms.trouvetamission.api-engagement.beta.gouv.fr"
@@ -66,6 +74,11 @@ enable_plateform = true
 ttm_hostname     = "trouvetamission.gouv.fr"
 ttm_www_hostname = "www.trouvetamission.gouv.fr"
 ttm_legacy_hostname = "plateforme.api-engagement.beta.gouv.fr"
+
+# Metabase
+enable_metabase   = true
+metabase_hostname = "metabase.api-engagement.beta.gouv.fr"
+metabase_image    = "metabase/metabase:v0.66.2"
 
 private_network_cidr = "10.40.0.0/22"
 

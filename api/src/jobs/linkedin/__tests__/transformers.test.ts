@@ -95,6 +95,7 @@ describe("missionToLinkedinJobs", () => {
     expect(missionToLinkedinJobs(mission(), jva)[0].description).not.toMatch(/Âge minimum|Durée/);
     expect(missionToLinkedinJobs(m, roc)[0].description).toContain("Et si vous deveniez réserviste");
     expect(missionToLinkedinJobs(m, roc)[0].description).toContain("Durée de la mission");
+    expect(missionToLinkedinJobs(m, pnGn)[0].title).toBe("Aider les enfants");
     expect(missionToLinkedinJobs(m, pnGn)[0].description).toMatch(/^<p>Mission proposée par Mon asso<\/p>/);
     expect(missionToLinkedinJobs(m, spv)[0].description).not.toContain("Durée de la mission");
   });

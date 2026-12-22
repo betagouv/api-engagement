@@ -1,4 +1,6 @@
 import type { Core } from "@strapi/strapi";
+import { registerArticleValidation } from "./api/article/register";
+import { registerNavigationValidation } from "./api/navigation/register";
 import { registerPageHistory } from "./history";
 import { registerSlugRedirects } from "./slug-redirects";
 
@@ -30,6 +32,8 @@ const showFeaturedField = async (strapi: Core.Strapi) => {
 export default {
   register({ strapi }: { strapi: Core.Strapi }) {
     registerPageHistory(strapi);
+    registerNavigationValidation(strapi);
+    registerArticleValidation(strapi);
     strapi.customFields.register({ name: "pictogram", type: "string" });
     for (const uid of HIDDEN_CONTENT_TYPES) {
       const contentType = strapi.contentType(uid as never) as { pluginOptions?: Record<string, unknown> } | undefined;

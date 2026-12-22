@@ -62,6 +62,14 @@ export default [
   route("actualites", "routes/blog.tsx", { id: "blog-list" }),
   route("actualites/categorie/:slug", "routes/blog.tsx", { id: "blog-category" }),
   route("actualites/:slug", "routes/blog-article.tsx"),
+  // Fichiers d'une vidéo, tirés de son .vtt : transcript à télécharger et sous-titres (même origine que la page, sans réglage CORS du bucket).
+  route("actualites/:slug/transcription.txt", "routes/blog-video-file.ts", { id: "video-transcription" }),
+  route("actualites/:slug/sous-titres.vtt", "routes/blog-video-file.ts", { id: "video-subtitles" }),
+  route("actualites/:slug/video.json", "routes/blog-video-file.ts", { id: "video-data" }),
+
+  // Dispositifs d'engagement (Strapi) : liste /dispositifs et page /dispositifs/<slug>. Avant le splat, comme le blog.
+  route("dispositifs", "routes/dispositifs.tsx"),
+  route("dispositifs/:slug", "routes/dispositif.tsx"),
 
   // CMS (Strapi) : pages composées de blocs (landings, pages éditoriales) servies à la racine, slug avec « / » possible.
   // Splat en dernier recours : toute route ci-dessus l'emporte. Premiers segments réservés : cms/src/api/page/reserved-slugs.ts.

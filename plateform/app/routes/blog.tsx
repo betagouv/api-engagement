@@ -1,11 +1,12 @@
 import { data, Link, redirect, useLoaderData } from "react-router";
 
 import ArticleCard from "~/components/blog/article-card";
+import { useVideoModal } from "~/components/blog/use-video-modal";
 import Newsletter from "~/components/layout/newsletter";
 import Breadcrumb from "~/components/ui/breadcrumb";
 import Pagination from "~/components/ui/pagination";
 import { getCmsArticleList, getCmsBlogTags } from "~/services/cms.server";
-import { BLOG } from "~/utils/blog";
+import { BLOG, skipVideoParamRevalidation } from "~/utils/blog";
 import { pageMeta } from "~/utils/seo";
 
 import type { Route } from "./+types/blog";
@@ -25,6 +26,9 @@ export function meta({ loaderData, location }: Route.MetaArgs): Route.MetaDescri
     },
   );
 }
+
+// Ouvrir la modale d'une vidéo (`?video=`) ne recharge pas la liste.
+export const shouldRevalidate = skipVideoParamRevalidation;
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const url = new URL(request.url);
@@ -46,6 +50,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 
 export default function Blog() {
   const { tags, tag, list } = useLoaderData<typeof loader>();
+  const { open, modal } = useVideoModal();
   const base = tag ? `/actualites/categorie/${tag.slug}` : "/actualites";
   const pill = "fr-tag m-0! aria-[current=page]:bg-blue-france-sun! aria-[current=page]:text-white!";
 
@@ -92,7 +97,7 @@ export default function Blog() {
           <ul className="fr-raw-list fr-grid-row fr-grid-row--gutters">
             {list.articles.map((article) => (
               <li key={article.slug} className="fr-col-12 fr-col-md-6 fr-col-lg-4">
-                <ArticleCard article={article} headingLevel={3} />
+                <ArticleCard article={article} headingLevel={3} onOpenVideo={open} />
               </li>
             ))}
           </ul>
@@ -104,6 +109,7 @@ export default function Blog() {
       </div>
 
       <Newsletter signupSource="cms_blog" />
+      {modal}
     </main>
   );
 }

@@ -3,6 +3,7 @@
 .env
 .env.*
 .envrc
+.sentryclirc
 .DS_Store
 
 # Terraform
@@ -20,4 +21,4 @@ tfplan
 bruno/
 
 # Mockoon partner archives
-api/docs/mockoon/*.tar.gz
+docs/api/reference/mockoon/*.tar.gz
