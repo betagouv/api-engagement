@@ -31,11 +31,12 @@ export default function MissionCard({
   onEmailClick?: () => void;
 }) {
   return (
-    // Avec tags : hauteur fixe dès md (grilles, cartes alignées), au contenu en mobile (liste sur 1 colonne ; les carrousels étirent à la plus haute).
+    // Avec tags : hauteur minimale dès md (grilles, cartes alignées sur la plus haute de la rangée) ; une carte au contenu maximal
+    // (cœur, titre sur 3 lignes, 2 rangées de tags, logo) grandit au lieu de laisser déborder son pied. Au contenu en mobile (liste sur 1 colonne ; les carrousels étirent à la plus haute).
     // Sans tags (cartes d’exemple de la home et des landings) : hauteur au contenu.
     // Focus clavier du titre affiché sur toute la carte (style de focus DSFR) ; le cœur garde son propre focus.
     <div
-      className={`border-border-default-grey bg-background shadow-card flex w-full flex-col border has-[h3_a:focus-visible]:outline-2 has-[h3_a:focus-visible]:outline-offset-2 has-[h3_a:focus-visible]:outline-[#0a76f6] ${tags ? "h-full md:h-90" : "h-full"}`}
+      className={`border-border-default-grey bg-background shadow-card flex w-full flex-col border has-[h3_a:focus-visible]:outline-2 has-[h3_a:focus-visible]:outline-offset-2 has-[h3_a:focus-visible]:outline-[#0a76f6] ${tags ? "h-full md:min-h-90" : "h-full"}`}
     >
       {to ? (
         <Link to={to} state={state} onClick={onClick} tabIndex={-1} aria-hidden="true" className="block bg-none!">
