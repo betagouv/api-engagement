@@ -54,6 +54,9 @@ export function activeCueIndex(cues: Cue[], time: number): number {
 // Contenu du fichier TXT téléchargeable.
 export const transcriptText = (title: string, cues: Cue[]): string => `${title}\n\n${cues.map((cue) => `${formatTimestamp(cue.start)} ${cue.text}`).join("\n")}\n`;
 
+// Poids du fichier TXT téléchargeable, en octets.
+export const transcriptBytes = (title: string, cues: Cue[]): number => new TextEncoder().encode(transcriptText(title, cues)).length;
+
 // Durée ISO 8601 pour le JSON-LD (« PT48S », « PT2M5S »).
 export function isoDuration(seconds: number): string {
   const total = Math.max(0, Math.round(seconds));

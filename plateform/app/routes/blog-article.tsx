@@ -10,9 +10,9 @@ import Breadcrumb from "~/components/ui/breadcrumb";
 import ContentWithSummary from "~/components/ui/content-with-summary";
 import { loadCmsBlocksData } from "~/services/cms-blocks.server";
 import { getCmsArticle, getCmsLatestArticles, getCmsVideoCaptions, isCmsPreview } from "~/services/cms.server";
-import { formatArticleDate } from "~/utils/blog";
+import { formatArticleDate, skipVideoParamRevalidation } from "~/utils/blog";
 import { pageMeta, SITE_URL } from "~/utils/seo";
-import { isoDuration, parseVtt, transcriptText } from "~/utils/vtt";
+import { isoDuration, parseVtt, transcriptBytes } from "~/utils/vtt";
 
 import type { Route } from "./+types/blog-article";
 
@@ -63,6 +63,9 @@ export function meta({ loaderData, location }: Route.MetaArgs): Route.MetaDescri
   ];
 }
 
+// Ouvrir la modale d'une vidéo des « derniers articles » (`?video=`) ne recharge pas la page.
+export const shouldRevalidate = skipVideoParamRevalidation;
+
 // Sans cet export, React Router n'envoie pas les en-têtes du loader (no-store, noindex de la preview) dans la réponse HTML.
 export function headers({ loaderHeaders }: Route.HeadersArgs) {
   return loaderHeaders;
@@ -81,7 +84,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   ]);
   // Transcript : répliques du .vtt, et poids du TXT téléchargeable.
   const cues = captions ? parseVtt(captions) : [];
-  const transcriptSize = cues.length > 0 ? new TextEncoder().encode(transcriptText(article.title, cues)).length : 0;
+  const transcriptSize = cues.length > 0 ? transcriptBytes(article.title, cues) : 0;
 
   const result = { article, preview, latest, cues, transcriptSize, ...blocksData };
   // Preview : brouillon privé, jamais mis en cache ni indexé ; sans référent, pour ne pas transmettre le secret de l'URL.

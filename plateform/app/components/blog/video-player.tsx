@@ -12,13 +12,16 @@ type Props = {
   burnedInSubtitles: boolean;
   // Poids du fichier TXT, en octets (affiché sur le lien de téléchargement).
   transcriptSize: number;
+  // Vidéos voisines (modale) : boutons du panneau « Contrôles ».
+  onPrevious?: () => void;
+  onNext?: () => void;
 };
 
 const STEP_SECONDS = 2;
 
 // Lecteur de vidéo verticale (9:16) : commandes accessibles au clavier (vrais boutons et curseur), transcript horodaté qui suit la lecture, pas de lecture automatique.
 // Sans JavaScript (ou avant l'hydratation), la vidéo garde les commandes natives du navigateur.
-export default function VideoPlayer({ slug, src, poster, durationSeconds, cues, burnedInSubtitles, transcriptSize }: Props) {
+export default function VideoPlayer({ slug, src, poster, durationSeconds, cues, burnedInSubtitles, transcriptSize, onPrevious, onNext }: Props) {
   const id = useId();
   const video = useRef<HTMLVideoElement>(null);
   const transcript = useRef<HTMLUListElement>(null);
@@ -105,6 +108,20 @@ export default function VideoPlayer({ slug, src, poster, durationSeconds, cues, 
                 {muted ? "Activer le son" : "Couper le son"}
               </button>
             </li>
+            {onPrevious && (
+              <li>
+                <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary" onClick={onPrevious}>
+                  Vidéo précédente
+                </button>
+              </li>
+            )}
+            {onNext && (
+              <li>
+                <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary" onClick={onNext}>
+                  Vidéo suivante
+                </button>
+              </li>
+            )}
             <li>
               <button type="button" className="fr-btn fr-btn--sm fr-btn--secondary" onClick={() => seek((video.current?.currentTime ?? 0) - STEP_SECONDS)}>
                 Retour -{STEP_SECONDS}s
@@ -129,7 +146,7 @@ export default function VideoPlayer({ slug, src, poster, durationSeconds, cues, 
         {/* eslint-disable-next-line jsx-a11y-x/media-has-caption */}
         <video
           ref={video}
-          className="aspect-[9/16] w-full rounded bg-black object-contain"
+          className="aspect-[9/16] max-h-[65vh] w-full rounded bg-black object-contain"
           src={src}
           poster={poster}
           preload="metadata"
@@ -193,7 +210,7 @@ export default function VideoPlayer({ slug, src, poster, durationSeconds, cues, 
               Transcription
             </h2>
             <button type="button" className="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-close-line fr-btn--icon-right" onClick={() => setShowTranscript(false)}>
-              Fermer
+              Fermer la transcription
             </button>
           </div>
           <ul ref={transcript} className="fr-raw-list m-0 max-h-[28rem] overflow-y-auto p-0">

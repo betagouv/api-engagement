@@ -1,20 +1,41 @@
 import { data } from "react-router";
 
-import { getCmsArticle, getCmsVideoCaptions } from "~/services/cms.server";
-import { parseVtt, transcriptText } from "~/utils/vtt";
+import type { VideoModalData } from "~/components/blog/video-modal";
+import { getCmsArticle, getCmsVideoCaptions, getCmsVideoNeighbours } from "~/services/cms.server";
+import { parseVtt, transcriptBytes, transcriptText } from "~/utils/vtt";
 
 import type { Route } from "./+types/blog-video-file";
 
-// Fichiers d'une vidéo publiée, servis depuis son .vtt : `/transcription.txt` (téléchargement) et `/sous-titres.vtt` (piste de sous-titres du lecteur).
-// Le brouillon d'une preview n'y a pas accès : la piste de sous-titres y est absente tant que la vidéo n'est pas publiée.
+// Fichiers d'une vidéo publiée : `/transcription.txt` (téléchargement), `/sous-titres.vtt` (piste de sous-titres du lecteur), tous deux tirés du .vtt,
+// et `/video.json` (données du lecteur dans la modale). Le brouillon d'une preview n'y a pas accès.
 export async function loader({ params, request }: Route.LoaderArgs) {
   const article = await getCmsArticle(params.slug);
-  const captionsUrl = article?.kind === "video" ? article.video?.captions?.url : undefined;
-  const source = captionsUrl ? await getCmsVideoCaptions(captionsUrl) : null;
-  if (!article || !source) throw data("Introuvable", { status: 404 });
+  const video = article?.kind === "video" ? article.video : null;
+  if (!article || !video?.file) throw data("Introuvable", { status: 404 });
 
+  const source = video.captions?.url ? await getCmsVideoCaptions(video.captions.url) : null;
   const cache = { "Cache-Control": "public, max-age=60" };
-  if (new URL(request.url).pathname.endsWith(".vtt")) {
+  const { pathname } = new URL(request.url);
+
+  if (pathname.endsWith(".json")) {
+    const cues = source ? parseVtt(source) : [];
+    const modal: VideoModalData = {
+      slug: article.slug,
+      title: article.title,
+      chapeau: article.chapeau,
+      src: video.file.url,
+      poster: article.cover?.url,
+      durationSeconds: video.durationSeconds ?? 0,
+      burnedInSubtitles: video.burnedInSubtitles,
+      cues,
+      transcriptSize: cues.length > 0 ? transcriptBytes(article.title, cues) : 0,
+      ...(await getCmsVideoNeighbours(article.slug)),
+    };
+    return Response.json(modal, { headers: cache });
+  }
+
+  if (!source) throw data("Introuvable", { status: 404 });
+  if (pathname.endsWith(".vtt")) {
     return new Response(source, { headers: { "Content-Type": "text/vtt; charset=utf-8", ...cache } });
   }
   return new Response(transcriptText(article.title, parseVtt(source)), {
