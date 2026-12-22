@@ -62,7 +62,14 @@ const BLOCK_POPULATE = [
 const POPULATE = BLOCK_POPULATE.join("&");
 // Un article n'a pas de hero (son titre est l'unique h1) : populer un composant absent de sa zone dynamique ferait échouer la requête.
 const BLOCK_POPULATE_WITHOUT_HERO = BLOCK_POPULATE.filter((p) => !p.includes("blocks.hero"));
-const ARTICLE_POPULATE = [...BLOCK_POPULATE_WITHOUT_HERO, "populate[cover]=true", "populate[tags]=true"].join("&");
+// `video` : fichier et sous-titres d'une vidéo (composant `items.video`, vide pour un article).
+const ARTICLE_POPULATE = [
+  ...BLOCK_POPULATE_WITHOUT_HERO,
+  "populate[cover]=true",
+  "populate[tags]=true",
+  "populate[video][populate][0]=file",
+  "populate[video][populate][1]=captions",
+].join("&");
 // Un dispositif non plus : son hero est fait de ses propres champs.
 const DISPOSITIF_POPULATE = [
   ...BLOCK_POPULATE_WITHOUT_HERO,
@@ -193,6 +200,21 @@ export async function getCmsLatestArticles(exceptSlug: string, limit = 6): Promi
 }
 
 const authorized = { Authorization: `Bearer ${CMS_API_TOKEN}` };
+
+// Fichier .vtt d'une vidéo (transcript et sous-titres), lu côté serveur. En développement dans Docker, l'URL publique du CMS n'est pas joignable
+// depuis plateform : on passe par l'URL interne. Panne ou fichier absent : `null` (la page reste servie, sans transcript).
+export async function getCmsVideoCaptions(captionsUrl: string): Promise<string | null> {
+  const url = captionsUrl.startsWith(CMS_PUBLIC_URL) ? `${CMS_URL}${captionsUrl.slice(CMS_PUBLIC_URL.length)}` : captionsUrl;
+  try {
+    return await cachedRead(`captions:${captionsUrl}`, async () => {
+      const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
+      if (!response.ok) throw new Error(`Sous-titres indisponibles (${response.status})`);
+      return response.text();
+    });
+  } catch {
+    return null;
+  }
+}
 
 // Lecture en cache (60 s) avec repli sur la dernière valeur connue si le CMS est indisponible, bornée comme le cache des pages.
 const readCache = new Map<string, { value: unknown; at: number }>();
