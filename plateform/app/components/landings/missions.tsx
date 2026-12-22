@@ -1,4 +1,3 @@
-import type { MissionBrowse } from "@engagement/dto";
 import { buildMissionBrowseTags, getDomainLabel } from "@engagement/dto";
 import { type ReactNode, useState } from "react";
 import { Link } from "react-router";
@@ -8,6 +7,7 @@ import EmailMissionsModal from "~/components/results/email-missions-modal";
 import Carousel from "~/components/ui/carousel";
 import { trackMissionClickedFromBrowse, trackMissionHeartClicked } from "~/services/tracking/events";
 import type { LandingCta, LandingName, MissionDetailNavState } from "~/services/tracking/types";
+import type { CarouselMission } from "~/utils/cms-missions";
 import { buildMissionBrowseHref } from "~/utils/mission";
 
 // Carrousel de missions (issues du loader de la landing) dans un bandeau coloré. `landing` nomme la page
@@ -20,17 +20,20 @@ export default function Missions({
   title,
   description,
   landing,
+  blockIndex,
   backTo,
   examples = false,
   className = "bg-beige-gris-galet-975",
   encart = false,
   emailButton = true,
 }: {
-  missions: MissionBrowse[];
+  missions: CarouselMission[];
   cta: LandingCta;
   title: ReactNode;
   description?: ReactNode;
   landing: LandingName;
+  // Index du bloc dans la page CMS (tracking des clics) ; absent hors page CMS.
+  blockIndex?: number;
   backTo: string;
   examples?: boolean;
   className?: string;
@@ -42,7 +45,7 @@ export default function Missions({
 
   if (!missions.length) return null;
 
-  const renderCard = (mission: MissionBrowse, index: number) => (
+  const renderCard = (mission: CarouselMission, index: number) => (
     <MissionCard
       key={mission.id}
       image={mission.photo ?? mission.organizationLogo ?? mission.domainLogo}
@@ -50,7 +53,16 @@ export default function Missions({
       title={mission.title}
       to={examples ? undefined : buildMissionBrowseHref(mission)}
       state={{ entrySource: landing, backTo } satisfies MissionDetailNavState}
-      onClick={() => trackMissionClickedFromBrowse(mission, { section: landing, entryPage: landing, opensExternal: false, rank: index + 1 })}
+      onClick={() =>
+        trackMissionClickedFromBrowse(mission, {
+          section: "missions_carousel",
+          entryPage: landing,
+          opensExternal: false,
+          rank: index + 1,
+          blockIndex,
+          slotType: mission.slotType,
+        })
+      }
       tags={examples ? undefined : buildMissionBrowseTags(mission)}
       publisherName={mission.publisherName}
       publisherLogo={mission.publisherLogo}

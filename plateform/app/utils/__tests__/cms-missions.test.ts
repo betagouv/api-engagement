@@ -2,7 +2,9 @@ import { TAXONOMY } from "@engagement/taxonomy";
 import { describe, expect, it } from "vitest";
 
 import { getBlockSchema } from "~/services/cms-components.server";
-import { buildCarouselFilters, resolveCmsButton } from "~/utils/cms-missions";
+import type { MissionBrowse } from "@engagement/dto";
+
+import { buildCarouselFilters, mergeCarouselResults, resolveCmsButton } from "~/utils/cms-missions";
 
 const slots = [
   { dispositif: "benevolat", domaineEngagement: "sport" },
@@ -43,5 +45,27 @@ describe("bloc Missions", () => {
       .filter(([, value]) => !("hidden" in value))
       .map(([key]) => key);
     expect(getBlockSchema("blocks.missions")?.fields.find(({ name }) => name === "trancheAge")?.options).toEqual(keys);
+  });
+});
+
+describe("mergeCarouselResults", () => {
+  const mission = (id: string) => ({ id }) as MissionBrowse;
+
+  it("marque les missions des emplacements comme fixes et celles du tirage comme aléatoires", () => {
+    const merged = mergeCarouselResults([[mission("a")], [mission("b")], [mission("c"), mission("d")]], 2);
+    expect(merged.map(({ id, slotType }) => [id, slotType])).toEqual([
+      ["a", "fixed"],
+      ["b", "fixed"],
+      ["c", "random"],
+      ["d", "random"],
+    ]);
+  });
+
+  it("garde la première place et l'origine fixe d'une mission aussi tirée au hasard", () => {
+    const merged = mergeCarouselResults([[mission("a")], [mission("b"), mission("a")]], 1);
+    expect(merged.map(({ id, slotType }) => [id, slotType])).toEqual([
+      ["a", "fixed"],
+      ["b", "random"],
+    ]);
   });
 });

@@ -15,9 +15,11 @@ import type {
   EmailCaptureSkipMethod,
   EmailMissionDetailEntrySource,
   EmailMissionsEntryPage,
+  CarouselSlotType,
   EventCategory,
   LandingName,
   MissionClickedEntryPage,
+  MissionListOrder,
   MissionHeartLocation,
   MissionClickedPayload,
   MissionClickedSection,
@@ -152,13 +154,19 @@ export function trackMissionClickedFromMatch(
 export function trackMissionClickedFromBrowse(
   mission: MissionBrowse,
   context: {
-    section: Extract<MissionClickedSection, "missions_list" | "homepage_examples" | LandingName>;
+    section: Extract<MissionClickedSection, "missions_list" | "homepage_examples" | "missions_carousel" | "missions_browser">;
     entryPage: MissionClickedEntryPage;
     opensExternal: boolean;
     // Position ordinale (1-based) quand la liste est ordonnée (ex. carrousel d'une landing) ; null sinon.
     rank?: number | null;
     // Numéro de page quand la liste est paginée (ex. liste filtrable d'une landing) ; null sinon.
     pageNumber?: number | null;
+    // Landings : index du bloc dans la page, position dans la page, ordre de la liste, origine (carrousel) et filtres actifs.
+    blockIndex?: number | null;
+    positionInPage?: number | null;
+    listOrder?: MissionListOrder | null;
+    slotType?: CarouselSlotType | null;
+    activeFilters?: string[];
   },
 ): void {
   trackMissionClicked({
@@ -175,6 +183,11 @@ export function trackMissionClickedFromBrowse(
     opens_external: context.opensExternal,
     distance_km: null,
     entry_page: context.entryPage,
+    block_index: context.blockIndex,
+    position_in_page: context.positionInPage,
+    list_order: context.listOrder,
+    slot_type: context.slotType,
+    active_filters: context.activeFilters?.length ? context.activeFilters : undefined,
   });
 }
 
