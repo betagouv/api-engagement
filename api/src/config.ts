@@ -42,7 +42,8 @@ export const ASSOCIATION_URL = process.env.ASSOCIATION_URL || "http://localhost:
 export const JVA_URL = "https://www.jeveuxaider.gouv.fr";
 export const ADMIN_SNU_URL = "https://admin.snu.gouv.fr";
 
-export const METABASE_URL = process.env.METABASE_URL || "https://reserve-civique-metabase.osc-secnum-fr1.scalingo.io";
+export const METABASE_SCW_TOKEN = process.env.METABASE_SCW_TOKEN;
+export const METABASE_URL = process.env.METABASE_URL || (METABASE_SCW_TOKEN ? "" : "https://reserve-civique-metabase.osc-secnum-fr1.scalingo.io");
 export const METABASE_API_KEY = process.env.METABASE_API_KEY;
 
 export const MISSION_INDEX = "mission";

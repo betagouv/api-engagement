@@ -42,10 +42,16 @@ if [ -n "${METABASE_URL:-}" ] && [ -n "${METABASE_DATABASE_NAME:-}" ] && [ -n "$
   fi
 
   echo "Syncing dbt metadata to Metabase..."
+  set --
+  if [ -n "${METABASE_SCW_TOKEN:-}" ]; then
+    set -- --http-header X-Auth-Token "$METABASE_SCW_TOKEN"
+  fi
+
   dbt-metabase models \
     --manifest-path target/manifest.json \
     --metabase-url "$METABASE_URL" \
     --metabase-database "$METABASE_DATABASE_NAME" \
     --metabase-api-key "$METABASE_API_KEY" \
-    --include-schemas analytics
+    --include-schemas analytics \
+    "$@"
 fi

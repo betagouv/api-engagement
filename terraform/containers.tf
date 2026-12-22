@@ -69,7 +69,7 @@ resource "scaleway_container" "api" {
     "SCW_QUEUE_URL_BREVO_CONTACT_SYNC"  = var.enable_async_tasks ? module.async_task_queues["brevo_contact_sync"].url : ""
   }
 
-  secret_environment_variables = {
+  secret_environment_variables = merge({
     "SECRET"                      = local.secrets.SECRET
     "DATABASE_URL_CORE"           = local.secrets.DATABASE_URL_CORE
     "SENTRY_DSN_API"              = local.secrets.SENTRY_DSN_API
@@ -85,13 +85,15 @@ resource "scaleway_container" "api" {
     "SCW_QUEUE_SECRET_KEY"        = var.enable_async_tasks ? scaleway_mnq_sqs_credentials.async_task_publisher[0].secret_key : ""
     "LETUDIANT_PILOTY_TOKEN"      = lookup(local.secrets, "LETUDIANT_PILOTY_TOKEN", "")
     "METABASE_API_KEY"            = lookup(local.secrets, "METABASE_API_KEY", "")
-    "METABASE_URL"                = lookup(local.secrets, "METABASE_URL", "")
+    "METABASE_URL"                = local.metabase_direct_url
     "COCKPIT_METRICS_OTLP_URL"    = lookup(local.secrets, "COCKPIT_METRICS_OTLP_URL", "")
     "COCKPIT_METRICS_TOKEN"       = lookup(local.secrets, "COCKPIT_METRICS_TOKEN", "")
     "TYPESENSE_API_KEY"           = lookup(local.secrets, "TYPESENSE_API_KEY", "")
     "DEMARCHES_SIMPLIFIEES_TOKEN" = lookup(local.secrets, "DEMARCHES_SIMPLIFIEES_TOKEN", "")
     "PUBLIC_PROXY_URL"            = lookup(local.secrets, "PUBLIC_PROXY_URL", "")
-  }
+    }, var.enable_metabase_oauth_proxy ? {
+    "METABASE_SCW_TOKEN" = scaleway_iam_api_key.metabase_access["api"].secret_key
+  } : {})
 }
 
 resource "scaleway_container" "api_worker" {

@@ -95,6 +95,16 @@ resource "scaleway_job_definition" "analytics-dbt-run" {
   }
 
   env = merge(local.common_analytics_env_vars, {
-    JOB_CMD = "sh scripts/dbt-env.sh run"
+    JOB_CMD      = "sh scripts/dbt-env.sh run"
+    METABASE_URL = local.metabase_direct_url
   })
+
+  dynamic "secret_reference" {
+    for_each = scaleway_secret_version.metabase_api_token
+    content {
+      secret_id      = secret_reference.value.secret_id
+      secret_version = tostring(secret_reference.value.revision)
+      environment    = "METABASE_SCW_TOKEN"
+    }
+  }
 }

@@ -507,6 +507,39 @@ variable "metabase_max_scale" {
   description = "Maximum number of Metabase instances."
 }
 
+variable "enable_metabase_oauth_proxy" {
+  type        = bool
+  default     = false
+  description = "Place le domaine de Metabase derrière oauth2-proxy et impose l’authentification IAM sur son URL native."
+}
+
+variable "metabase_oauth_proxy_issuer_url" {
+  type        = string
+  default     = ""
+  description = "Issuer ProConnect Internet correspondant au client OIDC du workspace."
+
+  validation {
+    condition = contains([
+      "",
+      "https://fca.integ01.dev-agentconnect.fr/api/v2",
+      "https://auth.agentconnect.gouv.fr/api/v2",
+    ], var.metabase_oauth_proxy_issuer_url)
+    error_message = "Utiliser l’issuer Internet de ProConnect (intégration ou production)."
+  }
+}
+
+variable "metabase_oauth_proxy_min_scale" {
+  type        = number
+  default     = 1
+  description = "Nombre minimal d’instances du proxy OAuth de Metabase. Zéro autorise l’arrêt du proxy en l’absence de trafic."
+}
+
+variable "metabase_oauth_proxy_max_scale" {
+  type        = number
+  default     = 1
+  description = "Nombre maximal d’instances du proxy OAuth de Metabase."
+}
+
 variable "enable_snu_redirect" {
   type        = bool
   description = "Déployer la fonction de redirection SNU dans le workspace production."
