@@ -66,7 +66,7 @@
         "passport-headerapikey": "1.2.2",
         "passport-jwt": "4.0.1",
         "pg": "8.23.1",
-        "prisma": "7.10.1",
+        "prisma": "8.0.1",
         "sharp": "0.35.5",
         "typesense": "3.2.0",
         "undici": "8.13.1",
