@@ -4,8 +4,11 @@ import SelfTrainingSvg from "@gouvfr/dsfr/dist/artwork/pictograms/digital/self-t
 
 import type { ReactNode } from "react";
 
+import InlineText from "~/components/cms/inline-text";
 import Carousel from "~/components/ui/carousel";
 import Highlight from "~/components/ui/highlight";
+
+const HIGHLIGHT_CLASS = "bg-[#fbe769] dark:bg-transparent";
 
 export type Etape = { icon: string; title: string; description: string; link?: { label: string; url: string } };
 
@@ -25,17 +28,20 @@ const LAYOUTS: Record<number, { list: string; item: string }> = {
 
 // Sans `onStartQuiz`, pas de CTA quiz sous les étapes ; `cta` le remplace par un autre bouton (ex. lien du CMS).
 // `ctaLabel` : libellé du CTA quiz (tutoiement par défaut ; une landing en vouvoiement passe le sien).
+// `title` : titre du CMS (`==surlignage==`) ; sans lui, « N étapes pour passer à l'action ! ».
 export default function Etapes({
   onStartQuiz,
   etapes = ETAPES,
   cta,
   ctaLabel = "Trouve ta mission",
+  title,
   description,
 }: {
   onStartQuiz?: () => void;
   etapes?: Etape[];
   cta?: ReactNode;
   ctaLabel?: string;
+  title?: string;
   description?: string;
 }) {
   const layout = LAYOUTS[etapes.length] ?? LAYOUTS[3];
@@ -43,7 +49,13 @@ export default function Etapes({
   return (
     <section className="fr-container">
       <h2 className="fr-h1 text-center mb-4! md:mb-8!">
-        {etapes.length} étapes pour <Highlight className="bg-[#fbe769] dark:bg-transparent">passer à l'action</Highlight> !
+        {title ? (
+          <InlineText text={title} highlightClassName={HIGHLIGHT_CLASS} />
+        ) : (
+          <>
+            {etapes.length} étapes pour <Highlight className={HIGHLIGHT_CLASS}>passer à l'action</Highlight> !
+          </>
+        )}
       </h2>
       {description && <p className="text-title-grey mx-auto! mb-4! max-w-3xl text-center whitespace-pre-line md:mb-8!">{description}</p>}
 

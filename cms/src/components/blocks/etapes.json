@@ -2,6 +2,7 @@
   "collectionName": "components_blocks_etapes",
   "info": { "displayName": "Étapes", "icon": "bulletList", "description": "« N étapes pour passer à l'action » (2 à 4) + bouton (quiz, ou lien si renseigné)." },
   "attributes": {
+    "title": { "type": "string", "description": "Titre du bloc. ==mot== pour surligner. Vide : « N étapes pour passer à l'action ! »." },
     "description": { "type": "text", "description": "Texte sous le titre du bloc. Vide : pas de texte." },
     "items": { "type": "component", "repeatable": true, "component": "items.etape", "min": 2, "max": 4 },
     "ctaLabel": { "type": "string", "description": "Bouton sous les étapes (ex. : Je deviens réserviste de la Gendarmerie). Remplace le bouton quiz si le lien est renseigné." },
