@@ -3,7 +3,7 @@
   "info": {
     "displayName": "Image",
     "icon": "picture",
-    "description": "Image seule avec légende."
+    "description": "Image seule avec légende, sur toute la largeur du texte (768 px au plus), proportions d'origine conservées. Prévoir un fichier d'au moins 1536 px de large pour rester net sur les écrans haute densité."
   },
   "attributes": {
     "image": {
