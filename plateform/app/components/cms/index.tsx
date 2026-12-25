@@ -275,6 +275,7 @@ function Block({ block, index, context }: { block: CmsBlock; index: number; cont
     case "blocks.etapes":
       return (
         <Etapes
+          title={block.title ?? undefined}
           description={block.description ?? undefined}
           etapes={block.items.map((item) => ({
             icon: PICTOGRAMS[item.icon],
