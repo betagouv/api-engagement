@@ -25,6 +25,7 @@ export function meta({ loaderData, location }: Route.MetaArgs): Route.MetaDescri
     ogTitle: dispositif.ogTitle ?? undefined,
     ogDescription: dispositif.ogDescription ?? undefined,
     robots: preview || dispositif.noindex ? "noindex, follow" : undefined,
+    canonical: dispositif.canonicalUrl,
   });
 }
 
