@@ -3,6 +3,7 @@ import { randomBytes, randomUUID } from "crypto";
 import { MissionType, Prisma, Publisher } from "@/db/core";
 import { prisma } from "@/db/postgres";
 import { captureException } from "@/error";
+import missionRepository from "@/repositories/mission";
 import { publisherRepository } from "@/repositories/publisher";
 import { publisherDiffusionRuleRepository } from "@/repositories/publisher-diffusion-rule";
 import { asyncTaskBus } from "@/services/async-task";
@@ -343,6 +344,16 @@ export const publisherService = (() => {
     return { data, total };
   };
 
+  /** Ajoute `missionCount` (missions ACCEPTED non supprimées) à chaque publisher. */
+  const withMissionCounts = async <T extends { id: string }>(publishers: T[]): Promise<Array<T & { missionCount: number }>> => {
+    if (!publishers.length) {
+      return [];
+    }
+    const rows = await missionRepository.groupBy(["publisherId"], { publisherId: { in: publishers.map((publisher) => publisher.id) }, deletedAt: null, statusCode: "ACCEPTED" });
+    const counts = new Map<string, number>(rows.map((row: any) => [row.publisherId, row._count]));
+    return publishers.map((publisher) => ({ ...publisher, missionCount: counts.get(publisher.id) ?? 0 }));
+  };
+
   const generateUniquePublisherId = async (): Promise<string> => {
     const MONGO_OBJECT_ID_BYTES = 12;
     const MAX_ID_GENERATION_ATTEMPTS = 5;
@@ -606,5 +617,6 @@ export const publisherService = (() => {
     softDeletePublisher,
     getPublisherNameMap,
     toPublicPublisher,
+    withMissionCounts,
   };
 })();
