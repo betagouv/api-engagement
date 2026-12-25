@@ -68,6 +68,11 @@
       "type": "boolean",
       "default": false
     },
+    "canonicalUrl": {
+      "type": "string",
+      "regex": "^(https://\\S+|/\\S*)$",
+      "description": "Adresse canonique, si elle diffère de celle de l'article : un chemin du site (ex. : /actualites/mon-article) ou une URL https://…. Vide : l'adresse de l'article. Ignorée si noindex est coché."
+    },
     "ctaLabel": {
       "type": "string",
       "maxLength": 40,

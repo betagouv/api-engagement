@@ -145,6 +145,8 @@ export type CmsPage = {
   ogTitle: string | null;
   ogDescription: string | null;
   noindex: boolean;
+  // Adresse canonique (chemin du site ou URL https://…) ; vide : l'adresse de la page.
+  canonicalUrl?: string | null;
   // Masque la navigation du header sur cette page (affichée par défaut).
   hideNavigation?: boolean;
   ctaLabel: string | null;
@@ -172,6 +174,8 @@ export type CmsArticle = {
   ogTitle: string | null;
   ogDescription: string | null;
   noindex: boolean;
+  // Adresse canonique (chemin du site ou URL https://…) ; vide : l'adresse de la page.
+  canonicalUrl?: string | null;
   ctaLabel: string | null;
   listesNewsletter?: NewsletterListChoice | null;
   blocks: CmsBlock[];
@@ -202,6 +206,8 @@ export type CmsDispositif = {
   ogTitle: string | null;
   ogDescription: string | null;
   noindex: boolean;
+  // Adresse canonique (chemin du site ou URL https://…) ; vide : l'adresse de la page.
+  canonicalUrl?: string | null;
   ctaLabel: string | null;
   listesNewsletter?: NewsletterListChoice | null;
   blocks: CmsBlock[];
