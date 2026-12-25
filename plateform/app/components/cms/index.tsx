@@ -242,12 +242,12 @@ function Block({ block, index, context }: { block: CmsBlock; index: number; cont
       );
     }
     case "blocks.image":
-      // Sans texte alternatif renseigné dans la médiathèque, l'image est décorative.
+      // Texte alternatif du bloc, sinon celui de la médiathèque ; sans aucun des deux, l'image est décorative.
       return (
         <figure className="fr-container max-w-3xl">
           <img
             src={block.image.url}
-            alt={block.image.alternativeText ?? ""}
+            alt={block.alt || block.image.alternativeText || ""}
             width={block.image.width ?? undefined}
             height={block.image.height ?? undefined}
             loading="lazy"

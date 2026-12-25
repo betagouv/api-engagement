@@ -12,8 +12,11 @@
       "allowedTypes": [
         "images"
       ],
-      "required": true,
-      "description": "Renseigner le texte alternatif dans la médiathèque si l'image porte du sens ; sans texte alternatif, l'image est considérée comme décorative."
+      "required": true
+    },
+    "alt": {
+      "type": "string",
+      "description": "Texte alternatif : décrire ce que l'image apporte, si elle porte du sens (ex. : Une bénévole aide un enfant à lire). Vide : le texte alternatif de la médiathèque ; sans aucun texte, l'image est considérée comme décorative."
     },
     "caption": {
       "type": "string",
