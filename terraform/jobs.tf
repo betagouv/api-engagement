@@ -171,12 +171,10 @@ resource "scaleway_job_definition" "report" {
     timezone = "Europe/Paris"
   }
 
-  env = merge(local.all_env_vars, var.enable_metabase_oauth_proxy ? {
-    "METABASE_URL" = local.metabase_direct_url
-  } : {})
+  env = local.all_env_vars
 
   dynamic "secret_reference" {
-    for_each = scaleway_secret_version.metabase_api_token
+    for_each = local.metabase_clients_use_iam ? scaleway_secret_version.metabase_api_token : []
     content {
       secret_id      = secret_reference.value.secret_id
       secret_version = tostring(secret_reference.value.revision)

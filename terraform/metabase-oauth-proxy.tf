@@ -1,5 +1,7 @@
 locals {
-  metabase_direct_url = var.enable_metabase_oauth_proxy ? try("https://${scaleway_container.metabase[0].domain_name}", "") : lookup(local.secrets, "METABASE_URL", "")
+  metabase_direct_url      = var.enable_metabase ? "https://${scaleway_container.metabase[0].domain_name}" : null
+  metabase_clients_url     = lookup(local.secrets, "METABASE_URL", "")
+  metabase_clients_use_iam = var.enable_metabase_oauth_proxy && var.enable_metabase && local.metabase_clients_url == local.metabase_direct_url
 }
 
 resource "scaleway_iam_application" "metabase_access" {

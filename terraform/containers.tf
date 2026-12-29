@@ -85,13 +85,13 @@ resource "scaleway_container" "api" {
     "SCW_QUEUE_SECRET_KEY"        = var.enable_async_tasks ? scaleway_mnq_sqs_credentials.async_task_publisher[0].secret_key : ""
     "LETUDIANT_PILOTY_TOKEN"      = lookup(local.secrets, "LETUDIANT_PILOTY_TOKEN", "")
     "METABASE_API_KEY"            = lookup(local.secrets, "METABASE_API_KEY", "")
-    "METABASE_URL"                = local.metabase_direct_url
+    "METABASE_URL"                = local.metabase_clients_url
     "COCKPIT_METRICS_OTLP_URL"    = lookup(local.secrets, "COCKPIT_METRICS_OTLP_URL", "")
     "COCKPIT_METRICS_TOKEN"       = lookup(local.secrets, "COCKPIT_METRICS_TOKEN", "")
     "TYPESENSE_API_KEY"           = lookup(local.secrets, "TYPESENSE_API_KEY", "")
     "DEMARCHES_SIMPLIFIEES_TOKEN" = lookup(local.secrets, "DEMARCHES_SIMPLIFIEES_TOKEN", "")
     "PUBLIC_PROXY_URL"            = lookup(local.secrets, "PUBLIC_PROXY_URL", "")
-    }, var.enable_metabase_oauth_proxy ? {
+    }, local.metabase_clients_use_iam ? {
     "METABASE_SCW_TOKEN" = scaleway_iam_api_key.metabase_access["api"].secret_key
   } : {})
 }

@@ -4,7 +4,7 @@ locals {
     "DATABASE_URL_CORE"      = local.secrets.DATABASE_URL_CORE
     "DATABASE_URL_ANALYTICS" = lookup(local.secrets, "DATABASE_URL_ANALYTICS", "")
     "METABASE_DATABASE_NAME" = lookup(local.secrets, "METABASE_DATABASE_NAME", "")
-    "METABASE_URL"           = lookup(local.secrets, "METABASE_URL", "")
+    "METABASE_URL"           = local.metabase_clients_url
     "METABASE_API_KEY"       = lookup(local.secrets, "METABASE_API_KEY", "")
     "SENTRY_DSN_JOBS"        = lookup(local.secrets, "SENTRY_DSN_JOBS", "")
     "SLACK_TOKEN"            = local.secrets.SLACK_TOKEN
@@ -95,12 +95,11 @@ resource "scaleway_job_definition" "analytics-dbt-run" {
   }
 
   env = merge(local.common_analytics_env_vars, {
-    JOB_CMD      = "sh scripts/dbt-env.sh run"
-    METABASE_URL = local.metabase_direct_url
+    JOB_CMD = "sh scripts/dbt-env.sh run"
   })
 
   dynamic "secret_reference" {
-    for_each = scaleway_secret_version.metabase_api_token
+    for_each = local.metabase_clients_use_iam ? scaleway_secret_version.metabase_api_token : []
     content {
       secret_id      = secret_reference.value.secret_id
       secret_version = tostring(secret_reference.value.revision)
