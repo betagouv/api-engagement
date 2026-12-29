@@ -48,6 +48,11 @@ Ce répertoire contient des scripts de maintenance/migration pour l’API. Les s
   - Usage: Crée/met à jour les `PublisherOrganization` à partir des champs `organization*` encore présents sur `Mission`.
   - Notes: À exécuter avant la suppression des colonnes `organization*` côté `mission`.
 
+- **encrypt-feed-passwords.ts**
+
+  - Simulation : `npx ts-node scripts/encrypt-feed-passwords.ts --dry-run`
+  - Migration : `npx ts-node scripts/encrypt-feed-passwords.ts`
+
 - **backfill-organization-search-text.ts**
 
   - Exécution: `npx ts-node scripts/backfill-organization-search-text.ts [--batch <taille>] [--last-id <id>] [--only-null]`

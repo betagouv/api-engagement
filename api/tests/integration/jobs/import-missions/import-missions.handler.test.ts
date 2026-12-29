@@ -226,7 +226,7 @@ describe("Import missions job (integration test)", () => {
       expect(options).toBeDefined();
       expect(options.headers).toBeDefined();
       const auth = options.headers.get("Authorization");
-      expect(auth).toMatch(/^Basic /);
+      expect(auth).toBe(`Basic ${Buffer.from("user:pass").toString("base64")}`);
       return Promise.resolve({ ok: true, text: async () => xml });
     });
     const result = await handler.handle({ publisherId: publisher.id });
