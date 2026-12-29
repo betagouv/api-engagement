@@ -23,6 +23,7 @@ import {
 import type { PublisherDiffusionRuleRecord } from "@/types/publisher-diffusion-rule";
 import { normalizeCollection, normalizeOptionalString } from "@/utils";
 import { encrypt } from "@/utils/encryption";
+import { decryptFeedPassword, encryptFeedPassword } from "@/utils/feed-password-encryption";
 
 export class PublisherNotFoundError extends Error {
   constructor(id: string) {
@@ -262,6 +263,7 @@ export const publisherService = (() => {
     const normalizedPartnerIds = normalizeDiffusionPartnerIds(input.publishers);
     const rightsEnabled = Boolean(input.hasApiRights || input.hasWidgetRights || input.hasCampaignRights);
     const id = input.id ?? (await generateUniquePublisherId());
+    const feedPassword = normalizeOptionalString(input.feedPassword);
 
     const data: Prisma.PublisherCreateInput = {
       id: id,
@@ -277,8 +279,8 @@ export const publisherService = (() => {
       lead: normalizeOptionalString(input.lead),
       feed: normalizeOptionalString(input.feed),
       feedUsername: normalizeOptionalString(input.feedUsername),
-      feedPassword: normalizeOptionalString(input.feedPassword),
-      feedPasswordUpdatedAt: normalizeOptionalString(input.feedPassword) ? new Date() : null,
+      feedPassword: feedPassword ? encryptFeedPassword(feedPassword) : null,
+      feedPasswordUpdatedAt: feedPassword ? new Date() : null,
       demarcheSimplifieeToken: input.demarcheSimplifieeToken?.trim() ? encrypt(input.demarcheSimplifieeToken.trim()) : null,
       apikey: normalizeOptionalString(input.apikey),
       description: normalizeOptionalString(input.description) ?? "",
@@ -368,7 +370,7 @@ export const publisherService = (() => {
   /** Mot de passe du flux en clair, réservé au job d'import. */
   const findFeedPassword = async (id: string): Promise<string | null> => {
     const publisher = await publisherRepository.findUnique({ where: { id }, select: { feedPassword: true } });
-    return publisher?.feedPassword ?? null;
+    return publisher?.feedPassword != null ? decryptFeedPassword(publisher.feedPassword) : null;
   };
 
   const hasPublisherRelationAccess = async (publisherId: string, accessiblePublisherIds: string[]): Promise<boolean> => {
@@ -486,8 +488,9 @@ export const publisherService = (() => {
       data.feedUsername = normalizeOptionalString(patch.feedUsername);
     }
     if (patch.feedPassword !== undefined) {
-      data.feedPassword = normalizeOptionalString(patch.feedPassword);
-      data.feedPasswordUpdatedAt = data.feedPassword ? new Date() : null;
+      const feedPassword = normalizeOptionalString(patch.feedPassword);
+      data.feedPassword = feedPassword ? encryptFeedPassword(feedPassword) : null;
+      data.feedPasswordUpdatedAt = feedPassword ? new Date() : null;
     }
     if (patch.demarcheSimplifieeToken !== undefined) {
       data.demarcheSimplifieeToken = patch.demarcheSimplifieeToken?.trim() ? encrypt(patch.demarcheSimplifieeToken.trim()) : null;

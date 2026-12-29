@@ -2,6 +2,7 @@ import request from "supertest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PUBLISHER_IDS } from "@/config";
+import { prisma } from "@/db/postgres";
 import { asyncTaskBus } from "@/services/async-task";
 import { publisherService } from "@/services/publisher";
 import publisherDiffusionRuleService from "@/services/publisher-diffusion-rule";
@@ -189,7 +190,9 @@ describe("Dashboard publisher controller", () => {
     expect(res.body.data.feedUsername).toBe("feed-user");
     expect(res.body.data.hasFeedPassword).toBe(true);
     expect(res.body.data.feedPasswordUpdatedAt).toBeTruthy();
-    expect(JSON.stringify(res.body)).not.toContain("feed-pass");
+    const stored = await prisma.publisher.findUniqueOrThrow({ where: { id: publisherId }, select: { feedPassword: true } });
+    expect(stored.feedPassword).toMatch(/^feed-password:v1:/);
+    expect(res.body.data).not.toHaveProperty("feedPassword");
     expect(await publisherService.findFeedPassword(publisherId)).toBe("feed-pass");
 
     const get = await request(app).get(`/publisher/${publisherId}`).set(authHeader());
@@ -201,6 +204,7 @@ describe("Dashboard publisher controller", () => {
     expect(del.body.data.feedUsername).toBeNull();
     expect(del.body.data.hasFeedPassword).toBe(false);
     expect(del.body.data.feedPasswordUpdatedAt).toBeNull();
+    expect(await publisherService.findFeedPassword(publisherId)).toBeNull();
   });
 
   it("rejects PUT /publisher/:id/feed-credentials for another publisher", async () => {
