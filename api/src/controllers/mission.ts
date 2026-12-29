@@ -241,17 +241,14 @@ router.get("/autocomplete", passport.authenticate("user", { session: false }), a
       domain: undefined,
     });
 
+    const search = query.data.search.toLowerCase();
     const values = new Map<string, number>();
     missions.data.forEach((mission) => {
-      const fieldValue = query.data.field === "parentOrganization" ? mission.organizationReseaux : (mission as any)[query.data.field];
-      if (Array.isArray(fieldValue)) {
-        fieldValue.forEach((val) => {
-          if (typeof val === "string" && new RegExp(query.data.search, "i").test(val)) {
-            values.set(val, (values.get(val) ?? 0) + 1);
-          }
-        });
-      } else if (typeof fieldValue === "string" && new RegExp(query.data.search, "i").test(fieldValue)) {
-        values.set(fieldValue, (values.get(fieldValue) ?? 0) + 1);
+      const fieldValue = (mission as any)[query.data.field];
+      for (const value of Array.isArray(fieldValue) ? fieldValue : [fieldValue]) {
+        if (typeof value === "string" && value.toLowerCase().includes(search)) {
+          values.set(value, (values.get(value) ?? 0) + 1);
+        }
       }
     });
 
