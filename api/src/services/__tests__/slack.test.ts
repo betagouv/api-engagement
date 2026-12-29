@@ -28,7 +28,7 @@ describe("postMessage", () => {
 });
 
 describe("respondEphemeral", () => {
-  it.each(["https://hooks.slack.com/actions/team/action/token", "https://hooks.slack-gov.com/services/team/action/token?key=value"])(
+  it.each(["https://hooks.slack.com/actions/team/action/token", "https://hooks.slack.com/services/team/action/token?key=value"])(
     "publie la réponse éphémère vers %s sans suivre de redirection",
     async (responseUrl) => {
       await respondEphemeral(responseUrl, "Bonjour");

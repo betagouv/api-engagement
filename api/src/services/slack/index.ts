@@ -2,7 +2,7 @@ import { SLACK_TOKEN } from "@/config";
 
 type Message = { title?: string; text: string; author_name?: string; color?: string };
 
-const slackWebhookOrigins = ["https://hooks.slack.com", "https://hooks.slack-gov.com"];
+const slackWebhookOrigin = "https://hooks.slack.com";
 
 const logMessage = ({ title, text, author_name, color }: Message, channelId: string) => {
   console.log(`---- SLACK ----`);
@@ -61,12 +61,11 @@ export const respondEphemeral = async (responseUrl: string, text: string) => {
   }
 
   const response = URL.parse(responseUrl);
-  const origin = slackWebhookOrigins.find((origin) => origin === response?.origin);
-  if (!response || !origin || response.username || response.password || !/^\/(?:actions|services)\//.test(response.pathname)) {
+  if (!response || response.origin !== slackWebhookOrigin || response.username || response.password || !/^\/(?:actions|services)\//.test(response.pathname)) {
     throw new Error("Invalid Slack response URL");
   }
 
-  const url = new URL(origin);
+  const url = new URL(slackWebhookOrigin);
   url.pathname = response.pathname;
   url.search = response.search;
 
