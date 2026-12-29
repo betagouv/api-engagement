@@ -42,13 +42,18 @@ module "metabase_oauth_proxy" {
   count  = var.enable_metabase_oauth_proxy ? 1 : 0
 
   name                = "${var.workspace}-metabase-oauth-proxy"
-  project_id          = var.project_id
   namespace_id        = scaleway_container_namespace.main.id
   hostname            = var.metabase_hostname
   upstream_url        = local.metabase_direct_url
   upstream_auth_token = scaleway_iam_api_key.metabase_access["proxy"].secret_key
   min_scale           = var.metabase_oauth_proxy_min_scale
   max_scale           = var.metabase_oauth_proxy_max_scale
+
+  credentials = {
+    client_id     = lookup(local.secrets, "METABASE_OAUTH_PROXY_CLIENT_ID", "")
+    client_secret = lookup(local.secrets, "METABASE_OAUTH_PROXY_CLIENT_SECRET", "")
+    cookie_secret = lookup(local.secrets, "METABASE_OAUTH_PROXY_COOKIE_SECRET", "")
+  }
 
   oidc_provider = {
     name       = "ProConnect"

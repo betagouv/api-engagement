@@ -1,11 +1,6 @@
 variable "name" {
   type        = string
-  description = "Nom du conteneur et du secret JSON correspondant dans Scaleway Secret Manager."
-}
-
-variable "project_id" {
-  type        = string
-  description = "Projet Scaleway qui contient le secret oauth-proxy."
+  description = "Nom du conteneur Scaleway du proxy."
 }
 
 variable "namespace_id" {
@@ -50,6 +45,26 @@ variable "oidc_provider" {
   validation {
     condition     = can(regex("^https://[^/\\s]+", var.oidc_provider.issuer_url))
     error_message = "Le fournisseur OIDC exige un issuer HTTPS."
+  }
+}
+
+variable "credentials" {
+  type = object({
+    client_id     = string
+    client_secret = string
+    cookie_secret = string
+  })
+  sensitive   = true
+  description = "Identifiants OIDC et secret de session."
+
+  validation {
+    condition = try(
+      trimspace(var.credentials.client_id) != "" &&
+      trimspace(var.credentials.client_secret) != "" &&
+      can(regex("^[A-Za-z0-9_-]{43}=$", var.credentials.cookie_secret)),
+      false
+    )
+    error_message = "Configurer client_id, client_secret et cookie_secret (32 octets en base64url avec padding) pour le proxy."
   }
 }
 
