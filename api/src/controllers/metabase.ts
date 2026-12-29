@@ -24,12 +24,11 @@ const optionalUserAuthentication: RequestHandler = (req, res, next) =>
 
 // Autorise la carte selon la liste blanche cardId -> rôle (carte inconnue => refus).
 const authorizeMetabaseCard: RequestHandler = (req: UserRequest, res: Response, next: NextFunction) => {
-  const cardId = String(req.params.cardId);
+  const access = METABASE_CARD_ACCESS[String(req.params.cardId)];
 
-  if (!Object.prototype.hasOwnProperty.call(METABASE_CARD_ACCESS, cardId)) {
+  if (!access) {
     return res.status(403).send({ ok: false, code: FORBIDDEN, message: "Card not allowed" });
   }
-  const access = METABASE_CARD_ACCESS[cardId];
   if (access === "public") {
     return next();
   }

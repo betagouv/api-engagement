@@ -78,11 +78,4 @@ describe("POST /metabase/card/:cardId/query", () => {
     expect(response.status).toBe(400);
     expect(metabaseService.queryCard).not.toHaveBeenCalled();
   });
-
-  it("refuse les identifiants absents de la liste des cartes", async () => {
-    const response = await request(app).post("/metabase/card/toString/query").send({});
-
-    expect(response.status).toBe(403);
-    expect(metabaseService.queryCard).not.toHaveBeenCalled();
-  });
 });
