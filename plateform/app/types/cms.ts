@@ -156,10 +156,24 @@ export type CmsPage = {
 // Tag d'article : filtre de /actualites et URL /actualites/categorie/<slug>.
 export type CmsTag = { name: string; slug: string };
 
-// Article de blog (/actualites/<slug>) : mêmes blocs que les pages, sans hero (le titre est l'unique h1).
+// Fichier d'un contenu de type vidéo (vertical 9:16). `captions` est un .vtt : source du transcript et, si `burnedInSubtitles` est faux, des sous-titres.
+export type CmsVideo = {
+  file: CmsMedia | null;
+  captions: CmsMedia | null;
+  burnedInSubtitles: boolean;
+  durationSeconds: number | null;
+};
+
+export type CmsArticleKind = "article" | "video";
+
+// Article de blog ou vidéo (/actualites/<slug>) : mêmes blocs que les pages, sans hero (le titre est l'unique h1).
 export type CmsArticle = {
   title: string;
   slug: string;
+  // `null` (articles antérieurs au champ) vaut « article ».
+  kind?: CmsArticleKind | null;
+  // Renseigné pour une vidéo seulement (à peupler : cf. `POPULATE`).
+  video?: CmsVideo | null;
   chapeau: string;
   // Obligatoire à la publication seulement : null dans l'aperçu d'un brouillon.
   cover: CmsMedia | null;
@@ -174,6 +188,7 @@ export type CmsArticle = {
   noindex: boolean;
   ctaLabel: string | null;
   listesNewsletter?: NewsletterListChoice | null;
+  // Facultatifs pour une vidéo.
   blocks: CmsBlock[];
 };
 

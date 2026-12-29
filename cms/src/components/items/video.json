@@ -1,0 +1,35 @@
+{
+  "collectionName": "components_items_videos",
+  "info": {
+    "displayName": "Vidéo",
+    "icon": "play",
+    "description": "Fichier vidéo d'un contenu de type « Vidéo » (format vertical 9:16), avec ses sous-titres et sa durée."
+  },
+  "attributes": {
+    "file": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["videos"],
+      "required": true,
+      "description": "Fichier mp4 ré-encodé (H.264/AAC, 720×1280, faststart) : voir « Vidéos » dans le README du CMS."
+    },
+    "captions": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["files"],
+      "required": true,
+      "description": "Fichier WebVTT (.vtt) horodaté : source du transcript et des sous-titres. Obligatoire, même si les sous-titres sont incrustés dans l'image."
+    },
+    "burnedInSubtitles": {
+      "type": "boolean",
+      "default": false,
+      "description": "À cocher si les sous-titres sont incrustés dans l'image : le fichier .vtt ne sert alors qu'au transcript. Décoché, il est aussi affiché comme sous-titres."
+    },
+    "durationSeconds": {
+      "type": "integer",
+      "required": true,
+      "min": 1,
+      "description": "Durée en secondes, affichée sur la carte (ex. : 48 pour 0:48)."
+    }
+  }
+}

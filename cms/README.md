@@ -81,6 +81,25 @@ La page du seed est rendue sur `/chacun-pour-tous` (la landing n'existe plus en 
 - Champs texte des blocs « tout faits » : `==mot==` surligne, `[libellé](/chemin)` crée un lien, un retour à la ligne est conservé.
 - Texte riche (`rich-text`) : éditeur « Blocks » de Strapi (sans tableaux). « Titre 1 » donne un h2 (le h1 est le titre de la page), « Titre 2 » un h3, etc. Le texte alternatif des images se renseigne dans la médiathèque ; sans lui, l'image est décorative.
 
+## Vidéos
+
+Une vidéo est un `article` dont `kind` vaut `video` (même URL `/actualites/<slug>`, mêmes tags, même liste que les articles). Le composant `items.video` porte :
+
+- `file` : mp4 vertical (9:16) ;
+- `captions` : fichier WebVTT (`.vtt`) horodaté, **obligatoire**, source du transcript et des sous-titres ;
+- `burnedInSubtitles` : à cocher si les sous-titres sont incrustés dans l'image (le `.vtt` ne sert alors qu'au transcript) ;
+- `durationSeconds` : durée affichée sur la carte.
+
+Les blocs sont facultatifs pour une vidéo (texte sous le lecteur) et obligatoires pour un article. Les règles de publication (`src/api/article/validation.ts`, appliquées à la publication seulement : un brouillon peut être incomplet) se vérifient avec `npm run check`.
+
+Ré-encoder le mp4 une fois avant l'envoi (Strapi ne transcode pas) :
+
+```bash
+ffmpeg -i source.mov -vf "scale=720:-2" -c:v libx264 -profile:v high -crf 23 -preset slow -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart video.mp4
+```
+
+Pas de lecture automatique, pas d'audiodescription pour le moment. Cadrage complet : `docs/actualites-videos.md`.
+
 ## Historique des pages
 
 Un instantané du brouillon est enregistré dans `page-version` à chaque création, enregistrement ou publication d'une page (middleware du Document Service dans `src/history.ts`, 50 versions conservées par page, pas de doublon si rien n'a changé). Le panneau « Historique » de la page (`src/admin/components/page-history.tsx`) ouvre une modale qui liste les versions (regroupées par mois, version actuelle en surbrillance, statut Brouillon/Publiée, filtre « Versions publiées », pastille par auteur, défilement) et restaure l'une d'elles dans le brouillon ; la publication reste manuelle.

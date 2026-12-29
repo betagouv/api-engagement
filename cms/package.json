@@ -7,6 +7,7 @@
     "dev": "strapi develop",
     "build": "strapi build",
     "start": "strapi start",
+    "check": "ts-node scripts/check-article-validation.ts",
     "seed": "ts-node scripts/seed.ts",
     "seed:pages": "ts-node scripts/seed-pages.ts",
     "seed:remote": "node --env-file-if-exists=.env --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/seed-remote.ts",

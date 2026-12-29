@@ -5,7 +5,7 @@
     "singularName": "article",
     "pluralName": "articles",
     "displayName": "Article",
-    "description": "Article de blog, rendu par plateform sur /actualites/<slug>. Mêmes blocs que les pages, sauf le hero : le titre de l'article est l'unique titre de niveau 1."
+    "description": "Article ou vidéo, rendu par plateform sur /actualites/<slug>. Mêmes blocs que les pages, sauf le hero : le titre est l'unique titre de niveau 1."
   },
   "options": {
     "draftAndPublish": true
@@ -26,6 +26,12 @@
       "regex": "^[a-z0-9]+(-[a-z0-9]+)*$",
       "description": "Dans l'URL /actualites/<slug> : le modifier change l'adresse de l'article."
     },
+    "kind": {
+      "type": "enumeration",
+      "enum": ["article", "video"],
+      "default": "article",
+      "description": "Article : blocs de contenu. Vidéo : composant « Vidéo » ci-dessous (fichier, sous-titres .vtt, durée), blocs facultatifs sous le lecteur. Vide : article."
+    },
     "chapeau": {
       "type": "text",
       "required": true,
@@ -37,7 +43,7 @@
       "multiple": false,
       "required": true,
       "allowedTypes": ["images"],
-      "description": "Image (décorative, sans texte alternatif) de la vignette dans les listes. Non affichée dans l'article : utiliser un bloc Image."
+      "description": "Image (décorative, sans texte alternatif) de la vignette dans les listes ; pour une vidéo, aussi son poster. Non affichée dans l'article : utiliser un bloc Image."
     },
     "publicationDate": {
       "type": "date",
@@ -79,9 +85,15 @@
       "default": "newsletter",
       "description": "Listes alimentées par les inscriptions faites sur la page : newsletter seule, ou newsletter et recommandations futures."
     },
+    "video": {
+      "type": "component",
+      "repeatable": false,
+      "component": "items.video",
+      "description": "Obligatoire pour une vidéo (contrôlé à la publication), ignoré pour un article."
+    },
     "blocks": {
       "type": "dynamiczone",
-      "required": true,
+      "description": "Obligatoire pour un article (au moins un bloc, contrôlé à la publication) ; facultatif pour une vidéo.",
       "components": [
         "blocks.mission-detail",
         "blocks.rich-text",
