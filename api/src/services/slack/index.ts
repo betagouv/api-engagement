@@ -57,9 +57,31 @@ export const respondEphemeral = async (responseUrl: string, text: string) => {
     logMessage({ text }, "ephemeral");
     return;
   }
-  await fetch(responseUrl, {
+
+  const response = URL.parse(responseUrl);
+  if (!response || response.username || response.password || !/^\/(?:actions|services)\//.test(response.pathname)) {
+    throw new Error("Invalid Slack response URL");
+  }
+
+  // Construire la destination à partir des origines Slack autorisées.
+  let url: URL;
+  switch (response.origin) {
+    case "https://hooks.slack.com":
+      url = new URL("https://hooks.slack.com");
+      break;
+    case "https://hooks.slack-gov.com":
+      url = new URL("https://hooks.slack-gov.com");
+      break;
+    default:
+      throw new Error("Invalid Slack response URL");
+  }
+  url.pathname = response.pathname;
+  url.search = response.search;
+
+  await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ response_type: "ephemeral", replace_original: false, text }),
+    redirect: "error",
   });
 };

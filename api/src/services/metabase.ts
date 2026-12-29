@@ -25,9 +25,10 @@ const resolveDateInTimezone = (value: string, timeZone: string) => {
   }).format(date);
 };
 
-const getCardParameters = async (cardId: string | number) => {
+const getCardParameters = async (cardId: number) => {
   const response = await fetch(`${METABASE_URL}/api/card/${cardId}`, {
     headers: buildHeaders(),
+    redirect: "error",
   });
 
   if (!response.ok) {
@@ -38,7 +39,7 @@ const getCardParameters = async (cardId: string | number) => {
   return Array.isArray(card.parameters) ? card.parameters : [];
 };
 
-const buildParametersFromVariables = (variables: QueryOptions["variables"], cardId: string | number, cardParameters: Array<MetabaseCardParameter>) => {
+const buildParametersFromVariables = (variables: QueryOptions["variables"], cardId: number, cardParameters: Array<MetabaseCardParameter>) => {
   if (!variables) {
     return undefined;
   }
@@ -84,10 +85,9 @@ type CardResult = { ok: boolean; status: number; data: unknown };
 // Seules les cartes publiques sont mises en cache : les autres sont scopées par tenant et doivent rester à jour.
 const publicCardCache = createTtlCache<CardResult>({ ttlMs: 5 * 60 * 1000 });
 
-const cacheKey = (cardId: string | number, variables: QueryOptions["variables"]) =>
-  `${cardId}:${JSON.stringify(Object.entries(variables ?? {}).sort(([a], [b]) => a.localeCompare(b)))}`;
+const cacheKey = (cardId: number, variables: QueryOptions["variables"]) => `${cardId}:${JSON.stringify(Object.entries(variables ?? {}).sort(([a], [b]) => a.localeCompare(b)))}`;
 
-const fetchCard = async (cardId: string | number, { variables }: QueryOptions): Promise<CardResult> => {
+const fetchCard = async (cardId: number, { variables }: QueryOptions): Promise<CardResult> => {
   if (!METABASE_URL) {
     throw new Error("METABASE_URL is missing");
   }
@@ -105,6 +105,7 @@ const fetchCard = async (cardId: string | number, { variables }: QueryOptions): 
     method: "POST",
     headers: buildHeaders(),
     body: JSON.stringify(payload),
+    redirect: "error",
   });
 
   const contentType = response.headers.get("content-type") || "";
@@ -119,12 +120,18 @@ const fetchCard = async (cardId: string | number, { variables }: QueryOptions): 
 
 export const metabaseService = {
   async queryCard(cardId: string | number, options: QueryOptions = {}) {
-    if (METABASE_CARD_ACCESS[String(cardId)] !== "public") {
-      return fetchCard(cardId, options);
+    // Les appels internes et HTTP ne peuvent ajouter qu'un identifiant numérique au chemin.
+    const numericCardId = Number(cardId);
+    if (!Number.isSafeInteger(numericCardId) || numericCardId <= 0 || String(numericCardId) !== String(cardId)) {
+      throw new Error("Invalid Metabase card ID");
+    }
+
+    if (METABASE_CARD_ACCESS[numericCardId] !== "public") {
+      return fetchCard(numericCardId, options);
     }
     return publicCardCache.getOrLoad(
-      cacheKey(cardId, options.variables),
-      () => fetchCard(cardId, options),
+      cacheKey(numericCardId, options.variables),
+      () => fetchCard(numericCardId, options),
       (result) => result.ok
     );
   },
