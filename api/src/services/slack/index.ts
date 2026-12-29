@@ -2,6 +2,8 @@ import { SLACK_TOKEN } from "@/config";
 
 type Message = { title?: string; text: string; author_name?: string; color?: string };
 
+const slackWebhookOrigin = "https://hooks.slack.com";
+
 const logMessage = ({ title, text, author_name, color }: Message, channelId: string) => {
   console.log(`---- SLACK ----`);
   console.log(`title: ${title}`);
@@ -57,9 +59,20 @@ export const respondEphemeral = async (responseUrl: string, text: string) => {
     logMessage({ text }, "ephemeral");
     return;
   }
-  await fetch(responseUrl, {
+
+  const response = URL.parse(responseUrl);
+  if (!response || response.origin !== slackWebhookOrigin || response.username || response.password || !/^\/(?:actions|services)\//.test(response.pathname)) {
+    throw new Error("Invalid Slack response URL");
+  }
+
+  const url = new URL(slackWebhookOrigin);
+  url.pathname = response.pathname;
+  url.search = response.search;
+
+  await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ response_type: "ephemeral", replace_original: false, text }),
+    redirect: "error",
   });
 };
