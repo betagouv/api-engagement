@@ -19,6 +19,7 @@ const Diffuseur = ({ values, onChange, errors }) => {
       try {
         const res = await api.post("/publisher/search", {
           role: "annonceur",
+          withMissionCount: true,
         });
         if (!res.ok) {
           throw res;

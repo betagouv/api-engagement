@@ -51,6 +51,7 @@ router.post("/search", passport.authenticate(["user", "admin"], { session: false
         role: zod.string().optional(),
         sendReport: zod.boolean().optional(),
         missionType: zod.enum(PublisherMissionType).nullable().optional(),
+        withMissionCount: zod.boolean().optional(),
       })
       .safeParse(req.body);
 
@@ -83,7 +84,9 @@ router.post("/search", passport.authenticate(["user", "admin"], { session: false
 
     const { data, total } = await publisherService.findPublishersWithCount(filters);
 
-    return res.status(200).send({ ok: true, data: data.map((publisher) => publisherService.toPublicPublisher(publisher)), total });
+    const publicPublishers = data.map((publisher) => publisherService.toPublicPublisher(publisher));
+
+    return res.status(200).send({ ok: true, data: body.data.withMissionCount ? await publisherService.withMissionCounts(publicPublishers) : publicPublishers, total });
   } catch (error) {
     next(error);
   }
