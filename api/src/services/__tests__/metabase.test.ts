@@ -27,8 +27,8 @@ describe("metabaseService.queryCard", () => {
     } as Parameters<typeof metabaseService.queryCard>[1]);
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(fetchMock).toHaveBeenNthCalledWith(1, "https://metabase.example/api/card/5494", expect.objectContaining({ redirect: "error" }));
-    expect(fetchMock).toHaveBeenNthCalledWith(2, "https://metabase.example/api/card/5494/query", expect.objectContaining({ redirect: "error" }));
+    expect(fetchMock).toHaveBeenNthCalledWith(1, "https://metabase.example/api/card/5494", expect.objectContaining({ headers: expect.any(Object) }));
+    expect(fetchMock).toHaveBeenNthCalledWith(2, "https://metabase.example/api/card/5494/query", expect.objectContaining({ method: "POST" }));
     const [, options] = fetchMock.mock.calls[1];
     expect(JSON.parse(options.body)).toEqual({ parameters: [{ id: "publisher-param", value: "own-publisher" }] });
   });

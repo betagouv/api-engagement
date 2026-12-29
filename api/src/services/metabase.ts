@@ -28,7 +28,6 @@ const resolveDateInTimezone = (value: string, timeZone: string) => {
 const getCardParameters = async (cardId: number) => {
   const response = await fetch(`${METABASE_URL}/api/card/${cardId}`, {
     headers: buildHeaders(),
-    redirect: "error",
   });
 
   if (!response.ok) {
@@ -105,7 +104,6 @@ const fetchCard = async (cardId: number, { variables }: QueryOptions): Promise<C
     method: "POST",
     headers: buildHeaders(),
     body: JSON.stringify(payload),
-    redirect: "error",
   });
 
   const contentType = response.headers.get("content-type") || "";
