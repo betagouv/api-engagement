@@ -180,9 +180,11 @@ models:
         description: Identifiant de la règle parente à laquelle cette règle est combinée (auto-référence, nullable).
         tests:
           - relationships:
-              to: ref('publisher_diffusion_rule')
-              field: id
-              where: combined_with_id is not null
+              arguments:
+                to: ref('publisher_diffusion_rule')
+                field: id
+              config:
+                where: combined_with_id is not null
       - name: created_at
         description: Timestamp de création.
       - name: updated_at

@@ -28,7 +28,8 @@ models:
         tests:
           - not_null
           - accepted_values:
-              values: ["TODO", "IN_PROGRESS", "RESOLVED", "IGNORED"]
+              arguments:
+                values: ["TODO", "IN_PROGRESS", "RESOLVED", "IGNORED"]
       - name: occurrences
         description: Nombre de réceptions cumulées.
       - name: procedure_url
