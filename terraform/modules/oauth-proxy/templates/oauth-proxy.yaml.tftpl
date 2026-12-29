@@ -1,0 +1,31 @@
+server:
+  bindAddress: "0.0.0.0:4180"
+
+providers:
+  - id: oidc
+    provider: oidc
+    name: ${jsonencode(provider_name)}
+    clientID: ${jsonencode(client_id)}
+    clientSecretFile: "$${OAUTH_PROXY_CONFIG_DIR}/client-secret"
+    scope: "openid email"
+    code_challenge_method: S256
+    oidcConfig:
+      issuerURL: ${jsonencode(issuer_url)}
+      insecureSkipNonce: false
+
+upstreamConfig:
+  upstreams:
+    - id: upstream
+      path: /
+      uri: ${jsonencode(upstream_url)}
+      passHostHeader: false
+      timeout: 300s
+
+%{ if use_upstream_auth ~}
+injectRequestHeaders:
+  - name: X-Auth-Token
+    preserveRequestValue: false
+    values:
+      - secretSource:
+          fromEnv: OAUTH_PROXY_UPSTREAM_AUTH_TOKEN
+%{ endif ~}

@@ -80,6 +80,9 @@ enable_metabase   = true
 metabase_hostname = "metabase.api-engagement.beta.gouv.fr"
 metabase_image    = "metabase/metabase:v0.66.2"
 
+# OAuth proxy de Metabase
+metabase_oauth_proxy_issuer_url = "https://auth.agentconnect.gouv.fr/api/v2"
+
 private_network_cidr = "10.40.0.0/22"
 
 typesense_load_balancer_private_ip = "10.40.2.10"

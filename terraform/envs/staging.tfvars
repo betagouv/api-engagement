@@ -66,6 +66,11 @@ metabase_hostname  = "metabase.api-engagement-dev.fr"
 metabase_image     = "metabase/metabase:v0.66.2"
 metabase_min_scale = 0
 
+# OAuth proxy de Metabase
+enable_metabase_oauth_proxy     = true
+metabase_oauth_proxy_issuer_url = "https://fca.integ01.dev-agentconnect.fr/api/v2"
+metabase_oauth_proxy_min_scale  = 0
+
 typesense_load_balancer_private_ip = "10.41.2.10"
 
 typesense_nodes = {

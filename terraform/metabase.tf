@@ -17,7 +17,7 @@ resource "scaleway_container" "metabase" {
   min_scale          = var.metabase_min_scale
   max_scale          = var.metabase_max_scale
   timeout            = 300
-  privacy            = "public"
+  privacy            = var.enable_metabase_oauth_proxy ? "private" : "public"
   protocol           = "http1"
   http_option        = "redirected"
   deploy             = true

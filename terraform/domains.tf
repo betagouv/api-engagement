@@ -18,7 +18,7 @@ resource "scaleway_container_domain" "cms" {
 
 resource "scaleway_container_domain" "metabase" {
   count        = var.enable_metabase && var.metabase_hostname != "" ? 1 : 0
-  container_id = scaleway_container.metabase[0].id
+  container_id = var.enable_metabase_oauth_proxy ? module.metabase_oauth_proxy[0].container_id : scaleway_container.metabase[0].id
   hostname     = var.metabase_hostname
 }
 

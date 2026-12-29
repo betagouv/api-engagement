@@ -172,6 +172,15 @@ resource "scaleway_job_definition" "report" {
   }
 
   env = local.all_env_vars
+
+  dynamic "secret_reference" {
+    for_each = local.metabase_clients_use_iam ? scaleway_secret_version.metabase_api_token : []
+    content {
+      secret_id      = secret_reference.value.secret_id
+      secret_version = tostring(secret_reference.value.revision)
+      environment    = "METABASE_SCW_TOKEN"
+    }
+  }
 }
 
 # Job Definition for the 'warnings' task

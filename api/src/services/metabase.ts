@@ -1,4 +1,4 @@
-import { METABASE_API_KEY, METABASE_URL } from "@/config";
+import { METABASE_API_KEY, METABASE_SCW_TOKEN, METABASE_URL } from "@/config";
 import { METABASE_CARD_ACCESS } from "@/constants/metabase";
 import { createTtlCache } from "@/services/cache";
 
@@ -26,9 +26,7 @@ const resolveDateInTimezone = (value: string, timeZone: string) => {
 };
 
 const getCardParameters = async (cardId: string | number) => {
-  const response = await fetch(`${METABASE_URL}/api/card/${cardId}`, {
-    headers: buildHeaders(),
-  });
+  const response = await fetchMetabase(`/api/card/${cardId}`);
 
   if (!response.ok) {
     throw new Error(`Metabase card ${cardId} metadata returned ${response.status}`);
@@ -71,12 +69,21 @@ const buildParametersFromVariables = (variables: QueryOptions["variables"], card
   });
 };
 
-const buildHeaders = () => {
+const fetchMetabase = (path: string, options?: RequestInit) => {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (METABASE_API_KEY) {
     headers["x-api-key"] = METABASE_API_KEY;
   }
-  return headers;
+  if (METABASE_SCW_TOKEN) {
+    headers["x-auth-token"] = METABASE_SCW_TOKEN;
+  }
+
+  return fetch(`${METABASE_URL}${path}`, {
+    ...options,
+    headers,
+    // Une redirection ne doit pas transmettre le jeton IAM à un autre hôte.
+    redirect: METABASE_SCW_TOKEN ? "error" : undefined,
+  });
 };
 
 type CardResult = { ok: boolean; status: number; data: unknown };
@@ -101,9 +108,8 @@ const fetchCard = async (cardId: string | number, { variables }: QueryOptions): 
     payload.parameters = computedParameters;
   }
 
-  const response = await fetch(`${METABASE_URL}/api/card/${cardId}/query`, {
+  const response = await fetchMetabase(`/api/card/${cardId}/query`, {
     method: "POST",
-    headers: buildHeaders(),
     body: JSON.stringify(payload),
   });
 
