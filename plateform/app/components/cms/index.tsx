@@ -251,7 +251,7 @@ function Block({ block, index, context }: { block: CmsBlock; index: number; cont
             width={block.image.width ?? undefined}
             height={block.image.height ?? undefined}
             loading="lazy"
-            className="h-auto max-w-full"
+            className="h-auto w-full"
           />
           {block.caption && <figcaption className="fr-text--xs mt-2">{block.caption}</figcaption>}
         </figure>
