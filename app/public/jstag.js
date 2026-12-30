@@ -110,8 +110,15 @@
         if (window._apieng.humanConfirmed) return;
         if (!window._apieng.pageLoadTime || Date.now() - window._apieng.pageLoadTime < 2000) return;
 
-        const apiengagementId = window.sessionStorage.getItem("apiengagement_tracking_id");
-        const trackingToken = window.sessionStorage.getItem("apiengagement_tracking_token");
+        // sessionStorage lève une SecurityError quand le navigateur bloque le stockage (iframe tierce, cookies bloqués).
+        let apiengagementId;
+        let trackingToken;
+        try {
+          apiengagementId = window.sessionStorage.getItem("apiengagement_tracking_id");
+          trackingToken = window.sessionStorage.getItem("apiengagement_tracking_token");
+        } catch (error) {
+          return;
+        }
         if (!apiengagementId) return;
 
         const confirmationUrl = new URL(`${window._apieng.eventHost}/r/${apiengagementId}/confirm-human`);
@@ -179,7 +186,7 @@
       }),
       (window._apieng.getCookieValue = function (e) {
         for (var n = e + "=", i = decodeURIComponent(document.cookie).split(";"), o = 0; o < i.length; o++) {
-          for (var a = i[o]; " " == a.charAt(0); ) a = a.substring(1);
+          for (var a = i[o]; " " == a.charAt(0);) a = a.substring(1);
           if (0 == a.indexOf(n) && a.substring(n.length, a.length).length !== 0) return a.substring(n.length, a.length);
         }
         return null;
