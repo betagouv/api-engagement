@@ -93,6 +93,7 @@ export type CmsBlock =
   | { __component: "blocks.image"; image: CmsMedia; caption: string | null }
   | {
       __component: "blocks.etapes";
+      title?: string | null;
       description?: string | null;
       items: { icon: string; title: string; description: string; linkLabel?: string | null; linkUrl?: string | null }[];
       ctaLabel?: string | null;

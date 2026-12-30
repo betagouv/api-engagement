@@ -287,9 +287,10 @@ export const CMS_COMPONENT_EXAMPLES: { label: string; block: CmsBlock }[] = [
     },
   },
   {
-    label: "Avec un bouton personnalisé",
+    label: "Avec un bouton et un titre personnalisés",
     block: {
       __component: "blocks.etapes",
+      title: "Comment devenir ==réserviste== ?",
       items: [
         { icon: "self_training", title: "Découvre la mission", description: "Conditions, formation, rythme : tout est expliqué avant de te lancer." },
         { icon: "search", title: "Postule en ligne", description: "Tu crées ton espace candidat sur le site de la Gendarmerie." },
