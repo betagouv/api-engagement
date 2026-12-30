@@ -290,14 +290,16 @@ const normalizeAddressesForComparison = (addresses: MissionRecord["addresses"]) 
     .map((address) => JSON.stringify(address))
     .sort();
 
-const HTML_TAG_REGEX = /<\/?[a-z][\s\S]*>/i;
+const HTML_TAG_START = /<\/?[a-z]/i;
 
 export const normalizeMissionDescriptionInput = (description?: string): Pick<MissionCreateInput, "description" | "descriptionHtml"> => {
   if (description === undefined) {
     return {};
   }
 
-  if (!HTML_TAG_REGEX.test(description)) {
+  // Chercher séparément la fin de balise évite de rescanner le reste du texte à chaque « < ».
+  const tagStart = HTML_TAG_START.exec(description);
+  if (!tagStart || description.lastIndexOf(">") < tagStart.index + tagStart[0].length) {
     return { description, descriptionHtml: description };
   }
 

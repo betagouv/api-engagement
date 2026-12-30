@@ -1,14 +1,7 @@
 import { ALERT_REPLY_PREFIX, processReply } from "@/services/alerts/reply";
 import type { AuditEvent } from "@/utils/audit-log";
 import { parseInboundAddress } from "./address";
-import type { InboundEmail, InboundOutcome } from "./types";
-
-// Fonctions déclenchées par mail entrant, par préfixe d'adresse (voir ./address.ts).
-// Un handler reçoit le mail et l'id extrait de l'adresse, et renvoie le résultat (traité ou non, événement d'audit).
-// Pour une nouvelle fonction : ajouter son préfixe ici.
-const handlers: Record<string, (mail: InboundEmail, id: string) => Promise<InboundOutcome>> = {
-  [ALERT_REPLY_PREFIX]: processReply,
-};
+import type { InboundEmail } from "./types";
 
 // Réponses automatiques (absence, accusé de réception) : jamais une action de l'utilisateur (RFC 3834).
 export const isAutoReply = (headers: InboundEmail["Headers"]): boolean => {
@@ -29,9 +22,8 @@ export const processInboundEmails = async (mails: InboundEmail[]): Promise<{ pro
     const addresses = [...(mail.Recipients ?? []), ...(mail.To ?? []).map((t) => t.Address)];
     for (const address of addresses) {
       const target = parseInboundAddress(address);
-      const handler = target && Object.prototype.hasOwnProperty.call(handlers, target.prefix) ? handlers[target.prefix] : undefined;
-      if (target && handler) {
-        const outcome = await handler(mail, target.id);
+      if (target?.prefix === ALERT_REPLY_PREFIX) {
+        const outcome = await processReply(mail, target.id);
         if (outcome.processed) {
           processed++;
         }

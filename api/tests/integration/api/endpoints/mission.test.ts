@@ -107,6 +107,16 @@ describe("Dashboard mission controller", () => {
   });
 
   describe("GET /mission/autocomplete?field=city", () => {
+    it("matches punctuation literally and ignores case", async () => {
+      await createTestMission({ publisherId, city: "Nantes (centre)" });
+      await createTestMission({ publisherId, city: "Nantes centre" });
+
+      const res = await request(app).get("/mission/autocomplete").query({ field: "city", search: "(CENTRE)", publishers: publisherId }).set(authHeader());
+
+      expect(res.status).toBe(200);
+      expect(res.body.data).toEqual([{ key: "Nantes (centre)", doc_count: 1 }]);
+    });
+
     it("returns cities of missions moderated by the user's publisher, even without any diffusion snapshot entry", async () => {
       const annonceur = await createTestPublisher();
       const moderateur = await createTestPublisher({ moderator: true, publishers: [{ publisherId: annonceur.id }] });

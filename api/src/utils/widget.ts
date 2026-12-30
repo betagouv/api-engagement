@@ -15,34 +15,34 @@ const ARRAY_FIELDS = new Set(["organizationActions", "parentOrganization", "tags
  * we pre-resolve the corresponding organization IDs using raw SQL (see `OrganizationArrayIdsResolver`).
  * Note: `tags` is a `Mission` column (not an organization) → not listed here, retains `{ has }`.
  */
-const ORG_ARRAY_FIELD_TO_COLUMN: Record<string, OrgArrayColumn> = {
-  parentOrganization: "parent_organizations",
-  organizationActions: "actions",
+const ORG_ARRAY_FIELD_TO_COLUMN = new Map<string, OrgArrayColumn>([
+  ["parentOrganization", "parent_organizations"],
+  ["organizationActions", "actions"],
   // LEGACY FIELDS to be removed after migration
-  associationReseaux: "parent_organizations",
-  organizationNetwork: "parent_organizations",
-  organizationReseaux: "parent_organizations",
-};
+  ["associationReseaux", "parent_organizations"],
+  ["organizationNetwork", "parent_organizations"],
+  ["organizationReseaux", "parent_organizations"],
+]);
 
 /**
  * Mapping des champs virtuels (utilisés dans les règles widget) vers les chemins Prisma réels.
  * Les champs non listés ici sont utilisés directement sur le modèle Mission.
  */
-const FIELD_TO_PRISMA_PATH: Record<string, (condition: any) => Prisma.MissionWhereInput> = {
-  domain: (condition) => ({ domain: { name: condition } }),
-  activity: (condition) => ({ activities: { some: { activity: { name: condition } } } }),
-  postalCode: (condition) => ({ addresses: { some: { postalCode: condition } } }),
-  departmentName: (condition) => ({ addresses: { some: { departmentName: condition } } }),
-  regionName: (condition) => ({ addresses: { some: { region: condition } } }),
-  organizationName: (condition) => ({ publisherOrganization: { name: condition } }),
-  parentOrganization: (condition) => ({ publisherOrganization: { parentOrganizations: condition } }),
-  organizationActions: (condition) => ({ publisherOrganization: { actions: condition } }),
+const FIELD_TO_PRISMA_PATH = new Map<string, (condition: any) => Prisma.MissionWhereInput>([
+  ["domain", (condition) => ({ domain: { name: condition } })],
+  ["activity", (condition) => ({ activities: { some: { activity: { name: condition } } } })],
+  ["postalCode", (condition) => ({ addresses: { some: { postalCode: condition } } })],
+  ["departmentName", (condition) => ({ addresses: { some: { departmentName: condition } } })],
+  ["regionName", (condition) => ({ addresses: { some: { region: condition } } })],
+  ["organizationName", (condition) => ({ publisherOrganization: { name: condition } })],
+  ["parentOrganization", (condition) => ({ publisherOrganization: { parentOrganizations: condition } })],
+  ["organizationActions", (condition) => ({ publisherOrganization: { actions: condition } })],
   // LEGACY FIELDS to be removed after migration
-  associationName: (condition) => ({ publisherOrganization: { name: condition } }),
-  associationReseaux: (condition) => ({ publisherOrganization: { parentOrganizations: condition } }),
-  organizationNetwork: (condition) => ({ publisherOrganization: { parentOrganizations: condition } }),
-  organizationReseaux: (condition) => ({ publisherOrganization: { parentOrganizations: condition } }),
-};
+  ["associationName", (condition) => ({ publisherOrganization: { name: condition } })],
+  ["associationReseaux", (condition) => ({ publisherOrganization: { parentOrganizations: condition } })],
+  ["organizationNetwork", (condition) => ({ publisherOrganization: { parentOrganizations: condition } })],
+  ["organizationReseaux", (condition) => ({ publisherOrganization: { parentOrganizations: condition } })],
+]);
 
 /**
  * LEGACY OPERATORS to be removed after migration
@@ -81,7 +81,7 @@ const buildRuleCondition = async (rule: WidgetRule, resolveOrganizationIds: Orga
   }
 
   // Organization-backed array fields: case-insensitive matching via ID pre-resolution.
-  const orgArrayColumn = ORG_ARRAY_FIELD_TO_COLUMN[field];
+  const orgArrayColumn = ORG_ARRAY_FIELD_TO_COLUMN.get(field);
   if (orgArrayColumn && (operator === "contains" || operator === "does_not_contain")) {
     const ids = await resolveOrganizationIds(orgArrayColumn, `${normalizedValue}`);
     const base: Prisma.MissionWhereInput = { publisherOrganizationId: { in: ids } };
@@ -123,7 +123,7 @@ const buildRuleCondition = async (rule: WidgetRule, resolveOrganizationIds: Orga
   }
 
   // Applique le mapping vers le chemin Prisma réel
-  const mapper = FIELD_TO_PRISMA_PATH[field];
+  const mapper = FIELD_TO_PRISMA_PATH.get(field);
   let result: Prisma.MissionWhereInput;
 
   if (mapper) {

@@ -1,6 +1,18 @@
-import { describe, expect, it } from "vitest";
 import { MissionAddress, MissionRecord } from "@/types";
-import { getMissionChanges } from "@/utils/mission";
+import { getMissionChanges, normalizeMissionDescriptionInput } from "@/utils/mission";
+import { describe, expect, it } from "vitest";
+
+describe("normalizeMissionDescriptionInput", () => {
+  it("conserve le texte lorsqu'il n'y a pas de fin de balise après son ouverture", () => {
+    const description = "Niveau > 2, exemple incomplet : <em";
+    expect(normalizeMissionDescriptionInput(description)).toEqual({ description, descriptionHtml: description });
+  });
+
+  it("convertit le HTML multiligne en conservant la description d'origine", () => {
+    const descriptionHtml = '<STRONG\n class="intro">Bonjour</STRONG>';
+    expect(normalizeMissionDescriptionInput(descriptionHtml)).toEqual({ description: "Bonjour", descriptionHtml });
+  });
+});
 
 describe("getMissionChanges", () => {
   const createBaseMission = (): MissionRecord =>
