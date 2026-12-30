@@ -52,10 +52,12 @@ const logEmailInDev = (body: EmailBody) => {
 };
 
 // Une réponse d'erreur Brevo est un objet, pas une Error : sans conversion, l'issue Sentry s'intitule seulement « captureException ».
-const captureEmailError = (error: unknown, templateId: number, options: EmailOptions) => {
+// Le statut HTTP distingue une réponse sans code Brevo (page d'erreur de passerelle, limite de débit…).
+const captureEmailError = (error: unknown, templateId: number, options: EmailOptions, status?: number) => {
   const brevoCode = typeof error === "object" && error !== null && "code" in error ? String(error.code) : "unknown_error";
-  const reportedError = error instanceof Error ? error : new Error(`Brevo email request failed: ${brevoCode}`);
-  captureException(reportedError, { extra: { templateId, options: sanitizeEmailOptions(options), brevoResponse: error } });
+  const statusSuffix = status ? ` (HTTP ${status})` : "";
+  const reportedError = error instanceof Error ? error : new Error(`Brevo email request failed: ${brevoCode}${statusSuffix}`);
+  captureException(reportedError, { extra: { templateId, options: sanitizeEmailOptions(options), status, brevoResponse: error } });
 };
 
 export const sendTemplate = async (templateId: number, options: EmailOptions): Promise<{ ok: boolean; data?: any }> => {
@@ -69,7 +71,7 @@ export const sendTemplate = async (templateId: number, options: EmailOptions): P
 
     const res = await requestBrevoApi("/smtp/email", body);
     if (!res.ok) {
-      captureEmailError(res.data, templateId, options);
+      captureEmailError(res.data, templateId, options, res.status);
       return { ok: false, data: res.data };
     }
     return { ok: true, data: res.data };

@@ -25,7 +25,9 @@ export const requestBrevoApi = async <T = any>(path: string, body: BrevoRequestB
   }
 
   const res = await fetch(`${BREVO_API_URL}${path}`, options);
-  const data = res.headers.get("content-type")?.includes("application/json") ? await res.json() : res;
+  // Brevo répond 204 sans corps (ex. DELETE /contacts/:id) tout en annonçant du JSON : ne pas lire un corps vide.
+  const isJson = res.status !== 204 && res.headers.get("content-type")?.includes("application/json");
+  const data = isJson ? await res.json() : res;
 
   return { ok: res.ok, status: res.status, data: data as T };
 };
