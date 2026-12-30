@@ -90,7 +90,7 @@ export type CmsBlock =
       icon?: string | null;
       quotes: { quote: string; author: string; role: string | null; photo: CmsMedia | null }[];
     }
-  | { __component: "blocks.image"; image: CmsMedia; caption: string | null }
+  | { __component: "blocks.image"; image: CmsMedia; alt?: string | null; caption: string | null }
   | {
       __component: "blocks.etapes";
       description?: string | null;

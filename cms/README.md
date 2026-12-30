@@ -80,6 +80,7 @@ La page du seed est rendue sur `/chacun-pour-tous` (la landing n'existe plus en 
 - Inscriptions à la newsletter (carte d'alertes, blocs `benefits` et `newsletter`) : la source envoyée à Brevo est déduite du slug (`engagement-securite` → `cms_engagement_securite`). Les listes alimentées se choisissent sur la page (`listesNewsletter` : `newsletter`, par défaut, ou `newsletter_et_recommandations`) ; les ids Brevo restent dans `api/src/services/brevo/newsletter.ts`, et un nouveau choix s'ajoute là, dans `NEWSLETTER_LIST_CHOICES` (`packages/dto`) et dans le schéma de la page. Renommer le slug change la source, pas les listes.
 - Champs texte des blocs « tout faits » : `==mot==` surligne, `[libellé](/chemin)` crée un lien, un retour à la ligne est conservé.
 - Texte riche (`rich-text`) : éditeur « Blocks » de Strapi (sans tableaux). « Titre 1 » donne un h2 (le h1 est le titre de la page), « Titre 2 » un h3, etc. Le texte alternatif des images se renseigne dans la médiathèque ; sans lui, l'image est décorative.
+- Bloc `image` : le champ `alt` (texte alternatif propre au bloc) remplace celui de la médiathèque ; vide, c'est celui de la médiathèque qui s'applique, et sans aucun des deux l'image est décorative.
 
 ## Historique des pages
 

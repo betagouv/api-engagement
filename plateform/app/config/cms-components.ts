@@ -233,6 +233,15 @@ export const CMS_COMPONENT_EXAMPLES: { label: string; block: CmsBlock }[] = [
     block: { __component: "blocks.image", image: media(histoire1, "Des bénévoles en mission"), caption: "Une légende sous l'image." },
   },
   {
+    label: "Texte alternatif propre au bloc (remplace celui de la médiathèque)",
+    block: {
+      __component: "blocks.image",
+      image: media(histoire1, "Des bénévoles en mission"),
+      alt: "Des bénévoles en gilet orange distribuent des vêtements chauds sous un barnum",
+      caption: null,
+    },
+  },
+  {
     label: "Fond galet, cartes d'exemple (sans lien vers la fiche)",
     block: {
       __component: "blocks.missions",
