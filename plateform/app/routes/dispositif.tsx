@@ -55,13 +55,13 @@ export default function Dispositif() {
 
   return (
     <main id="contenu" tabIndex={-1}>
-      {/* Sous le desktop, l'image du hero est collée en bas du bandeau (mobile : sous le texte ; tablette : à droite). */}
-      <header className={`flow-root bg-brown-cafe-creme-975 ${heroImage ? "lg:pb-12" : "pb-8 md:pb-12"}`}>
+      {/* L'image du hero est collée en bas du bandeau (mobile : sous le texte ; à partir de la tablette : à droite). Sur mobile, le chapeau est masqué pour remonter le contenu. */}
+      <header className={`flow-root bg-brown-cafe-creme-975 ${heroImage ? "" : "pb-8 md:pb-12"}`}>
         <div className="fr-container md:flex md:items-end md:gap-8 lg:items-center lg:gap-12">
-          <div className={`md:flex-1 lg:max-w-200 ${heroImage ? "pb-8 md:pb-12 lg:pb-0" : ""}`}>
+          <div className={`md:flex-1 lg:max-w-200 ${heroImage ? "pb-8 md:pb-12" : ""}`}>
             <Breadcrumb items={[{ label: "Accueil", to: "/" }, { label: "Les dispositifs", to: "/dispositifs" }, { label: dispositif.name }]} />
             <h1 className="fr-mb-2w">{dispositif.title}</h1>
-            <p className="fr-text--lead fr-mb-0">{dispositif.chapeau}</p>
+            <p className="fr-text--lead fr-mb-0 hidden md:block">{dispositif.chapeau}</p>
           </div>
           {heroImage && (
             <img
@@ -69,7 +69,7 @@ export default function Dispositif() {
               alt=""
               width={heroImage.width ?? undefined}
               height={heroImage.height ?? undefined}
-              className="hidden h-auto w-1/2 max-w-116 md:block lg:w-full"
+              className="hidden h-auto w-1/2 max-w-116 md:block md:self-end lg:w-full"
             />
           )}
           {heroImageMobile && (
