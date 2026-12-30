@@ -190,6 +190,10 @@ export const getServerSideProps: GetServerSideProps<PageProps> = async (context:
 
     const rawRes = await fetchWithTimeout(`${API_URL}/iframe/widget?${q}`, { label: "iframe-widget", requestId }, { headers: { [REQUEST_ID_HEADER]: requestId } });
     if (!rawRes.ok) {
+      // Unknown widget id or name (bots, broken links): expected, not reported.
+      if (rawRes.status === 404) {
+        return { props: emptyProps };
+      }
       captureMessageWithRequestId(requestId, `Widget API error: ${rawRes.status}`, { query: context.query, queryString: q });
       return { props: emptyProps };
     }

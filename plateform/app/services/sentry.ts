@@ -43,7 +43,18 @@ const loadSentry = async () => {
     initialScope: { tags: { runtime: "client", service: "plateform" } },
     tracesSampleRate: ENV === "production" ? 0.1 : 1,
     // Erreurs injectées par les navigateurs intégrés des applis (Facebook, Instagram, WeChat…) et des extensions : pas notre code.
-    ignoreErrors: ["WebViewJavascriptBridge is not defined", "Java object is gone", "xbrowser is not defined", "swbrowser is not defined"],
+    // Scanner de liens d'Outlook (Safe Links) : rejet de promesse sans Error, pas notre code.
+    // Navigateur resté sur la version d'avant un déploiement : modules, manifeste ou réponse de données qui ne correspondent plus.
+    ignoreErrors: [
+      "WebViewJavascriptBridge is not defined",
+      "Java object is gone",
+      "xbrowser is not defined",
+      "swbrowser is not defined",
+      "Object Not Found Matching Id",
+      "Importing a module script failed",
+      "Unable to discover routes due to manifest version mismatch",
+      "Unable to decode turbo-stream response",
+    ],
     // Scripts tiers : tracking API Engagement servi par app/ (sessionStorage interdit quand le navigateur bloque le stockage)
     // et chat Crisp (localStorage null en WebView, script tronqué sur réseau mobile).
     denyUrls: [/\/jstag\.js/, /client\.crisp\.chat/],

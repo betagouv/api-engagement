@@ -14,6 +14,8 @@ if (PUBLIC_ENV !== "development" && PUBLIC_SENTRY_DSN) {
     environment: PUBLIC_ENV,
     // Only report errors thrown by our own scripts (widget + jstag.js), not by browser extensions or third-party scripts
     allowUrls: [/api-engagement\.beta\.gouv\.fr/, /api-engagement-dev\.fr/],
+    // Outlook Safe Links scanner and browser extensions - not our code
+    ignoreErrors: ["Object Not Found Matching Id", "Invalid call to runtime.sendMessage()"],
     // Enable logs to be sent to Sentry
     enableLogs: true,
 
