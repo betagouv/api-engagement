@@ -45,7 +45,8 @@ function Temoignage({ quote, name, role, className = "" }: { quote: string; name
 }
 
 // Le bloc « Mosaïque de témoignages » du CMS passe son titre, ses trois témoignages et ses trois photos (dans l'ordre
-// de la mosaïque) ; sans eux, contenu de la landing « Les défis de l'engagement ».
+// de la mosaïque) ; sans eux, contenu de la landing « Les défis de l'engagement ». Une photo absente (média supprimé
+// de la médiathèque) est remplacée par un bloc de couleur à sa place plutôt que de faire planter la page.
 export default function Histoires({
   cta,
   title,
@@ -55,9 +56,10 @@ export default function Histoires({
   cta: LandingCta;
   title?: ReactNode;
   temoignages?: HistoireTemoignage[];
-  images?: string[];
+  images?: (string | undefined)[];
 }) {
   const [first, second, third] = temoignages;
+  const [firstImage, secondImage, thirdImage] = images;
 
   return (
     <section className="fr-container">
@@ -79,19 +81,31 @@ export default function Histoires({
       <div className="fr-mb-6w grid grid-cols-1 items-start gap-6 md:grid-cols-2 lg:grid-cols-3">
         <div className="flex flex-col gap-6">
           <Temoignage {...first} />
-          <img src={images[0]} alt="" loading="lazy" className="aspect-2/1 w-full rounded-2xl object-cover" />
+          {firstImage ? (
+            <img src={firstImage} alt="" loading="lazy" className="aspect-2/1 w-full rounded-2xl object-cover" />
+          ) : (
+            <div className="bg-beige-gris-galet aspect-2/1 w-full rounded-2xl" />
+          )}
           <Temoignage {...second} className="lg:hidden" />
         </div>
 
         <div className="flex flex-col gap-6 lg:contents">
           <div className="flex flex-col gap-6">
-            <img src={images[1]} alt="" loading="lazy" className="h-47.5 w-full rounded-2xl object-cover object-[center_30%] md:h-104 lg:h-92" />
+            {secondImage ? (
+              <img src={secondImage} alt="" loading="lazy" className="h-47.5 w-full rounded-2xl object-cover object-[center_30%] md:h-104 lg:h-92" />
+            ) : (
+              <div className="bg-beige-gris-galet h-47.5 w-full rounded-2xl md:h-104 lg:h-92" />
+            )}
             <Temoignage {...second} className="hidden lg:flex" />
           </div>
 
           <div className="flex flex-col gap-6">
             <Temoignage {...third} />
-            <img src={images[2]} alt="" loading="lazy" className="aspect-3/2 w-full rounded-2xl object-cover" />
+            {thirdImage ? (
+              <img src={thirdImage} alt="" loading="lazy" className="aspect-3/2 w-full rounded-2xl object-cover" />
+            ) : (
+              <div className="bg-beige-gris-galet aspect-3/2 w-full rounded-2xl" />
+            )}
           </div>
         </div>
       </div>

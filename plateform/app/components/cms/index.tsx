@@ -391,7 +391,7 @@ function Block({ block, index, context }: { block: CmsBlock; index: number; cont
           cta={context.missionsCta("histoires", { label: block.ctaLabel, url: block.ctaUrl })}
           title={<InlineText text={block.title} highlightClassName={HIGHLIGHT_YELLOW} />}
           temoignages={block.quotes}
-          images={block.quotes.map((quote) => quote.image.url)}
+          images={block.quotes.map((quote) => quote.image?.url)}
         />
       );
     default:
