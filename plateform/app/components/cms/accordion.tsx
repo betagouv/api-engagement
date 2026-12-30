@@ -51,7 +51,7 @@ export default function Accordion({
       </div>
 
       {linkLabel && linkUrl && (
-        <a href={linkUrl} className="fr-btn fr-btn--tertiary fr-btn--lg">
+        <a href={linkUrl} className="fr-btn fr-btn--tertiary fr-btn--lg w-full! justify-center md:w-auto!">
           {linkLabel}
         </a>
       )}
