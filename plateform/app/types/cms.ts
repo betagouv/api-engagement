@@ -132,7 +132,13 @@ export type CmsBlock =
       prioriteDomaines?: string[] | null;
       alertCard?: boolean | null;
     }
-  | { __component: "blocks.quote-wall"; title: string; quotes: { quote: string; name: string; role: string; image: CmsMedia }[]; ctaLabel?: string | null; ctaUrl?: string | null }
+  | {
+      __component: "blocks.quote-wall";
+      title: string;
+      quotes: { quote: string; name: string; role: string; image: CmsMedia | null }[];
+      ctaLabel?: string | null;
+      ctaUrl?: string | null;
+    }
   | { __component: "blocks.partners"; title: string; partners: { partner: CmsPartnerKey; description: string | null }[] };
 
 export type CmsPage = {
