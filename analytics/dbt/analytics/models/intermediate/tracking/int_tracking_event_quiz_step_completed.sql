@@ -22,7 +22,7 @@ with base as (
     properties ->> 'answer_value' as answer_value,
     properties ->> 'geo_postcode' as geo_postcode,
     properties ->> 'geo_country_code' as geo_country_code
-  from {{ ref('stg_tracking__event') }}
+  from {{ ref('int_tracking_event') }}
   where event_name = 'quiz.step_completed'
 )
 

@@ -30,6 +30,18 @@
   "overrides": {
     "@opentelemetry/api": "1.10.0"
   },
+  "allowScripts": {
+    "@gouvfr/dsfr": true,
+    "@prisma/engines": true,
+    "@sentry/cli": true,
+    "@sentry/node-cpu-profiler": true,
+    "core-js": true,
+    "cpu-features": true,
+    "prisma": true,
+    "protobufjs": true,
+    "ssh2": true,
+    "unrs-resolver": true
+  },
   "devDependencies": {
     "@commitlint/cli": "21.2.4",
     "commitizen": "4.3.2",

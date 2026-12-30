@@ -5,6 +5,9 @@ with base as (
     distinct_id,
     quiz_attempt_id,
     quiz_session_id,
+    quiz_version,
+    prompt_version,
+    algo_version,
     device_type,
     utm_source,
     utm_campaign,
@@ -12,10 +15,9 @@ with base as (
     referrer,
     referring_domain,
     is_internal_user,
-    pathname,
-    properties ->> 'page_name' as page_name
-  from {{ ref('stg_tracking__event') }}
-  where event_name = 'page.viewed'
+    properties ->> 'entry_source' as entry_source
+  from {{ ref('int_tracking_event') }}
+  where event_name = 'quiz.started'
 )
 
 select * from base

@@ -28,7 +28,7 @@ models:
       - name: is_cookieless_attempt
         description: >
           Vrai si la tentative est reconstituée depuis la session PostHog (visiteur sans cookies, voir
-          `stg_tracking__event.quiz_attempt_id`). Inclus à partir d'octobre 2026 : filtrer sur `false` pour
+          `int_tracking_event.quiz_attempt_id`). Inclus à partir d'octobre 2026 : filtrer sur `false` pour
           comparer avec l'historique.
       - name: postcode
         description: Code postal DÉCLARÉ à l'étape `localisation` (géo quiz, pas GeoIP). Nullable.

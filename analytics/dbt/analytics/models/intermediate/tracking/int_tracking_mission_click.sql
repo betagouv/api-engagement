@@ -38,7 +38,7 @@ with clicks as (
     list_order,
     slot_type,
     active_filters
-  from {{ ref('stg_tracking__mission_clicked') }}
+  from {{ ref('int_tracking_event_mission_clicked') }}
   where {{ exclude_internal_distinct_ids('distinct_id') }}
 ),
 

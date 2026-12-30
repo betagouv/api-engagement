@@ -9,7 +9,7 @@ with steps as (
     answer_value,
     event_at as completed_at,
     event_at::date as session_date
-  from {{ ref('stg_tracking__quiz_step_completed') }}
+  from {{ ref('int_tracking_event_quiz_step_completed') }}
   where quiz_attempt_id is not null
 )
 

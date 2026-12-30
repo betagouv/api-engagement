@@ -4,7 +4,7 @@ with completed_scorings as (
     quiz_session_id,
     min(event_at)::date as session_date,
     max(distinct_id) as distinct_id
-  from {{ ref('stg_tracking__quiz_completed') }}
+  from {{ ref('int_tracking_event_quiz_completed') }}
   where quiz_session_id is not null
   group by quiz_session_id
 ),

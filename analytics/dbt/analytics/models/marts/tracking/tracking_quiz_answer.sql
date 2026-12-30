@@ -9,7 +9,7 @@ with last_answers as (
     step_index,
     answer_value,
     case when step_name = 'localisation' then geo_postcode end as geo_postcode
-  from {{ ref('stg_tracking__quiz_step_completed') }}
+  from {{ ref('int_tracking_event_quiz_step_completed') }}
   where
     quiz_attempt_id is not null
     and step_name is not null
@@ -65,7 +65,7 @@ select
   || '|' || coalesce(g.answer_option, '') as answer_key,
   g.quiz_attempt_id,
   -- `cookieless:` n'est posé que sur les tentatives reconstituées depuis la
-  -- session PostHog (voir `stg_tracking__event`).
+  -- session PostHog (voir `int_tracking_event`).
   case
     when g.quiz_attempt_id like 'cookieless:%' then 'session'
     else 'property'

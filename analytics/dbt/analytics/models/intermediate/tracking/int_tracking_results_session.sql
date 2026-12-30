@@ -23,7 +23,7 @@ with results as (
     max(page_size) as page_size,
     max(total_pages) as total_pages,
     max(avg_distance_km_top5) as avg_distance_km_top5
-  from {{ ref('stg_tracking__results_viewed') }}
+  from {{ ref('int_tracking_event_results_viewed') }}
   where
     quiz_session_id is not null
     and {{ exclude_internal_distinct_ids('distinct_id') }}

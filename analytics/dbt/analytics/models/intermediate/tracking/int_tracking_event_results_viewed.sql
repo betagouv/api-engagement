@@ -20,7 +20,7 @@ with base as (
     (properties ->> 'total_pages')::int as total_pages,
     properties ->> 'previous_quiz_session_id' as previous_quiz_session_id,
     (properties ->> 'avg_distance_km_top5')::numeric as avg_distance_km_top5
-  from {{ ref('stg_tracking__event') }}
+  from {{ ref('int_tracking_event') }}
   where event_name = 'results.viewed'
 )
 
