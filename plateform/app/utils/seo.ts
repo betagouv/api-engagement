@@ -13,11 +13,14 @@ type PageMetaOptions = {
   ogDescription?: string;
   // Consigne robots : la page n'est alors pas déclarée indexable, donc sans canonical.
   robots?: string;
+  // Adresse canonique quand elle diffère de la page (champ du CMS) : chemin du site (/sport) ou URL absolue.
+  canonical?: string | null;
 };
 
 // Une route qui exporte meta() remplace celui de la racine : chaque page reprend donc ce socle (image, nom du site, URL).
-export function pageMeta({ pathname }: { pathname: string }, { title, description, ogTitle, ogDescription, robots }: PageMetaOptions): MetaDescriptor[] {
-  const url = `${SITE_URL}${pathname}`;
+export function pageMeta({ pathname }: { pathname: string }, { title, description, ogTitle, ogDescription, robots, canonical }: PageMetaOptions): MetaDescriptor[] {
+  const canonicalPath = canonical || pathname;
+  const url = canonicalPath.startsWith("/") ? `${SITE_URL}${canonicalPath}` : canonicalPath;
   const shareDescription = ogDescription ?? description;
   return [
     { title },

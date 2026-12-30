@@ -29,6 +29,7 @@ export function meta({ loaderData, location }: Route.MetaArgs): Route.MetaDescri
       ogTitle: article.ogTitle ?? undefined,
       ogDescription: article.ogDescription ?? undefined,
       robots: noindex ? "noindex, follow" : undefined,
+      canonical: article.canonicalUrl,
     }),
     ...(noindex
       ? []

@@ -104,6 +104,11 @@
       "type": "boolean",
       "default": false
     },
+    "canonicalUrl": {
+      "type": "string",
+      "regex": "^(https://\\S+|/\\S*)$",
+      "description": "Adresse canonique, si elle diffère de celle du dispositif : un chemin du site (ex. : /dispositifs/service-civique) ou une URL https://…. Vide : l'adresse du dispositif. Ignorée si noindex est coché."
+    },
     "ctaLabel": {
       "type": "string",
       "maxLength": 40,
